@@ -1,5 +1,5 @@
 /**
- * classify.ts —— DeepSeek 代币→叙事分类
+ * classify.ts —— AI 代币→叙事分类（DeepTime 网关）
  * 语义（DEVELOPMENT_PLAN 阶段 2 验收 #4）：
  *   置信度 ≥ 0.6 → 直接生效（narrative_tokens.reviewed=1, source=ai）
  *   0.3 ≤ 置信度 < 0.6 → 进入人工审核队列（reviewed=0，不参与热度计算）
@@ -8,9 +8,8 @@
  */
 
 import type Database from "better-sqlite3";
+import { aiConfigured, chatCompletion } from "@/lib/ai";
 
-const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
-const MODEL = "deepseek-chat"; // 与主站翻译/复盘同通道
 export const AUTO_APPROVE_THRESHOLD = 0.6;
 export const QUEUE_THRESHOLD = 0.3;
 const BATCH_SIZE = 20;
@@ -37,7 +36,7 @@ interface NarrativeOption {
   keywords: string;
 }
 
-/** 组装分类提示词（叙事清单稳定 → DeepSeek 上下文缓存命中率高） */
+/** 组装分类提示词（叙事清单稳定 → 网关侧上下文缓存命中率高） */
 export function buildClassifyMessages(
   tokens: PendingToken[],
   narratives: NarrativeOption[]
@@ -112,10 +111,10 @@ export interface ClassifyRunStats {
   apiCalled: boolean;
 }
 
-/** 主入口：取待分类代币 → DeepSeek → 按置信度分流（无 API Key 时安静跳过） */
+/** 主入口：取待分类代币 → DeepTime → 按置信度分流（无 API Key 时安静跳过） */
 export async function classifyPendingTokens(db: Database.Database): Promise<ClassifyRunStats> {
   const stats: ClassifyRunStats = { attempted: 0, autoApproved: 0, queued: 0, skipped: 0, apiCalled: false };
-  if (!process.env.DEEPSEEK_API_KEY) return stats;
+  if (!aiConfigured()) return stats;
 
   const tokens = db
     .prepare(
@@ -134,25 +133,14 @@ export async function classifyPendingTokens(db: Database.Database): Promise<Clas
     .all() as NarrativeOption[];
   if (!narratives.length) return stats;
 
-  const res = await fetch(DEEPSEEK_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-      messages: buildClassifyMessages(tokens, narratives),
-    }),
-    signal: AbortSignal.timeout(60_000),
+  const r = await chatCompletion({
+    temperature: 0.1,
+    json: true,
+    timeoutMs: 60_000,
+    messages: buildClassifyMessages(tokens, narratives) as Array<{ role: "system" | "user"; content: string }>,
   });
-  if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
   stats.apiCalled = true;
-  const json = await res.json();
-  const content = json?.choices?.[0]?.message?.content;
-  if (typeof content !== "string") throw new Error("DeepSeek 返回为空");
+  const content = r.content;
 
   const suggestions = parseClassifyResponse(
     content,

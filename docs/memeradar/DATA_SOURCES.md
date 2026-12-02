@@ -45,14 +45,15 @@ MVP 用量估算：每 15 分钟约 6~10 次请求 ≈ **每天 1000 次以内**
 
 ## 2. AI 生成
 
-### DeepSeek API（主站已接入，同一账号）
+### DeepTime API 网关（2026-12-02 起全站 AI 统一走此网关）
 
-| 项目 | 核实结果（[官方定价页](https://api-docs.deepseek.com/quick_start/pricing)，2026-12-02 抓取） |
+| 项目 | 核实结果（[接入文档](https://console.deeptimetoken.com/docs/ai.json)，2026-12-02 08:25 UTC 抓取） |
 |---|---|
-| 模型 | `deepseek-flash`（V4.1-Flash，MVP 全部任务用它）；`deepseek-v4-pro` 备用 |
-| flash 价格 | 输入（缓存未命中）峰值 **$0.30**/百万 token、谷时 $0.15；输出峰值 **$1.20**/百万、谷时 $0.60；缓存命中输入仅 $0.006 |
-| 峰谷时段 | 峰值 = UTC 工作日 01:00–04:00 与 06:00–10:00；**其余时间半价**（简报排在 UTC+8 08:00 = UTC 00:00，恰为谷时） |
-| 并发 | flash 2500 并发，远超需求 |
+| 协议 | OpenAI 兼容：`POST https://tokenapi.deeptimetoken.com/v1/chat/completions`，Bearer 用户 API Key |
+| 模型 | 默认 `deepseek-v4.1-flash-1017`（轻量档，MVP 全部任务）；另有 glm-5.3 / kimi-k3 / qwen3.8 等可选，实际可用以 `GET /v1/models`（带 Key）为准 |
+| 价格 | 以 DeepTime 控制台为准（网关计费，非 DeepSeek 官方价）；预算纪律不变：月超 $4 自动降级 |
+| 客户端 | 全站统一 `src/lib/ai.ts`：超时 + 有界重试（429/5xx/网络错误 ≤2 次，指数退避），4xx 不重试 |
+| 密钥 | 仅服务端环境变量 `DEEPTIME_API_KEY`；示例见 `.env.example`（无真实密钥） |
 | 合规 | 生成内容页面标注「AI 生成 + 数据截止时间 + 来源」；facts JSON 存档可复核 |
 
 月成本测算见 COST_ESTIMATE.md：**约 $1–3**。

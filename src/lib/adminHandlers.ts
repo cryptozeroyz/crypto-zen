@@ -39,6 +39,7 @@ import { parseMarkdown, isValidSlug } from "@/lib/frontmatter";
 import { translateMarkdown } from "@/lib/translate";
 import { fetchCoinData } from "@/lib/watchlist";
 import { fetchGeckoOhlcvCandles, fetchGeckoSpark } from "@/lib/gecko";
+import { aiConfigured, chatCompletion } from "@/lib/ai";
 
 function isAuthed(): boolean {
   return verifySessionToken(cookies().get(COOKIE_NAME)?.value);
@@ -915,13 +916,13 @@ export async function aiReportPOST(req: Request) {
   }
 
   const preamble = narrative
-    ? `> ⚠️ 本文由 Grok（X 实时数据）+ DeepSeek 双模型基于公开信息自动生成（${date}），叙事部分来自社区讨论、未经证实；非投资建议，请自行 DYOR。\n\n`
+    ? `> ⚠️ 本文由 Grok（X 实时数据）+ AI 双模型基于公开信息自动生成（${date}），叙事部分来自社区讨论、未经证实；非投资建议，请自行 DYOR。\n\n`
     : `> ⚠️ 本文由 AI 基于公开链上数据自动生成（${date}），仅供快速了解，非投资建议；关键结论请自行 DYOR。\n\n`;
 
-  /* 未配置 DeepSeek Key → 模板兜底 */
-  if (!process.env.DEEPSEEK_API_KEY) {
+  /* 未配置 AI Key → 模板兜底 */
+  if (!aiConfigured()) {
     const tpl = `> 📋 模板速览（未配置 AI Key，由规则引擎基于公开数据生成）。\n\n## ${data.name}（$${data.symbol}）快速速览\n\n${dataBlock.replace(/\n/g, "\n- ")}\n\n### 待验证清单\n- [ ] 合约权限（黑名单/增发/暂停交易）\n- [ ] Dev 钱包历史\n- [ ] 前 10 持仓集中度\n- [ ] 池子年龄与流动性撤出风险\n`;
-    return NextResponse.json({ ok: true, markdown: preamble.replace(/AI 基于公开链上数据自动生成|Grok（X 实时数据）\+ DeepSeek 双模型基于公开信息自动生成/, "模板基于公开数据自动生成") + tpl, ai: false, models: [] });
+    return NextResponse.json({ ok: true, markdown: preamble.replace(/AI 基于公开链上数据自动生成|Grok（X 实时数据）\+ AI 双模型基于公开信息自动生成/, "模板基于公开数据自动生成") + tpl, ai: false, models: [] });
   }
 
   const prompt = `你是一位专业的 Memecoin 研究员和社区分析师，擅长快速梳理代币基本面、叙事来源、链上数据和社区氛围。请根据以下信息，生成一份结构清晰、客观中立的研报。
@@ -949,18 +950,12 @@ ${narrative}
 输出要求：标题分段清晰；保持客观，不吹捧不绝对化；突出社区真实氛围而非堆砌数据；材料中没有的信息如实写"暂无数据"，禁止编造；结尾必须加上：以上内容仅供参考，不构成任何投资建议，请自行 DYOR。`;
 
   try {
-    const res = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
-      body: JSON.stringify({ model: "deepseek-chat", temperature: 0.3, messages: [{ role: "user", content: prompt }] }),
-      signal: AbortSignal.timeout(90_000),
+    const r = await chatCompletion({
+      temperature: 0.3,
+      messages: [{ role: "user", content: prompt }],
     });
-    if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
-    const json = await res.json();
-    const content = json?.choices?.[0]?.message?.content;
-    if (!content) throw new Error("AI 返回为空");
-    models.push("deepseek");
-    return NextResponse.json({ ok: true, markdown: preamble + content, ai: true, models });
+    models.push("deeptime");
+    return NextResponse.json({ ok: true, markdown: preamble + r.content, ai: true, models });
   } catch (e) {
     return NextResponse.json({ ok: false, message: `AI 生成失败：${e instanceof Error ? e.message : e}` }, { status: 502 });
   }
@@ -1134,7 +1129,7 @@ export async function callsDisclosurePOST(req: Request) {
   }
 }
 
-/* ==================== AI 复盘草稿生成（DeepSeek） ==================== */
+/* ==================== AI 复盘草稿生成（DeepTime） ==================== */
 
 /**
  * POST /api/admin/calls/review —— 关闭复盘前生成 AI 复盘草稿
@@ -1144,8 +1139,8 @@ export async function callsDisclosurePOST(req: Request) {
  */
 export async function callsReviewPOST(req: Request) {
   if (!isAuthed()) return unauthorized();
-  if (!process.env.DEEPSEEK_API_KEY) {
-    return NextResponse.json({ ok: false, message: "未配置 DEEPSEEK_API_KEY" }, { status: 500 });
+  if (!aiConfigured()) {
+    return NextResponse.json({ ok: false, message: "未配置 DEEPTIME_API_KEY" }, { status: 500 });
   }
   try {
     const body = await req.json();
@@ -1211,22 +1206,12 @@ export async function callsReviewPOST(req: Request) {
 5. 严格输出 JSON（不要任何其他文字）：
 {"verdict":"correct|partly|wrong|unresolved","verdictReason":"不超过80字的判定理由","mistakeType":"narrative-fade|late-entry|liquidity|rug|timing|sizing|other|null（仅 wrong/partly 时给出）","lessons":"上述三段 Markdown"}`;
 
-    const res = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
-      body: JSON.stringify({
-        model: "deepseek-chat",
-        temperature: 0.3,
-        response_format: { type: "json_object" },
-        messages: [{ role: "user", content: prompt }],
-      }),
-      signal: AbortSignal.timeout(90_000),
+    const r = await chatCompletion({
+      temperature: 0.3,
+      json: true,
+      messages: [{ role: "user", content: prompt }],
     });
-    if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
-    const json = await res.json();
-    const raw = json?.choices?.[0]?.message?.content;
-    if (!raw) throw new Error("AI 返回为空");
-    const parsed = JSON.parse(raw) as {
+    const parsed = JSON.parse(r.content) as {
       verdict?: string; verdictReason?: string; mistakeType?: string | null; lessons?: string;
     };
 

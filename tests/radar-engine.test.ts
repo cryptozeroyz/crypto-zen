@@ -143,7 +143,7 @@ describe("parseClassifyResponse", () => {
 describe("classifyPendingTokens", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    delete process.env.DEEPSEEK_API_KEY;
+    delete process.env.DEEPTIME_API_KEY;
   });
 
   function setupDb() {
@@ -159,7 +159,7 @@ describe("classifyPendingTokens", () => {
   }
 
   it("≥0.6 自动生效，0.3~0.6 进队列，<0.3 跳过", async () => {
-    process.env.DEEPSEEK_API_KEY = "test-key";
+    process.env.DEEPTIME_API_KEY = "test-key";
     vi.stubGlobal("fetch", vi.fn(async () => ({
       ok: true,
       json: async () => ({

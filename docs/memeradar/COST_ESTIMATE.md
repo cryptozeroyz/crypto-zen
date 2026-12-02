@@ -10,7 +10,7 @@
 | 服务器 | 复用现有 VPS（2C2G，主站同机），Radar 不新增进程 | **$0 增量**（若把整台 VPS 记账约 $5–8，属主站既有支出） |
 | 域名 | 复用 cryptozen.fun | $0 增量 |
 | 行情数据 | DexScreener（免费）+ GeckoTerminal（免费，署名） | $0 |
-| AI 生成 | DeepSeek `deepseek-flash`（测算见 §2） | **$1–3** |
+| AI 生成 | DeepTime 网关（默认模型 deepseek-v4.1-flash-1017，测算见 §2） | **$1–3** |
 | Telegram Bot | 官方 Bot API | $0 |
 | 数据库备份 | VPS 本地 14 份（磁盘 < 1GB）；可选 R2/B2 免费额度 | $0 |
 | 监控 | UptimeRobot 免费档 | $0 |

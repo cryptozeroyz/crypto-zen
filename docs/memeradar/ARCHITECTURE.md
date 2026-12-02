@@ -34,7 +34,7 @@
 │                                                                               │
 └──────────┬──────────────────┬──────────────────┬──────────────────────────────┘
            ▼                  ▼                  ▼
-     DexScreener API    GeckoTerminal API    DeepSeek API     Telegram Bot API
+     DexScreener API    GeckoTerminal API    DeepTime API     Telegram Bot API
      (免费,300rpm)      (免费,30rpm,署名)     (按 token 计费)   (免费,30msg/s)
 ```
 
@@ -125,7 +125,7 @@ docs/memeradar/                       # 本文档目录
 | 应用形态 | 主站子模块 | 独立项目 → 双倍运维；子域名 → SEO 从零开始 |
 | 数据库 | SQLite + better-sqlite3 | Postgres → 2GB 内存多一个常驻进程，一人维护成本高；JSON 文件 → 无法承载时序快照 |
 | 定时任务 | 系统 crontab → HTTP 触发 Next 路由 | 独立 worker 进程 → 内存与运维成本；Vercel Cron → 与自托管 VPS 不符 |
-| AI 模型 | DeepSeek `deepseek-flash` | 与主站复盘功能同供应商，GPT/Claude → 贵 10 倍以上 |
+| AI 模型 | DeepTime 网关（默认 deepseek-v4.1-flash-1017） | 全站统一入口（src/lib/ai.ts），可经 DEEPTIME_MODEL 切换 |
 | 图表 | lightweight-charts（主站已在用） | 引入新图表库 → 包体积与维护面扩大 |
 | 用户认证 | Telegram Login Widget | 邮箱魔法链接 → 需要 SMTP 服务；NextAuth → 引入重依赖 |
 | 热度算法 | 确定性加权公式 | 纯 AI 打分 → 不可解释、无法复现、E-E-A-T 受损 |
@@ -134,7 +134,7 @@ docs/memeradar/                       # 本文档目录
 ## 6. 失败与降级设计
 
 - **DexScreener 不可用**：榜单用最近一次成功快照渲染（标注数据时间），连续 3 次失败 TG 告警管理员；GeckoTerminal 作为行情兜底源。
-- **DeepSeek 不可用/超时**：分类队列积压待下次处理；摘要展示上一版本（保留历史）；简报当天缺失时频道发「今日简报延迟」而非沉默。
+- **DeepTime 不可用/超时**：客户端有界重试（429/5xx/网络错误最多 2 次）；分类队列积压待下次处理；摘要展示上一版本（保留历史）；简报当天缺失时频道发「今日简报延迟」而非沉默。
 - **Telegram 发送失败**：指数退避重试 3 次后放弃并记 `push_log`，不阻塞内容生成。
 - **SQLite 锁冲突**：WAL 模式 + `busy_timeout=5000` + 全站单写者（只有 cron 路由写库，页面只读）。
 - **磁盘将满**：快照表按保留策略自动清理（DATABASE.md §保留策略），备份保留最近 14 份。

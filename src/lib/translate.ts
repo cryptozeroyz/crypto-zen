@@ -1,48 +1,34 @@
 /**
  * translate.ts —— Markdown 文章自动翻译（中文 → 英文）
  *
- * 首选 DeepSeek（服务器已配置 DEEPSEEK_API_KEY，AI 研报同款通道，稳定可靠）；
+ * 首选 DeepTime API（统一客户端 @/lib/ai，服务器配置 DEEPTIME_API_KEY）；
  * 未配置 key 时回退 MyMemory 免费接口（匿名额度约 5000 字符/天，仅作兜底）。
  *
  * 翻译策略：
  * - frontmatter：翻译 title / excerpt，其余字段（日期、分类、标签、封面、K线链接）保持不变
- * - 正文：DeepSeek 整段翻译（保留 Markdown/代码块/链接结构）；MyMemory 兜底时逐行翻译并占位保护
+ * - 正文：LLM 整段翻译（保留 Markdown/代码块/链接结构）；MyMemory 兜底时逐行翻译并占位保护
  */
 
 import { parseMarkdown, buildMarkdown, type FrontmatterFields } from "@/lib/frontmatter";
+import { aiConfigured, chatCompletion } from "@/lib/ai";
 
-/* ---------------- DeepSeek（首选） ---------------- */
+/* ---------------- DeepTime（首选） ---------------- */
 
-const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
-
-async function deepseekTranslate(text: string): Promise<string> {
-  const res = await fetch(DEEPSEEK_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: "deepseek-chat",
-      temperature: 0.2,
-      messages: [
-        {
-          role: "system",
-          content:
-            "你是专业的加密货币与金融内容翻译。把用户给的中文 Markdown 片段翻译成地道、专业的英文。" +
-            "严格保留 Markdown 语法结构（标题层级、列表、引用、表格、链接、图片、行内代码），" +
-            "代码块内容原样保留不翻译；不增删任何内容；只输出译文，不要任何解释或前后缀。",
-        },
-        { role: "user", content: text },
-      ],
-    }),
-    signal: AbortSignal.timeout(90_000),
+async function aiTranslate(text: string): Promise<string> {
+  const r = await chatCompletion({
+    temperature: 0.2,
+    messages: [
+      {
+        role: "system",
+        content:
+          "你是专业的加密货币与金融内容翻译。把用户给的中文 Markdown 片段翻译成地道、专业的英文。" +
+          "严格保留 Markdown 语法结构（标题层级、列表、引用、表格、链接、图片、行内代码），" +
+          "代码块内容原样保留不翻译；不增删任何内容；只输出译文，不要任何解释或前后缀。",
+      },
+      { role: "user", content: text },
+    ],
   });
-  if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
-  const json = await res.json();
-  const out = json?.choices?.[0]?.message?.content;
-  if (!out || typeof out !== "string") throw new Error("DeepSeek 返回为空");
-  return out.trim();
+  return r.content;
 }
 
 /** 按空行分段，每段 ≤ maxChars，尽量不在段落中间断开 */
@@ -118,14 +104,14 @@ async function mymemoryText(text: string): Promise<string> {
 
 /** 翻译任意文本（自动选择 provider） */
 export async function translateText(text: string): Promise<string> {
-  if (process.env.DEEPSEEK_API_KEY) return deepseekTranslate(text);
+  if (aiConfigured()) return aiTranslate(text);
   return mymemoryText(text);
 }
 
 /** 翻译整篇 Markdown（frontmatter + 正文），返回英文版完整文本 */
 export async function translateMarkdown(raw: string): Promise<string> {
   const { fields, body } = parseMarkdown(raw);
-  const useDeepseek = Boolean(process.env.DEEPSEEK_API_KEY);
+  const useAi = aiConfigured();
 
   const enFields: FrontmatterFields = {
     ...fields,
@@ -134,12 +120,12 @@ export async function translateMarkdown(raw: string): Promise<string> {
   };
 
   let enBody: string;
-  if (useDeepseek) {
-    /* DeepSeek：按空行分段（≤4000 字符），保留代码块/表格/链接结构 */
+  if (useAi) {
+    /* LLM：按空行分段（≤4000 字符），保留代码块/表格/链接结构 */
     const parts = splitByParagraphs(body, 4000);
     const translated: string[] = [];
     for (const part of parts) {
-      translated.push(await deepseekTranslate(part));
+      translated.push(await aiTranslate(part));
     }
     enBody = translated.join("\n\n");
   } else {

@@ -7,7 +7,7 @@
 
 | 规则 | 落实 | 验证 |
 |---|---|---|
-| API Key 仅存服务端环境变量 | 新增变量：`RADAR_CRON_SECRET`、`TG_BOT_TOKEN`（主站已有则复用）、`TG_CHANNEL_ID`、`DEEPSEEK_API_KEY`（已有）。全部写在 VPS 的 `.env.production`（`chmod 600`，属 root），不进仓库 | `git ls-files | grep -i env` 为空；启动时校验缺失即拒绝启动 cron 路由 |
+| API Key 仅存服务端环境变量 | 新增变量：`RADAR_CRON_SECRET`、`TG_BOT_TOKEN`（主站已有则复用）、`TG_CHANNEL_ID`、`DEEPTIME_API_KEY`（AI 网关）。全部写在 VPS 的 `.env.production`（`chmod 600`，属 root），不进仓库 | `git ls-files | grep -i env` 为空；启动时校验缺失即拒绝启动 cron 路由 |
 | 禁止密钥进 GitHub | `.gitignore` 已覆盖 `.env*`、`data/*.db`；CI 使用 GitHub Secrets | 提交前 `git diff --cached` 人工检查；仓库开启 GitHub secret scanning（免费） |
 | 前端零密钥 | 所有密钥只在 `src/lib/radar/*`（服务端模块）引用；公开 API 响应不含内部字段 | 构建产物 `grep -r "SECRET\|API_KEY" .next/static` 应为空（列入发布检查单） |
 
