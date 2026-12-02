@@ -64,6 +64,7 @@ describe("chatCompletion", () => {
     const body = JSON.parse(String(init.body));
     expect(body.model).toBe("deepseek-v4.1-flash-1017");
     expect(body.response_format).toEqual({ type: "json_object" });
+    expect(body.thinking).toEqual({ type: "disabled" }); // V4.1 默认思考模式，显式关闭
     expect(body.stream).toBe(false);
   });
 
@@ -72,7 +73,9 @@ describe("chatCompletion", () => {
     const spy = vi.fn(async () => mockRes(200, okBody));
     vi.stubGlobal("fetch", spy);
     await chatCompletion({ messages: [{ role: "user", content: "hi" }] });
-    expect((spy.mock.calls[0] as unknown as [string])[0]).toBe("https://api.deepseek.com/chat/completions");
+    const [url2, init2] = spy.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url2).toBe("https://api.deepseek.com/chat/completions");
+    expect(JSON.parse(String(init2.body)).thinking).toBeUndefined(); // 旧通道不带 thinking 参数
   });
 
   it("429 重试后成功（共 2 次请求）", async () => {

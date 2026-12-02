@@ -53,6 +53,9 @@ export interface ChatOptions {
   json?: boolean;
   maxTokens?: number;
   timeoutMs?: number;
+  /** 深度思考模式（默认关闭：翻译/分类/复盘等任务不需要推理过程，关掉省 token 降延迟；
+   *  仅 DeepTime 供应商支持该参数） */
+  thinking?: boolean;
 }
 
 export interface ChatResult {
@@ -86,6 +89,10 @@ export async function chatCompletion(opts: ChatOptions): Promise<ChatResult> {
     temperature: opts.temperature ?? 0.3,
     ...(opts.json ? { response_format: { type: "json_object" } } : {}),
     ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
+    /* DeepTime 的 V4.1 系模型默认开思考模式（reasoning 计费且占输出预算），默认显式关闭 */
+    ...(provider.name === "deeptime" && !opts.thinking
+      ? { thinking: { type: "disabled" } }
+      : {}),
     stream: false,
   });
   const timeoutMs = opts.timeoutMs ?? 90_000;
