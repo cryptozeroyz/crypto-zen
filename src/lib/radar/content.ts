@@ -14,7 +14,10 @@ import { LIFECYCLE_LABEL, type Lifecycle } from "./heat";
 
 const MAX_SUMMARY_NARRATIVES = 10;
 const SUMMARY_MIN_HEAT = 15;
-const BRIEF_MAX_TOKENS = 1600;
+/* DeepTime 网关会忽略 thinking:disabled，模型始终先消耗推理 token（实测 300-800），
+   输出预算必须给足推理+正文的余量，否则正文截断或为空 */
+const BRIEF_MAX_TOKENS = 4096;
+const SUMMARY_MAX_TOKENS = 2048;
 
 /* ---------------- 荐股语句护栏（SECURITY.md §6） ---------------- */
 
@@ -185,14 +188,14 @@ export async function generateNarrativeSummary(
       `(${facts.heat}/100, stage: ${lcLabel(facts.lifecycle, "en")}), and what the linked tokens' data shows. ` +
       "Neutral, factual tone. Plain text, no markdown headers, no lists. No trading advice, no price predictions.",
     facts,
-    500
+    SUMMARY_MAX_TOKENS
   );
   const zh = await generateText(
     "你是加密市场叙事情报分析师。只使用 FACTS JSON 里的数字，用中文写 150-220 字：这个叙事是什么（从名称与头部代币推断）、" +
       `当前热度（${facts.heat}/100，阶段：${lcLabel(facts.lifecycle, "zh")}）、关联代币的数据说明了什么。` +
       "客观克制，纯文本，不用 Markdown 标题与列表。禁止任何买卖建议与价格预测。",
     facts,
-    600
+    SUMMARY_MAX_TOKENS
   );
 
   const insert = db.prepare(
