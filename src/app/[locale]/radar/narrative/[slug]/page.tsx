@@ -12,6 +12,7 @@ import Container from "@/components/Container";
 import LifecycleBadge from "@/components/radar/LifecycleBadge";
 import HeatChart from "@/components/radar/HeatChart";
 import RadarFooter from "@/components/radar/RadarFooter";
+import CopyCaButton from "@/components/dashboard/CopyCaButton";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
 import { getNarrativeDetail, getDataFreshness } from "@/lib/radar/queries";
@@ -236,7 +237,10 @@ export default function NarrativePage({
                           </span>
                         )}
                         <span>
-                          <span className="block font-bold text-heading">{tk.symbol}</span>
+                          <span className="flex items-center gap-1.5 font-bold text-heading">
+                            {tk.symbol}
+                            <CopyCaButton address={tk.address} />
+                          </span>
                           <span className="block max-w-[160px] truncate text-[10px] text-muted">{tk.name}</span>
                         </span>
                       </span>
