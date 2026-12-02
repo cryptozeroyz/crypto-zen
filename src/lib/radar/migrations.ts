@@ -154,7 +154,12 @@ CREATE INDEX idx_tokens_classify ON tokens(classify_status) WHERE is_simulated =
 ALTER TABLE narratives ADD COLUMN keywords TEXT NOT NULL DEFAULT '';
 `;
 
-const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2];
+/** 版本 3：代币封禁标记（垃圾/貔貅币一键删除：全叙事除名 + 停止采集与计分，可恢复） */
+const MIGRATION_3 = `
+ALTER TABLE tokens ADD COLUMN banned INTEGER NOT NULL DEFAULT 0;
+`;
+
+const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3];
 
 /** 按 user_version 幂等执行迁移 */
 export function runMigrations(db: Database.Database): void {

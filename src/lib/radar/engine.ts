@@ -55,7 +55,7 @@ export function computeAndStoreHeat(db: Database.Database, now: number): HeatRun
               SUM(s.change_24h * s.mcap) AS change_num,
               SUM(CASE WHEN s.change_24h IS NOT NULL THEN s.mcap END) AS change_den
        FROM narrative_tokens nt
-       JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0
+       JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0 AND t.banned = 0
        JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest
          ON latest.token_id = t.id
        JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts

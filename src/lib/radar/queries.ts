@@ -65,7 +65,7 @@ export function getLeaderboard(): LeaderboardRow[] {
 
       const imgStmt = db.prepare(
         `SELECT t.image_url FROM narrative_tokens nt
-         JOIN tokens t ON t.id = nt.token_id
+         JOIN tokens t ON t.id = nt.token_id AND t.banned = 0
          JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
          JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
          WHERE nt.narrative_id = (SELECT id FROM narratives WHERE slug = ?)
@@ -155,7 +155,7 @@ export function getNarrativeDetail(slug: string): NarrativeDetail | null {
           `SELECT t.symbol, t.name, t.chain, t.address, t.image_url,
                   s.price_usd AS price, s.change_24h AS change24h, s.mcap, s.volume_24h AS volume24h
            FROM narrative_tokens nt
-           JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0
+           JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0 AND t.banned = 0
            LEFT JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
            LEFT JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
            WHERE nt.narrative_id = ? AND nt.reviewed = 1 AND nt.removed_at IS NULL

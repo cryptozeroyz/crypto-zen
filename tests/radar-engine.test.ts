@@ -287,3 +287,24 @@ describe("computeAndStoreHeat", () => {
     expect(ev[0]).toMatchObject({ from_state: "cooling", to_state: "dormant" });
   });
 });
+
+/* ---------------- 封禁代币（垃圾/貔貅删除） ---------------- */
+
+describe("banned 代币", () => {
+  it("封禁后不参与热度计算", () => {
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    const nid = (db.prepare("SELECT id FROM narratives WHERE slug = 'ai-agents'").get() as { id: number }).id;
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA_OK', 'OK', 'OK')").run();
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name, banned) VALUES ('solana', 'CA_RUG', 'RUG', 'Rug', 1)").run();
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 1, 0.9, 'ai', 1)").run(nid);
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 2, 0.9, 'ai', 1)").run(nid);
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h) VALUES (1, ?, 1, 100, 1000, 500, 5)").run(NOW);
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h) VALUES (2, ?, 1, 999999, 9999999, 999999, 99)").run(NOW);
+
+    computeAndStoreHeat(db, NOW);
+    const h = db.prepare("SELECT token_count, volume_24h FROM narrative_heat_snapshots WHERE narrative_id = ? AND ts = ?").get(nid, NOW) as any;
+    expect(h.token_count).toBe(1); // 只有未封禁的 OK
+    expect(h.volume_24h).toBe(1000); // RUG 的 9,999,999 量被排除
+  });
+});

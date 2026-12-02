@@ -1469,14 +1469,14 @@ export async function radarTokensGET(req: Request) {
     const tokens = q
       ? db
           .prepare(
-            `SELECT id, chain, address, symbol, name, image_url, classify_status
+            `SELECT id, chain, address, symbol, name, image_url, classify_status, banned
              FROM tokens WHERE is_simulated = 0 AND (symbol LIKE ? OR name LIKE ? OR address LIKE ?)
-             ORDER BY id DESC LIMIT 30`
+             ORDER BY banned ASC, id DESC LIMIT 30`
           )
           .all(like, like, like)
       : db
           .prepare(
-            "SELECT id, chain, address, symbol, name, image_url, classify_status FROM tokens WHERE is_simulated = 0 ORDER BY id DESC LIMIT 30"
+            "SELECT id, chain, address, symbol, name, image_url, classify_status, banned FROM tokens WHERE is_simulated = 0 ORDER BY banned ASC, id DESC LIMIT 30"
           )
           .all();
     const mapStmt = db.prepare(
@@ -1507,6 +1507,24 @@ export async function radarTokensPOST(req: Request) {
   try {
     const { radarDb } = await import("@/lib/radar/db");
     const db = radarDb();
+
+    if (body.action === "ban" || body.action === "unban") {
+      if (!body.tokenId) return badRequest("缺少 tokenId");
+      const ban = body.action === "ban";
+      db.transaction(() => {
+        db.prepare("UPDATE tokens SET banned = ? WHERE id = ?").run(ban ? 1 : 0, body.tokenId);
+        if (ban) {
+          /* 删除 = 全部叙事除名（软删除留痕）+ 停止采集与计分 */
+          db.prepare("UPDATE narrative_tokens SET removed_at = datetime('now') WHERE token_id = ? AND removed_at IS NULL").run(body.tokenId);
+        }
+      })();
+      /* 立即重算热度，不用等下一轮采集 */
+      try {
+        const { computeAndStoreHeat } = await import("@/lib/radar/engine");
+        computeAndStoreHeat(db, Math.floor(Date.now() / 1000));
+      } catch { /* 重算失败等下轮 cron */ }
+      return NextResponse.json({ ok: true, banned: ban });
+    }
 
     if (body.action === "assign") {
       if (!body.tokenId || !body.narrativeId) return badRequest("参数不完整");
@@ -1572,7 +1590,8 @@ export async function radarTokensPOST(req: Request) {
            ON CONFLICT(chain, address) DO UPDATE SET
              symbol = excluded.symbol, name = excluded.name,
              image_url = COALESCE(excluded.image_url, tokens.image_url),
-             pair_address = COALESCE(excluded.pair_address, tokens.pair_address)`
+             pair_address = COALESCE(excluded.pair_address, tokens.pair_address),
+             banned = 0`
         ).run(data.chainId, ca, data.symbol, data.name, data.imageUrl ?? null, data.pairAddress ?? null);
         tokenId = (db.prepare("SELECT id FROM tokens WHERE chain = ? AND address = ?").get(data.chainId, ca) as { id: number }).id;
         /* 立即写一条快照，前台马上有数据 */

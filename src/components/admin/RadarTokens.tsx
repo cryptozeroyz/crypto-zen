@@ -22,6 +22,7 @@ interface TokenRow {
   symbol: string;
   name: string;
   image_url: string | null;
+  banned: number;
   mappings: Mapping[];
 }
 interface NarrativeOpt {
@@ -87,6 +88,24 @@ export default function RadarTokens() {
     if (!nid) return;
     setBusy(`a${t.id}`);
     const j = await post({ action: "assign", tokenId: t.id, narrativeId: nid });
+    if (!j.ok) alert(j.message || "操作失败");
+    setBusy("");
+    await load(q);
+  };
+
+  const toggleBan = async (t: TokenRow) => {
+    const ban = !t.banned;
+    if (
+      ban &&
+      !window.confirm(
+        `确定删除 ${t.symbol}（${t.chain}）？
+
+将同时：从全部叙事除名（留痕可恢复）、停止采集行情、立即从热度分中剔除。`
+      )
+    )
+      return;
+    setBusy(`b${t.id}`);
+    const j = await post({ action: ban ? "ban" : "unban", tokenId: t.id });
     if (!j.ok) alert(j.message || "操作失败");
     setBusy("");
     await load(q);
@@ -234,7 +253,7 @@ export default function RadarTokens() {
         ) : (
           <div className="mt-4 space-y-3">
             {tokens.map((t) => (
-              <div key={t.id} className="rounded-xl border border-line bg-white/60 p-4">
+              <div key={t.id} className={`rounded-xl border p-4 ${t.banned ? "border-red-200 bg-red-50/40 opacity-75" : "border-line bg-white/60"}`}>
                 <div className="flex flex-wrap items-center gap-3">
                   {t.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -247,12 +266,27 @@ export default function RadarTokens() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-heading">
                       {t.name} <span className="font-mono text-xs text-muted">${t.symbol}</span>
+                      {t.banned ? (
+                        <span className="ml-2 rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[10px] text-red-600">已删除</span>
+                      ) : null}
                     </p>
                     <p className="truncate font-mono text-[10px] text-muted">{t.chain} · {t.address}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                  {t.mappings.length === 0 && <span className="text-xs text-muted">暂无叙事归属</span>}
+                  <button
+                    type="button"
+                    disabled={busy === `b${t.id}`}
+                    onClick={() => toggleBan(t)}
+                    className={`rounded-lg border px-3 py-1 text-xs transition-colors disabled:opacity-50 ${
+                      t.banned
+                        ? "border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                        : "border-red-200 text-red-600 hover:bg-red-50"
+                    }`}
+                  >
+                    {t.banned ? "恢复代币" : "🚫 删除（垃圾/貔貅）"}
+                  </button>
+                  {t.banned ? null : t.mappings.length === 0 ? <span className="text-xs text-muted">暂无叙事归属</span> : null}
                   {t.mappings.map((m) => (
                     <span
                       key={m.narrative_id}

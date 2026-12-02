@@ -158,6 +158,11 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
   /* ---------- 0. 叙事种子（仅空表时导入一次，幂等） ---------- */
   seedNarrativesIfEmpty(db);
 
+  /* 封禁名单（垃圾/貔貅币）：本轮采集全程跳过 */
+  const banned = new Set(
+    (db.prepare("SELECT chain || ':' || address AS k FROM tokens WHERE banned = 1").all() as { k: string }[]).map((r) => r.k)
+  );
+
   /* ---------- 1. DexScreener 发现流（profiles + boosts） ---------- */
   {
     const t0 = Date.now();
@@ -174,6 +179,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
         for (const it of parsed) {
           if (!isSupportedChain(it.chainId)) continue; // 链白名单：其余链不采集
           const key = `${it.chainId}:${it.tokenAddress}`;
+          if (banned.has(key)) continue; // 已封禁代币不再采集
           const cur = feedMap.get(key);
           const boost = withBoost ? Math.round(it.totalAmount ?? 0) : 0;
           if (cur) cur.boost = Math.max(cur.boost, boost);
@@ -294,6 +300,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
         for (const pool of pools) {
           const base = splitGeckoId(pool.relationships.base_token.data.id);
           if (!base) continue;
+          if (banned.has(`${dexChain}:${base.address}`)) continue; // 已封禁代币不再采集
           const volume = pool.attributes.volume_usd?.h24;
           const id = upsertToken(db, {
             chain: dexChain,

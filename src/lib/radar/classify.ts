@@ -131,7 +131,7 @@ export async function classifyPendingTokens(db: Database.Database): Promise<Clas
       `SELECT t.id, t.chain, t.address, t.symbol, t.name,
               (SELECT s.mcap FROM token_snapshots s WHERE s.token_id = t.id ORDER BY s.ts DESC LIMIT 1) AS mcap
        FROM tokens t
-       WHERE t.classify_status = 'pending' AND t.is_simulated = 0
+       WHERE t.classify_status = 'pending' AND t.is_simulated = 0 AND t.banned = 0
          AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
        ORDER BY t.id DESC LIMIT ?`
     )

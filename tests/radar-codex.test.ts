@@ -49,7 +49,7 @@ describe("codex 客户端", () => {
 
   it("超过 25 个自动分批，逐批消耗预算", async () => {
     process.env.CODEX_API_KEY = "k";
-    const spy = vi.fn(async () => mockOk([{ address: "A", networkId: 56, priceUsd: 1, liquidityUsd: "100", timestamp: 1 }]));
+    const spy = vi.fn(async (..._args: unknown[]) => mockOk([{ address: "A", networkId: 56, priceUsd: 1, liquidityUsd: "100", timestamp: 1 }]));
     vi.stubGlobal("fetch", spy);
     const db = createRadarDb(":memory:");
     const tokens = Array.from({ length: 60 }, (_, i) => ({ chain: "bsc", address: `0x${String(i).padStart(40, "0")}` }));

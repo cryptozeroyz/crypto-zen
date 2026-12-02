@@ -32,7 +32,7 @@ describe("migrations", () => {
     ]) {
       expect(tables).toContain(t);
     }
-    expect(db.pragma("user_version", { simple: true })).toBe(2);
+    expect(db.pragma("user_version", { simple: true })).toBe(3);
     db.close();
   });
 

@@ -70,7 +70,7 @@ export function buildSummaryFacts(db: Database.Database, slug: string): SummaryF
     .prepare(
       `SELECT t.symbol, t.chain, s.price_usd AS price, s.change_24h AS change24h, s.volume_24h AS volume24h
        FROM narrative_tokens nt
-       JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0
+       JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0 AND t.banned = 0
        LEFT JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
        LEFT JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
        WHERE nt.narrative_id = ? AND nt.reviewed = 1 AND nt.removed_at IS NULL
@@ -117,7 +117,7 @@ export function buildBriefFacts(db: Database.Database, now: number): BriefFacts 
     .prepare(
       `SELECT t.symbol, t.chain, n.name_en AS narrative_en, s.change_24h AS change24h, s.volume_24h AS volume24h
        FROM narrative_tokens nt
-       JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0
+       JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0 AND t.banned = 0
        JOIN narratives n ON n.id = nt.narrative_id
        JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
        JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
