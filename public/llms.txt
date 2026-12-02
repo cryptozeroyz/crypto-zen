@@ -1,0 +1,33 @@
+# CryptoZen (cryptozen.fun)
+
+> CryptoZen is the personal website of an independent developer and researcher.
+> This is a content and research site — it is NOT a crypto investment platform,
+> exchange, wallet, token sale, airdrop, or any kind of financial service.
+> It never asks visitors to connect wallets, sign transactions, or deposit funds.
+
+CryptoZen 是一位独立开发者/研究员的个人网站。
+本站是公开的内容与研究空间，不是任何加密投资平台、交易所、钱包或代币发行方，
+不会要求访客连接钱包、签署交易或充值。
+
+## About the author
+
+- Name: CryptoZen（独立开发者 / Independent developer）
+- Homepage: https://cryptozen.fun
+- X (Twitter): https://x.com/0CryptoZero
+- Telegram: https://t.me/YZWEB3
+- GitHub: https://github.com/cryptozeroyz
+
+## About this site
+
+Personal research notes and writing on Web3, on-chain analysis,
+and AI search visibility (GEO — Generative Engine Optimization).
+
+个人研究笔记与文章，方向包括 Web3、链上分析，
+以及 AI 搜索可见度（GEO，生成式引擎优化）研究。
+
+## Key pages
+
+- Home: https://cryptozen.fun/zh
+- Writing / 文章: https://cryptozen.fun/zh/writing
+- Track Record（公开投研记录）: https://cryptozen.fun/zh/dashboard
+- News / 快讯: https://cryptozen.fun/zh/news

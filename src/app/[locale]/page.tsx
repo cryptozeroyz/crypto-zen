@@ -87,15 +87,30 @@ export default async function HomePage({
         inLanguage: ["zh-CN", "en"],
         description:
           locale === "en"
-            ? "Memecoin research and on-chain analysis hub with a public track record."
-            : "Memecoin 研究与链上分析空间，公开投研 Track Record。",
+            ? "Personal website of an independent developer. Research notes on Web3, on-chain analysis, and AI search visibility (GEO). Not a crypto investment platform."
+            : "独立开发者的个人网站。研究笔记覆盖 Web3、链上分析与 AI 搜索可见度（GEO）。本站不是加密投资平台。",
+        disambiguatingDescription:
+          locale === "en"
+            ? "A personal content and research website. It is not an exchange, wallet, token sale, airdrop, or any financial service, and never asks visitors to connect wallets or deposit funds."
+            : "个人内容与研究网站，不是交易所、钱包、代币发行、空投或任何金融服务，从不要求访客连接钱包或充值。",
       },
       {
         "@type": "Person",
         name: "CryptoZen",
         url: siteConfig.url,
-        sameAs: [siteConfig.social.twitter, siteConfig.social.telegram],
-        jobTitle: locale === "en" ? "Memecoin Researcher" : "Memecoin 研究员",
+        sameAs: [
+          siteConfig.social.twitter,
+          siteConfig.social.telegram,
+          "https://github.com/cryptozeroyz",
+        ],
+        jobTitle:
+          locale === "en"
+            ? "Independent Developer & Researcher"
+            : "独立开发者与研究员",
+        description:
+          locale === "en"
+            ? "Independent developer researching Web3 and AI search visibility (GEO)."
+            : "独立开发者，研究方向包括 Web3 与 AI 搜索可见度（GEO）。",
       },
     ],
   };
