@@ -20,7 +20,7 @@ type Ctx = { params: { path: string[] } };
 const NOT_FOUND = () =>
   NextResponse.json({ ok: false, message: "Not found" }, { status: 404 });
 
-export async function GET(_req: Request, { params }: Ctx) {
+export async function GET(req: Request, { params }: Ctx) {
   const [a, b] = params.path ?? [];
   if (a === "posts" && !b) return H.postsGET();
   if (a === "watchlist" && !b) return H.watchlistGET();
@@ -30,6 +30,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   if (a === "radar" && b === "logs") return H.radarLogsGET();
   if (a === "radar" && b === "review") return H.radarReviewGET();
   if (a === "radar" && b === "narratives") return H.radarNarrativesGET();
+  if (a === "radar" && b === "tokens") return H.radarTokensGET(req);
   return NOT_FOUND();
 }
 
@@ -65,6 +66,7 @@ export async function POST(req: Request, { params }: Ctx) {
       if (b === "review") return H.radarReviewPOST(req);
       if (b === "narratives") return H.radarNarrativesPOST(req);
       if (b === "content") return H.radarContentPOST(req);
+      if (b === "tokens") return H.radarTokensPOST(req);
       return NOT_FOUND();
     case "posts":
       return b ? H.postPUT(b, req) : H.postsPOST(req);

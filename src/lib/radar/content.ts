@@ -74,6 +74,7 @@ export function buildSummaryFacts(db: Database.Database, slug: string): SummaryF
        LEFT JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
        LEFT JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
        WHERE nt.narrative_id = ? AND nt.reviewed = 1 AND nt.removed_at IS NULL
+         AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
        ORDER BY COALESCE(s.volume_24h, 0) DESC LIMIT 5`
     )
     .all(n.id) as SummaryFacts["topTokens"];
@@ -121,6 +122,7 @@ export function buildBriefFacts(db: Database.Database, now: number): BriefFacts 
        JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
        JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
        WHERE nt.reviewed = 1 AND nt.removed_at IS NULL AND s.volume_24h IS NOT NULL
+         AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
        ORDER BY s.volume_24h DESC LIMIT 10`
     )
     .all() as BriefFacts["topTokens"];

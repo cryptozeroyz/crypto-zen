@@ -8,10 +8,12 @@ import { useState } from "react";
 import RadarLogs from "./RadarLogs";
 import RadarReview from "./RadarReview";
 import RadarNarratives from "./RadarNarratives";
+import RadarTokens from "./RadarTokens";
 
 const TABS = [
   { key: "status", label: "管线状态" },
   { key: "review", label: "审核队列" },
+  { key: "tokens", label: "代币管理" },
   { key: "narratives", label: "叙事管理" },
 ] as const;
 
@@ -39,6 +41,7 @@ export default function RadarAdminTabs() {
       </div>
       {tab === "status" && <RadarLogs />}
       {tab === "review" && <RadarReview />}
+      {tab === "tokens" && <RadarTokens />}
       {tab === "narratives" && <RadarNarratives />}
     </div>
   );

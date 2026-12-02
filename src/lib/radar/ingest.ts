@@ -21,6 +21,7 @@ import {
   type GeckoTrendingPool,
 } from "./schema";
 import { sendAdminAlert } from "./tg";
+import { isSupportedChain } from "./chains";
 import { seedNarrativesIfEmpty } from "./seeds";
 import { classifyPendingTokens } from "./classify";
 import { aggregateTokenDaily, computeAndStoreHeat } from "./engine";
@@ -31,9 +32,9 @@ const GECKO = "https://api.geckoterminal.com/api/v2";
 /** 查询的 GeckoTerminal 网络 → DexScreener chainId（代币表统一用 dex 的链命名） */
 const GECKO_NETWORKS: Record<string, string> = {
   solana: "solana",
-  eth: "ethereum",
   base: "base",
   bsc: "bsc",
+  /* robinhood 不在 GeckoTerminal 网络列表；ethereum 等其余链暂不支持（chains.ts 白名单） */
 };
 
 const MAX_TOKENS_PER_RUN = 150; // 单次快照代币上限（控制请求量与库体积）
@@ -113,6 +114,27 @@ function insertSnapshot(
   ).run(tokenId, ts, s.price, s.mcap, s.volume24h, s.liquidity, s.change24h, s.boosts);
 }
 
+/** 合并式写入（GeckoTerminal 用）：同轮 dex 已写的字段优先，gecko 只补空位。
+ *  修复：gecko-trending 缺 mcap/change24h，原先 INSERT OR REPLACE 会把 dex 完整行覆盖成空值。 */
+function insertSnapshotMerge(
+  db: Database.Database,
+  tokenId: number,
+  ts: number,
+  s: { price: number | null; mcap: number | null; volume24h: number | null; liquidity: number | null; change24h: number | null; boosts: number }
+): void {
+  db.prepare(
+    `INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h, boosts)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(token_id, ts) DO UPDATE SET
+       price_usd  = COALESCE(token_snapshots.price_usd,  excluded.price_usd),
+       mcap       = COALESCE(token_snapshots.mcap,       excluded.mcap),
+       volume_24h = COALESCE(token_snapshots.volume_24h, excluded.volume_24h),
+       liquidity  = COALESCE(token_snapshots.liquidity,  excluded.liquidity),
+       change_24h = COALESCE(token_snapshots.change_24h, excluded.change_24h),
+       boosts     = MAX(token_snapshots.boosts, excluded.boosts)`
+  ).run(tokenId, ts, s.price, s.mcap, s.volume24h, s.liquidity, s.change24h, s.boosts);
+}
+
 interface FeedToken {
   chain: string;
   address: string;
@@ -149,6 +171,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
         const { items: parsed } = parseList<DexFeedItem>(dexFeedItemSchema, list);
         items += parsed.length;
         for (const it of parsed) {
+          if (!isSupportedChain(it.chainId)) continue; // 链白名单：其余链不采集
           const key = `${it.chainId}:${it.tokenAddress}`;
           const cur = feedMap.get(key);
           const boost = withBoost ? Math.round(it.totalAmount ?? 0) : 0;
@@ -180,7 +203,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
           `SELECT t.chain, t.address FROM tokens t
            JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) s
              ON s.token_id = t.id
-           WHERE s.mts > ? AND t.is_simulated = 0`
+           WHERE s.mts > ? AND t.is_simulated = 0 AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')`
         )
         .all(now - ACTIVE_WINDOW_SEC) as { chain: string; address: string }[];
       const queue = new Map<string, FeedToken>();
@@ -258,7 +281,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
             image_url: null,
             pair_address: pool.attributes.address,
           });
-          insertSnapshot(db, id, now, {
+          insertSnapshotMerge(db, id, now, {
             price: pool.attributes.base_token_price_usd,
             mcap: null,
             volume24h: Number.isFinite(volume) ? (volume as number) : null,

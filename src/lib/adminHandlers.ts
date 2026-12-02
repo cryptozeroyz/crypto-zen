@@ -1452,3 +1452,145 @@ export async function radarContentPOST(req: Request) {
     );
   }
 }
+
+
+/* ---------------- MemeRadar：代币归属管理与手动添加（修复 #1 #3） ---------------- */
+
+const RADAR_CHAINS = ["solana", "robinhood", "bsc", "base"];
+
+/** GET /api/admin/radar/tokens?q= —— 按 symbol/名称/地址搜索代币及其叙事归属 */
+export async function radarTokensGET(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const db = radarDb();
+    const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 60);
+    const like = `%${q}%`;
+    const tokens = q
+      ? db
+          .prepare(
+            `SELECT id, chain, address, symbol, name, image_url, classify_status
+             FROM tokens WHERE is_simulated = 0 AND (symbol LIKE ? OR name LIKE ? OR address LIKE ?)
+             ORDER BY id DESC LIMIT 30`
+          )
+          .all(like, like, like)
+      : db
+          .prepare(
+            "SELECT id, chain, address, symbol, name, image_url, classify_status FROM tokens WHERE is_simulated = 0 ORDER BY id DESC LIMIT 30"
+          )
+          .all();
+    const mapStmt = db.prepare(
+      `SELECT nt.narrative_id, nt.reviewed, nt.source, n.name_zh, n.slug
+       FROM narrative_tokens nt JOIN narratives n ON n.id = nt.narrative_id
+       WHERE nt.token_id = ? AND nt.removed_at IS NULL ORDER BY nt.created_at`
+    );
+    const withMappings = (tokens as Array<{ id: number }>).map((t) => ({
+      ...t,
+      mappings: mapStmt.all(t.id),
+    }));
+    const narratives = db
+      .prepare("SELECT id, slug, name_zh FROM narratives WHERE status = 'active' ORDER BY name_zh")
+      .all();
+    return NextResponse.json({ ok: true, tokens: withMappings, narratives });
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}
+
+/** POST /api/admin/radar/tokens —— lookup（查重+预览）/ add（入库+挂叙事）/ assign（追加叙事） */
+export async function radarTokensPOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  const body = (await req.json().catch(() => null)) as {
+    action?: string; ca?: string; narrativeIds?: number[]; tokenId?: number; narrativeId?: number;
+  } | null;
+  if (!body?.action) return badRequest("缺少 action");
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const db = radarDb();
+
+    if (body.action === "assign") {
+      if (!body.tokenId || !body.narrativeId) return badRequest("参数不完整");
+      db.prepare(
+        `INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed)
+         VALUES (?, ?, 1.0, 'manual', 1)
+         ON CONFLICT(narrative_id, token_id) DO UPDATE SET removed_at = NULL, reviewed = 1, source = 'manual'`
+      ).run(body.narrativeId, body.tokenId);
+      return NextResponse.json({ ok: true });
+    }
+
+    const ca = String(body.ca ?? "").trim();
+    if (!/^[0-9a-zA-Z]{20,80}$/.test(ca)) return badRequest("CA 格式不正确");
+
+    /* 查重：地址可能跨链撞车，全部列出 */
+    const existing = db
+      .prepare("SELECT id, chain, address, symbol, name, image_url FROM tokens WHERE address = ? AND is_simulated = 0")
+      .all(ca) as Array<{ id: number; chain: string; symbol: string; name: string; image_url: string | null }>;
+    if (body.action === "lookup" && existing.length > 0) {
+      const mapStmt = db.prepare(
+        `SELECT n.name_zh, nt.reviewed FROM narrative_tokens nt JOIN narratives n ON n.id = nt.narrative_id
+         WHERE nt.token_id = ? AND nt.removed_at IS NULL`
+      );
+      return NextResponse.json({
+        ok: true,
+        exists: true,
+        tokens: existing.map((t) => ({ ...t, narratives: mapStmt.all(t.id) })),
+      });
+    }
+
+    /* 从 DexScreener 拉取代币信息 */
+    const data = await fetchCoinData(ca);
+    if (!data) return badRequest("DexScreener 查不到该合约（可能太新或无流动性）");
+    if (!RADAR_CHAINS.includes(data.chainId)) {
+      return badRequest(`该代币在 ${data.chainId} 链，Radar 暂只支持 ${RADAR_CHAINS.join(" / ")}`);
+    }
+
+    if (body.action === "lookup") {
+      return NextResponse.json({
+        ok: true,
+        exists: false,
+        preview: {
+          chain: data.chainId,
+          address: ca,
+          symbol: data.symbol,
+          name: data.name,
+          image_url: data.imageUrl ?? null,
+          price: data.priceUsd,
+          mcap: data.marketCap ?? data.fdv ?? null,
+        },
+      });
+    }
+
+    if (body.action === "add") {
+      const narrativeIds = Array.isArray(body.narrativeIds) ? body.narrativeIds.filter((x) => Number.isInteger(x)) : [];
+      if (narrativeIds.length === 0) return badRequest("至少选择一个叙事");
+      const now = Math.floor(Date.now() / 1000);
+      let tokenId: number;
+      db.transaction(() => {
+        db.prepare(
+          `INSERT INTO tokens (chain, address, symbol, name, image_url, pair_address, classify_status)
+           VALUES (?, ?, ?, ?, ?, ?, 'done')
+           ON CONFLICT(chain, address) DO UPDATE SET
+             symbol = excluded.symbol, name = excluded.name,
+             image_url = COALESCE(excluded.image_url, tokens.image_url),
+             pair_address = COALESCE(excluded.pair_address, tokens.pair_address)`
+        ).run(data.chainId, ca, data.symbol, data.name, data.imageUrl ?? null, data.pairAddress ?? null);
+        tokenId = (db.prepare("SELECT id FROM tokens WHERE chain = ? AND address = ?").get(data.chainId, ca) as { id: number }).id;
+        /* 立即写一条快照，前台马上有数据 */
+        db.prepare(
+          `INSERT OR REPLACE INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h, boosts)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 0)`
+        ).run(tokenId, now, data.priceUsd ?? null, data.marketCap ?? data.fdv ?? null, data.volume24h ?? null, data.liquidity ?? null, data.change24h ?? null);
+        const ins = db.prepare(
+          `INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed)
+           VALUES (?, ?, 1.0, 'manual', 1)
+           ON CONFLICT(narrative_id, token_id) DO UPDATE SET removed_at = NULL, reviewed = 1, source = 'manual'`
+        );
+        for (const nid of narrativeIds) ins.run(nid, tokenId);
+      })();
+      return NextResponse.json({ ok: true, tokenId: tokenId!, alreadyExisted: existing.length > 0 });
+    }
+    return badRequest("未知 action");
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}

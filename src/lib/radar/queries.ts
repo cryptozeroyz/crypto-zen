@@ -70,6 +70,7 @@ export function getLeaderboard(): LeaderboardRow[] {
          JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
          WHERE nt.narrative_id = (SELECT id FROM narratives WHERE slug = ?)
            AND nt.reviewed = 1 AND nt.removed_at IS NULL AND t.image_url IS NOT NULL
+           AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
          ORDER BY COALESCE(s.volume_24h, 0) DESC LIMIT 3`
       );
 
@@ -158,6 +159,7 @@ export function getNarrativeDetail(slug: string): NarrativeDetail | null {
            LEFT JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
            LEFT JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
            WHERE nt.narrative_id = ? AND nt.reviewed = 1 AND nt.removed_at IS NULL
+             AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
            ORDER BY COALESCE(s.volume_24h, 0) DESC LIMIT 50`
         )
         .all(n.id) as NarrativeTokenRow[];

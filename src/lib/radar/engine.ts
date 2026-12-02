@@ -60,6 +60,7 @@ export function computeAndStoreHeat(db: Database.Database, now: number): HeatRun
          ON latest.token_id = t.id
        JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
        WHERE nt.reviewed = 1 AND nt.removed_at IS NULL AND s.ts >= ?
+         AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
        GROUP BY nt.narrative_id`
     )
     .all(now - FRESH_SEC) as AggregateRow[];

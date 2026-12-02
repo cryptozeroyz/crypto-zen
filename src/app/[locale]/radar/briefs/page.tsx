@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import RadarFooter from "@/components/radar/RadarFooter";
+import RadarNav from "@/components/radar/RadarNav";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { getBriefs, getDataFreshness } from "@/lib/radar/queries";
 
@@ -35,6 +36,7 @@ export default function BriefsPage({ params }: { params: { locale: string } }) {
 
   return (
     <Container className="max-w-[760px] py-10 sm:py-14">
+      <RadarNav locale={locale} t={t} />
       <p className="font-mono text-[11px] tracking-[0.2em] text-accent">{r.eyebrow}</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-heading">{r.briefs.title}</h1>
       <p className="mt-4 text-sm leading-relaxed text-muted">{r.briefs.intro}</p>

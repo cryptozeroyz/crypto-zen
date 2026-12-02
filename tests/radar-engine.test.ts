@@ -104,22 +104,30 @@ describe("parseClassifyResponse", () => {
   const slugs = new Set(["ai-agents", "dog-coins"]);
   const batch = new Set(["0xaaa", "0xbbb", "0xccc"]);
 
-  it("标准 JSON 解析", () => {
+  it("标准 JSON 解析（新格式 slugs 数组）", () => {
     const out = parseClassifyResponse(
-      '{"results":[{"address":"0xaaa","slug":"ai-agents","confidence":0.92,"reason":"obvious"}]}',
+      '{"results":[{"address":"0xaaa","slugs":["ai-agents"],"confidence":0.92,"reason":"obvious"}]}',
       slugs, batch
     );
-    expect(out).toEqual([{ address: "0xaaa", slug: "ai-agents", confidence: 0.92, reason: "obvious" }]);
+    expect(out).toEqual([{ address: "0xaaa", slugs: ["ai-agents"], confidence: 0.92, reason: "obvious" }]);
+  });
+
+  it("一个代币可同属多个叙事（去重 + 白名单过滤 + 最多3个）", () => {
+    const out = parseClassifyResponse(
+      '{"results":[{"address":"0xaaa","slugs":["ai-agents","dog-coins","ai-agents","not-real"],"confidence":0.88,"reason":"ai dog"}]}',
+      slugs, batch
+    );
+    expect(out[0].slugs).toEqual(["ai-agents", "dog-coins"]);
   });
 
   it("容忍代码围栏与前后废话", () => {
     const text = 'Sure! Here you go:\n```json\n{"results":[{"address":"0xbbb","slug":"dog-coins","confidence":0.7,"reason":"dog"}]}\n```\nHope this helps';
     const out = parseClassifyResponse(text, slugs, batch);
     expect(out).toHaveLength(1);
-    expect(out[0].slug).toBe("dog-coins");
+    expect(out[0].slugs).toEqual(["dog-coins"]); // 输入为旧格式 slug 单值，验证向后兼容
   });
 
-  it("未知 slug 置 null；批次外地址丢弃；置信度截断", () => {
+  it("未知 slug 过滤为空数组；批次外地址丢弃；置信度截断", () => {
     const out = parseClassifyResponse(
       '{"results":[' +
         '{"address":"0xaaa","slug":"not-a-narrative","confidence":1.7,"reason":"x"},' +
@@ -128,8 +136,8 @@ describe("parseClassifyResponse", () => {
       slugs, batch
     );
     expect(out).toHaveLength(2);
-    expect(out[0]).toMatchObject({ address: "0xaaa", slug: null, confidence: 1 });
-    expect(out[1]).toMatchObject({ address: "0xccc", slug: null, confidence: 0 });
+    expect(out[0]).toMatchObject({ address: "0xaaa", slugs: [], confidence: 1 });
+    expect(out[1]).toMatchObject({ address: "0xccc", slugs: [], confidence: 0 });
   });
 
   it("完全非法 JSON → 空数组", () => {
@@ -164,21 +172,22 @@ describe("classifyPendingTokens", () => {
       ok: true,
       json: async () => ({
         choices: [{ message: { content: JSON.stringify({ results: [
-          { address: "CA_HIGH_CONF_000000000000000000000", slug: "ai-agents", confidence: 0.92, reason: "agent" },
-          { address: "CA_MID_CONF_00000000000000000000000", slug: "dog-coins", confidence: 0.5, reason: "maybe dog" },
-          { address: "CA_LOW_CONF_00000000000000000000000", slug: "cat-coins", confidence: 0.1, reason: "dunno" },
+          { address: "CA_HIGH_CONF_000000000000000000000", slugs: ["ai-agents", "dog-coins"], confidence: 0.92, reason: "ai dog" },
+          { address: "CA_MID_CONF_00000000000000000000000", slugs: ["dog-coins"], confidence: 0.5, reason: "maybe dog" },
+          { address: "CA_LOW_CONF_00000000000000000000000", slugs: ["cat-coins"], confidence: 0.1, reason: "dunno" },
         ] }) } }],
       }),
     })));
     const db = setupDb();
     const stats = await classifyPendingTokens(db);
-    expect(stats).toMatchObject({ attempted: 3, autoApproved: 1, queued: 1, skipped: 1 });
+    expect(stats).toMatchObject({ attempted: 3, autoApproved: 2, queued: 1, skipped: 1 });
 
     const rows = db.prepare(
-      `SELECT t.symbol, nt.reviewed FROM narrative_tokens nt JOIN tokens t ON t.id = nt.token_id ORDER BY t.symbol`
+      `SELECT t.symbol, nt.reviewed FROM narrative_tokens nt JOIN tokens t ON t.id = nt.token_id ORDER BY t.symbol, nt.narrative_id`
     ).all() as { symbol: string; reviewed: number }[];
     expect(rows).toEqual([
-      { symbol: "AGENTX", reviewed: 1 },
+      { symbol: "AGENTX", reviewed: 1 }, // 多叙事：ai-agents
+      { symbol: "AGENTX", reviewed: 1 }, // 多叙事：dog-coins
       { symbol: "MAYBE", reviewed: 0 },
     ]);
     const statuses = db.prepare("SELECT symbol, classify_status FROM tokens ORDER BY symbol").all();

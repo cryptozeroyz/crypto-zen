@@ -4,6 +4,8 @@
  *   置信度 ≥ 0.6 → 直接生效（narrative_tokens.reviewed=1, source=ai）
  *   0.3 ≤ 置信度 < 0.6 → 进入人工审核队列（reviewed=0，不参与热度计算）
  *   < 0.3 或 AI 判断无匹配 → classify_status='skipped'
+ * 一个代币可以同时属于多个叙事（如 AI 狗币同属 ai-agents 与 dog-coins），
+ * AI 每次最多给出 3 个叙事，逐个按置信度分流。
  * 每次采集运行最多 1 次 API 调用（≤20 个代币合并为一个请求），成本可控。
  */
 
@@ -25,7 +27,8 @@ export interface PendingToken {
 
 export interface ClassifySuggestion {
   address: string;
-  slug: string | null;
+  /** 该代币归属的叙事 slug（0~3 个；代币可同属多个叙事） */
+  slugs: string[];
   confidence: number;
   reason: string;
 }
@@ -55,11 +58,12 @@ export function buildClassifyMessages(
     {
       role: "system",
       content:
-        "You classify crypto tokens into market narratives. Pick AT MOST ONE narrative per token " +
-        "from the provided list, based on the token's name/symbol identity (not price action). " +
-        "If none fits well, use slug null. Confidence: 0.9+=obvious identity match, 0.6-0.9=likely, " +
-        "0.3-0.6=guess, <0.3=unknown. Reply with JSON only: " +
-        '{"results":[{"address":"...","slug":"...or null","confidence":0.0,"reason":"<=12 words"}]}',
+        "You classify crypto tokens into market narratives. A token CAN belong to MULTIPLE narratives " +
+        "at once (e.g. an AI-agent dog coin fits both ai-agents and dog-coins): pick 1-3 slugs that " +
+        "genuinely fit, based on the token's name/symbol identity (not price action). " +
+        "Use an empty array if none fits. Confidence applies to the whole mapping set: " +
+        "0.9+=obvious identity match, 0.6-0.9=likely, 0.3-0.6=guess, <0.3=unknown. Reply with JSON only: " +
+        '{"results":[{"address":"...","slugs":["slug-a","slug-b"],"confidence":0.0,"reason":"<=12 words"}]}',
     },
     {
       role: "user",
@@ -92,13 +96,19 @@ export function parseClassifyResponse(
   for (const r of results) {
     const address = typeof (r as { address?: unknown })?.address === "string" ? (r as { address: string }).address : "";
     if (!batchAddresses.has(address)) continue; // 只接受本批次地址，防幻觉
-    const rawSlug = (r as { slug?: unknown }).slug;
-    const slug = typeof rawSlug === "string" && validSlugs.has(rawSlug) ? rawSlug : null;
+    /* 新格式 slugs 数组；兼容旧格式 slug 单值。白名单过滤 + 去重 + 最多 3 个 */
+    const raw = (r as { slugs?: unknown }).slugs;
+    const rawList: unknown[] = Array.isArray(raw)
+      ? raw
+      : typeof (r as { slug?: unknown }).slug === "string"
+        ? [(r as { slug: string }).slug]
+        : [];
+    const slugs = [...new Set(rawList.filter((x): x is string => typeof x === "string" && validSlugs.has(x)))].slice(0, 3);
     let confidence = Number((r as { confidence?: unknown }).confidence);
     if (!Number.isFinite(confidence)) confidence = 0;
     confidence = Math.min(1, Math.max(0, confidence));
     const reason = String((r as { reason?: unknown }).reason ?? "").slice(0, 120);
-    out.push({ address, slug, confidence, reason });
+    out.push({ address, slugs, confidence, reason });
   }
   return out;
 }
@@ -122,6 +132,7 @@ export async function classifyPendingTokens(db: Database.Database): Promise<Clas
               (SELECT s.mcap FROM token_snapshots s WHERE s.token_id = t.id ORDER BY s.ts DESC LIMIT 1) AS mcap
        FROM tokens t
        WHERE t.classify_status = 'pending' AND t.is_simulated = 0
+         AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
        ORDER BY t.id DESC LIMIT ?`
     )
     .all(BATCH_SIZE) as PendingToken[];
@@ -165,21 +176,32 @@ export async function classifyPendingTokens(db: Database.Database): Promise<Clas
     for (const s of suggestions) {
       const token = byAddress.get(s.address);
       if (!token) continue;
-      if (s.slug && s.confidence >= AUTO_APPROVE_THRESHOLD) {
-        const nid = narrativeIdBySlug.get(s.slug);
-        if (nid) {
-          insertNt.run(nid, token.id, s.confidence, 1);
+      let inserted = 0;
+      if (s.slugs.length > 0 && s.confidence >= AUTO_APPROVE_THRESHOLD) {
+        for (const slug of s.slugs) {
+          const nid = narrativeIdBySlug.get(slug);
+          if (nid) {
+            insertNt.run(nid, token.id, s.confidence, 1);
+            inserted++;
+          }
+        }
+        if (inserted > 0) {
           markToken.run("done", token.id);
-          stats.autoApproved++;
+          stats.autoApproved += inserted;
           continue;
         }
       }
-      if (s.slug && s.confidence >= QUEUE_THRESHOLD) {
-        const nid = narrativeIdBySlug.get(s.slug);
-        if (nid) {
-          insertNt.run(nid, token.id, s.confidence, 0); // 审核队列
+      if (s.slugs.length > 0 && s.confidence >= QUEUE_THRESHOLD) {
+        for (const slug of s.slugs) {
+          const nid = narrativeIdBySlug.get(slug);
+          if (nid) {
+            insertNt.run(nid, token.id, s.confidence, 0); // 审核队列
+            inserted++;
+          }
+        }
+        if (inserted > 0) {
           markToken.run("done", token.id);
-          stats.queued++;
+          stats.queued += inserted;
           continue;
         }
       }

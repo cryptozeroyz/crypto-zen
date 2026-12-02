@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import LifecycleBadge from "@/components/radar/LifecycleBadge";
 import RadarFooter from "@/components/radar/RadarFooter";
+import RadarNav from "@/components/radar/RadarNav";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
 import { getLeaderboard, getDataFreshness } from "@/lib/radar/queries";
@@ -74,6 +75,7 @@ export default function RadarPage({
   return (
     <Container className="py-10 sm:py-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <RadarNav locale={locale} t={t} />
 
       <p className="font-mono text-[11px] tracking-[0.2em] text-accent">{r.eyebrow}</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-heading sm:text-4xl">
