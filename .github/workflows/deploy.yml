@@ -28,6 +28,8 @@ jobs:
           npm run build
           rm -rf .next/standalone/.next/cache
           cp -r .next/static .next/standalone/.next/static
+          # MemeRadar 运维脚本（cron 包装器 / 备份）随产物一起部署
+          cp -r scripts .next/standalone/scripts
           # 预置封面/OG 图中文字体（VPS 访问 Google Fonts 不稳，避免运行时 500）
           mkdir -p .next/standalone/fonts
           for w in 400 700; do

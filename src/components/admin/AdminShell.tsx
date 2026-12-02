@@ -14,6 +14,7 @@ const NAV = [
   { label: "文章", href: "/admin", match: (p: string) => p === "/admin" || p.startsWith("/admin/edit") || p.startsWith("/admin/new") },
   { label: "投研", href: "/admin/research", match: (p: string) => p.startsWith("/admin/research") || p.startsWith("/admin/watchlist") || p.startsWith("/admin/journal") },
   { label: "链接收藏", href: "/admin/links", match: (p: string) => p.startsWith("/admin/links") },
+  { label: "Radar", href: "/admin/radar", match: (p: string) => p.startsWith("/admin/radar") },
 ] as const;
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

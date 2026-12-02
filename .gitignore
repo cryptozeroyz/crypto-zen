@@ -27,6 +27,12 @@ yarn-error.log*
 # VPS 部署工具（含连接参数与密钥，勿入库）
 /.deploy/
 
+# MemeRadar SQLite 数据（运行时生成，绝不入库）
+/data/
+*.db
+*.db-wal
+*.db-shm
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

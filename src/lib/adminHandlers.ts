@@ -1257,3 +1257,41 @@ export async function callsReviewPOST(req: Request) {
     );
   }
 }
+
+
+/* ---------------- MemeRadar：采集日志（阶段 1） ---------------- */
+
+export async function radarLogsGET() {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const { radarDb, recentIngestLogs, lastOkIngestAt } = await import("@/lib/radar/db");
+    const db = radarDb();
+    const now = Math.floor(Date.now() / 1000);
+    const lastOk = lastOkIngestAt(db);
+    const count = (table: string) =>
+      (db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
+    const logs = recentIngestLogs(db, 20);
+    const pushes = db
+      .prepare("SELECT id, kind, target, status, error, sent_at FROM push_log ORDER BY id DESC LIMIT 5")
+      .all();
+    return NextResponse.json({
+      ok: true,
+      health: {
+        lastOkIngestAt: lastOk,
+        ageSec: lastOk === null ? null : now - lastOk,
+        healthy: lastOk !== null && now - lastOk < 20 * 60,
+      },
+      counts: {
+        tokens: count("tokens"),
+        snapshots: count("token_snapshots"),
+      },
+      logs,
+      pushes,
+    });
+  } catch (e) {
+    return NextResponse.json(
+      { ok: false, message: `读取 Radar 日志失败：${e instanceof Error ? e.message : e}` },
+      { status: 500 }
+    );
+  }
+}

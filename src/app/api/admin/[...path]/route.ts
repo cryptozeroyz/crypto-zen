@@ -27,6 +27,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   if (a === "links" && !b) return H.linksGET();
   if (a === "journal" && !b) return H.journalGET();
   if (a === "calls" && !b) return H.callsGET();
+  if (a === "radar" && b === "logs") return H.radarLogsGET();
   return NOT_FOUND();
 }
 

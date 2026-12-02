@@ -1,0 +1,293 @@
+/**
+ * ingest.ts —— MemeRadar 采集管线（阶段 1：数据底座）
+ * 每 15 分钟由 cron 路由触发一次：
+ *   1. dex-feeds     DexScreener token-profiles + boosts（发现新代币、注意力信号）
+ *   2. dex-quotes    批量行情快照（feed 新币 + 近 48h 活跃币，≤30 CA/请求）
+ *   3. gecko-trending GeckoTerminal  trending pools（补充发现渠道，需署名）
+ *   4. cleanup       快照保留 30 天，每日清理一次
+ * 每个来源独立记 ingest_log；连续失败 ≥3 次向管理员发 TG 告警。
+ */
+
+import type Database from "better-sqlite3";
+import { kvGet, kvSet, logIngest } from "./db";
+import {
+  dexFeedItemSchema,
+  dexPairSchema,
+  geckoTrendingPoolSchema,
+  pickBestPair,
+  splitGeckoId,
+  type DexFeedItem,
+  type DexPair,
+  type GeckoTrendingPool,
+} from "./schema";
+import { sendAdminAlert } from "./tg";
+
+const DEX = "https://api.dexscreener.com";
+const GECKO = "https://api.geckoterminal.com/api/v2";
+
+/** 查询的 GeckoTerminal 网络 → DexScreener chainId（代币表统一用 dex 的链命名） */
+const GECKO_NETWORKS: Record<string, string> = {
+  solana: "solana",
+  eth: "ethereum",
+  base: "base",
+  bsc: "bsc",
+};
+
+const MAX_TOKENS_PER_RUN = 150; // 单次快照代币上限（控制请求量与库体积）
+const ACTIVE_WINDOW_SEC = 48 * 3600; // 近 48h 有快照的币保持跟踪
+const SNAPSHOT_RETENTION_SEC = 30 * 24 * 3600; // 15 分钟粒度快照保留 30 天
+const FAIL_ALERT_THRESHOLD = 3;
+
+async function fetchJson(url: string, timeoutMs = 20_000): Promise<unknown> {
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: { Accept: "application/json" },
+    // 服务端到服务端，禁止任何缓存层复用陈旧响应
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
+  return res.json();
+}
+
+/** 逐条 safeParse，丢弃不合格数据并计数（脏数据不进库） */
+function parseList<T>(
+  schema: { safeParse: (v: unknown) => { success: boolean; data?: T } },
+  list: unknown
+): { items: T[]; dropped: number } {
+  if (!Array.isArray(list)) return { items: [], dropped: Array.isArray(list) ? 0 : 1 };
+  const items: T[] = [];
+  let dropped = 0;
+  for (const raw of list) {
+    const r = schema.safeParse(raw);
+    if (r.success && r.data !== undefined) items.push(r.data);
+    else dropped++;
+  }
+  return { items, dropped };
+}
+
+/** 连续失败计数与告警（状态存 radar_kv，重启不丢） */
+async function trackFailure(db: Database.Database, source: string, ok: boolean, error?: string) {
+  const key = `fail:${source}`;
+  if (ok) {
+    kvSet(db, key, "0");
+    return;
+  }
+  const n = Number(kvGet(db, key) ?? "0") + 1;
+  kvSet(db, key, String(n));
+  if (n === FAIL_ALERT_THRESHOLD) {
+    await sendAdminAlert(db, `数据源 ${source} 连续失败 ${n} 次：${error ?? "未知错误"}。管线将继续重试。`);
+  }
+}
+
+function upsertToken(
+  db: Database.Database,
+  t: { chain: string; address: string; symbol: string; name: string; image_url: string | null; pair_address: string | null }
+): number {
+  db.prepare(
+    `INSERT INTO tokens (chain, address, symbol, name, image_url, pair_address)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(chain, address) DO UPDATE SET
+       symbol = excluded.symbol,
+       name = excluded.name,
+       image_url = COALESCE(excluded.image_url, tokens.image_url),
+       pair_address = COALESCE(excluded.pair_address, tokens.pair_address)`
+  ).run(t.chain, t.address, t.symbol, t.name, t.image_url, t.pair_address);
+  const row = db
+    .prepare("SELECT id FROM tokens WHERE chain = ? AND address = ?")
+    .get(t.chain, t.address) as { id: number };
+  return row.id;
+}
+
+function insertSnapshot(
+  db: Database.Database,
+  tokenId: number,
+  ts: number,
+  s: { price: number | null; mcap: number | null; volume24h: number | null; liquidity: number | null; change24h: number | null; boosts: number }
+): void {
+  db.prepare(
+    `INSERT OR REPLACE INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h, boosts)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(tokenId, ts, s.price, s.mcap, s.volume24h, s.liquidity, s.change24h, s.boosts);
+}
+
+interface FeedToken {
+  chain: string;
+  address: string;
+  icon: string | null;
+  boost: number;
+}
+
+export interface IngestStats {
+  sources: Record<string, { ok: boolean; items: number; error?: string }>;
+  snapshots: number;
+  durationMs: number;
+}
+
+export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
+  const started = Date.now();
+  const now = Math.floor(Date.now() / 1000);
+  const stats: IngestStats = { sources: {}, snapshots: 0, durationMs: 0 };
+  const feedMap = new Map<string, FeedToken>(); // key: chain:address
+
+  /* ---------- 1. DexScreener 发现流（profiles + boosts） ---------- */
+  {
+    const t0 = Date.now();
+    try {
+      const [profiles, boostsLatest, boostsTop] = await Promise.all([
+        fetchJson(`${DEX}/token-profiles/latest/v1`),
+        fetchJson(`${DEX}/token-boosts/latest/v1`),
+        fetchJson(`${DEX}/token-boosts/top/v1`),
+      ]);
+      let items = 0;
+      const absorb = (list: unknown, withBoost: boolean) => {
+        const { items: parsed } = parseList<DexFeedItem>(dexFeedItemSchema, list);
+        items += parsed.length;
+        for (const it of parsed) {
+          const key = `${it.chainId}:${it.tokenAddress}`;
+          const cur = feedMap.get(key);
+          const boost = withBoost ? Math.round(it.totalAmount ?? 0) : 0;
+          if (cur) cur.boost = Math.max(cur.boost, boost);
+          else feedMap.set(key, { chain: it.chainId, address: it.tokenAddress, icon: it.icon, boost });
+        }
+      };
+      absorb(profiles, false);
+      absorb(boostsLatest, true);
+      absorb(boostsTop, true);
+      stats.sources["dex-feeds"] = { ok: true, items };
+      logIngest(db, { source: "dex-feeds", items, ok: true, durationMs: Date.now() - t0 });
+      await trackFailure(db, "dex-feeds", true);
+    } catch (e) {
+      const msg = String(e).slice(0, 300);
+      stats.sources["dex-feeds"] = { ok: false, items: 0, error: msg };
+      logIngest(db, { source: "dex-feeds", items: 0, ok: false, error: msg, durationMs: Date.now() - t0 });
+      await trackFailure(db, "dex-feeds", false, msg);
+    }
+  }
+
+  /* ---------- 2. DexScreener 批量行情快照 ---------- */
+  {
+    const t0 = Date.now();
+    try {
+      // 跟踪集合 = 本次 feed 代币 ∪ 近 48h 活跃币（feed 优先、有 boost 优先）
+      const recent = db
+        .prepare(
+          `SELECT t.chain, t.address FROM tokens t
+           JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) s
+             ON s.token_id = t.id
+           WHERE s.mts > ? AND t.is_simulated = 0`
+        )
+        .all(now - ACTIVE_WINDOW_SEC) as { chain: string; address: string }[];
+      const queue = new Map<string, FeedToken>();
+      for (const f of [...feedMap.values()].sort((a, b) => b.boost - a.boost)) {
+        queue.set(`${f.chain}:${f.address}`, f);
+      }
+      for (const r of recent) {
+        const key = `${r.chain}:${r.address}`;
+        if (!queue.has(key)) queue.set(key, { chain: r.chain, address: r.address, icon: null, boost: 0 });
+      }
+      const targets = [...queue.values()].slice(0, MAX_TOKENS_PER_RUN);
+
+      let snapped = 0;
+      for (let i = 0; i < targets.length; i += 30) {
+        const batch = targets.slice(i, i + 30);
+        const json = await fetchJson(
+          `${DEX}/latest/dex/tokens/${batch.map((t) => t.address).join(",")}`
+        );
+        const rawPairs = (json as { pairs?: unknown })?.pairs;
+        const { items: pairs } = parseList<DexPair>(dexPairSchema, rawPairs ?? []);
+        for (const t of batch) {
+          const best = pickBestPair(pairs, t.address, t.chain);
+          if (!best || best.priceUsd == null) continue;
+          const id = upsertToken(db, {
+            chain: t.chain,
+            address: t.address,
+            symbol: best.baseToken.symbol || "?",
+            name: best.baseToken.name || best.baseToken.symbol || "?",
+            image_url: best.info?.imageUrl ?? t.icon,
+            pair_address: best.pairAddress,
+          });
+          insertSnapshot(db, id, now, {
+            price: best.priceUsd,
+            mcap: best.marketCap ?? best.fdv,
+            volume24h: best.volume?.h24 ?? null,
+            liquidity: best.liquidity?.usd ?? null,
+            change24h: best.priceChange?.h24 ?? null,
+            boosts: t.boost,
+          });
+          snapped++;
+        }
+      }
+      stats.sources["dex-quotes"] = { ok: true, items: snapped };
+      stats.snapshots += snapped;
+      logIngest(db, { source: "dex-quotes", items: snapped, ok: true, durationMs: Date.now() - t0 });
+      await trackFailure(db, "dex-quotes", true);
+    } catch (e) {
+      const msg = String(e).slice(0, 300);
+      stats.sources["dex-quotes"] = { ok: false, items: 0, error: msg };
+      logIngest(db, { source: "dex-quotes", items: 0, ok: false, error: msg, durationMs: Date.now() - t0 });
+      await trackFailure(db, "dex-quotes", false, msg);
+    }
+  }
+
+  /* ---------- 3. GeckoTerminal trending（补充发现；页面已按协议署名） ---------- */
+  {
+    const t0 = Date.now();
+    try {
+      let items = 0;
+      for (const [network, dexChain] of Object.entries(GECKO_NETWORKS)) {
+        const json = await fetchJson(`${GECKO}/networks/${network}/trending_pools?page=1`);
+        const { items: pools } = parseList<GeckoTrendingPool>(
+          geckoTrendingPoolSchema,
+          (json as { data?: unknown })?.data ?? []
+        );
+        for (const pool of pools) {
+          const base = splitGeckoId(pool.relationships.base_token.data.id);
+          if (!base) continue;
+          const volume = pool.attributes.volume_usd?.h24;
+          const id = upsertToken(db, {
+            chain: dexChain,
+            address: base.address,
+            symbol: pool.attributes.name.split(" / ")[0]?.slice(0, 40) || "?",
+            name: pool.attributes.name,
+            image_url: null,
+            pair_address: pool.attributes.address,
+          });
+          insertSnapshot(db, id, now, {
+            price: pool.attributes.base_token_price_usd,
+            mcap: null,
+            volume24h: Number.isFinite(volume) ? (volume as number) : null,
+            liquidity: pool.attributes.reserve_in_usd,
+            change24h: null,
+            boosts: feedMap.get(`${dexChain}:${base.address}`)?.boost ?? 0,
+          });
+          items++;
+        }
+      }
+      stats.sources["gecko-trending"] = { ok: true, items };
+      stats.snapshots += items;
+      logIngest(db, { source: "gecko-trending", items, ok: true, durationMs: Date.now() - t0 });
+      await trackFailure(db, "gecko-trending", true);
+    } catch (e) {
+      const msg = String(e).slice(0, 300);
+      stats.sources["gecko-trending"] = { ok: false, items: 0, error: msg };
+      logIngest(db, { source: "gecko-trending", items: 0, ok: false, error: msg, durationMs: Date.now() - t0 });
+      await trackFailure(db, "gecko-trending", false, msg);
+    }
+  }
+
+  /* ---------- 4. 过期快照清理（每 24h 一次） ---------- */
+  {
+    const last = Number(kvGet(db, "last_cleanup") ?? "0");
+    if (now - last > 24 * 3600) {
+      const deleted = db
+        .prepare("DELETE FROM token_snapshots WHERE ts < ?")
+        .run(now - SNAPSHOT_RETENTION_SEC).changes;
+      kvSet(db, "last_cleanup", String(now));
+      logIngest(db, { source: "cleanup", items: deleted, ok: true });
+      // TODO(阶段2)：清理前先把日线聚合进 token_daily
+    }
+  }
+
+  stats.durationMs = Date.now() - started;
+  return stats;
+}
