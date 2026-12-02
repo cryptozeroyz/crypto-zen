@@ -9,6 +9,7 @@
 |---|---|
 | 服务器 | 现有 Ubuntu VPS（2 核 2GB，与主站同机） |
 | 应用 | 主站同一 Next.js 实例（pm2 管理），Radar 为其子路由 |
+| 反向代理 | Caddy（`/etc/caddy/Caddyfile`，reverse_proxy 默认带 X-Forwarded-For） |
 | 数据库 | `data/radar.db`（SQLite，WAL） |
 | 定时任务 | 系统 crontab → `curl` 本机 Next 路由 |
 | CI/CD | 沿用现有 GitHub Actions：push main → 构建 → rsync → pm2 reload |

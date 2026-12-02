@@ -7,7 +7,7 @@
 
 **MemeRadar 作为现有 cryptozen Next.js 应用的子模块实现**（路由前缀 `/[locale]/radar`），而不是独立项目。理由：
 
-- 复用已验证的基础设施：VPS、Nginx、pm2、GitHub Actions CI/CD、后台认证、i18n、SEO/OG 图管线、DeepSeek 接入、限流缓存模式 —— 一人维护成本最低。
+- 复用已验证的基础设施：VPS、Caddy 反代、pm2、GitHub Actions CI/CD、后台认证、i18n、SEO/OG 图管线、DeepSeek 接入、限流缓存模式 —— 一人维护成本最低。
 - 共享域名权重，SEO 从零积累的问题不存在。
 - 2GB 内存 VPS 跑两个 Next.js 实例是浪费；一个实例加一个 SQLite 文件足够。
 
