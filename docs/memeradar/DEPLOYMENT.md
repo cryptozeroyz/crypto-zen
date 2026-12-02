@@ -34,16 +34,22 @@ RADAR_DB_PATH=/srv/crypto-zen/data/radar.db
 ## 3. 定时任务（VPS `crontab -e`）
 
 ```cron
-# 每 15 分钟：采集 + 叙事计算（错峰秒数避免与其他任务撞车）
-*/15 * * * * curl -sf -m 120 -H "Authorization: Bearer ${RADAR_CRON_SECRET}" http://127.0.0.1:3000/api/radar/cron/ingest >> /var/log/radar-cron.log 2>&1
+# 每 15 分钟：采集（包装脚本从 .env 读密钥，密钥不进 crontab；已安装 ✓）
+*/15 * * * * bash /home/crypto/app/scripts/radar-cron.sh ingest >> /var/log/radar-cron.log 2>&1
 
-# 每日 08:00（UTC+8）：生成简报；08:30 推送
-0 8 * * *  curl -sf -m 300 -H "Authorization: Bearer ${RADAR_CRON_SECRET}" "http://127.0.0.1:3000/api/radar/cron/brief?step=generate" >> /var/log/radar-cron.log 2>&1
-30 8 * * * curl -sf -m 120 -H "Authorization: Bearer ${RADAR_CRON_SECRET}" "http://127.0.0.1:3000/api/radar/cron/brief?step=push" >> /var/log/radar-cron.log 2>&1
+# 每日 03:30：数据库备份（source .env 拿 RADAR_DB_PATH；已安装 ✓）
+30 3 * * * cd /home/crypto/app && set -a && . ./.env && set +a && node scripts/radar-backup.mjs >> /var/log/radar-backup.log 2>&1
 
-# 每日 03:30：数据库备份 + 快照清理
-30 3 * * * /srv/crypto-zen/scripts/radar-backup.sh >> /var/log/radar-backup.log 2>&1
+# 阶段 4 追加：每日 08:00（UTC+8）生成简报、08:30 推送
+# 0 8 * * *  bash /home/crypto/app/scripts/radar-cron.sh "brief?step=generate" >> /var/log/radar-cron.log 2>&1
+# 30 8 * * * bash /home/crypto/app/scripts/radar-cron.sh "brief?step=push" >> /var/log/radar-cron.log 2>&1
 ```
+
+> 实际环境备注（2026-12-02 安装时修正）：反代是 **Caddy**（reverse_proxy 默认带
+> X-Forwarded-For，cron 路由的"公网 404"依赖它）；应用目录 `/home/crypto/app`，
+> 数据库在 `/home/crypto/data/radar.db`（应用目录之外，rsync --delete 碰不到），
+> 备份目录 `/home/crypto/backups`。radar-cron.sh 需要 bash 显式调用（git 在
+> Windows 下不保留可执行位）。
 
 cron 路由仅接受 localhost + Bearer（见 SECURITY.md §4），公网触发无效。
 
