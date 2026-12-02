@@ -19,6 +19,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 const ITEMS = [
   { zh: "首页", en: "Home", href: "" },
   { zh: "投研日志", en: "Journal", href: "/dashboard" },
+  { zh: "叙事雷达", en: "Radar", href: "/radar" },
   { zh: "文章", en: "Writing", href: "/writing" },
   { zh: "方程式新闻", en: "News", href: "/news" },
   { zh: "推荐", en: "Resources", href: "/resources" },
