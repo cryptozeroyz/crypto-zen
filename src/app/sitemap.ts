@@ -11,9 +11,10 @@ import { safeTokenSlug } from "@/lib/coin-format";
 /* 不收录：/news（noindex 聚合页）、/bookmarks（私人收藏）、/admin（后台） */
 const PAGES = ["", "/dashboard", "/writing", "/topics", "/alpha", "/resources", "/about", "/radar", "/radar/methodology", "/radar/briefs"];
 
-/* MemeRadar 叙事页来自 VPS 上的 SQLite（构建机上为空）：
-   revalidate 让 sitemap 在运行期每小时重生成，叙事 URL 自动进入。 */
-export const revalidate = 3600;
+/* MemeRadar 叙事页来自 VPS 上的 SQLite（构建机上不存在）：
+   force-dynamic 保证 sitemap 永远在运行期生成，叙事 URL 即时进入、无陈旧窗口。
+   sitemap 请求频率极低（搜索引擎每日数次），每次现算成本可忽略。 */
+export const dynamic = "force-dynamic";
 
 function radarSlugs(): string[] {
   try {
