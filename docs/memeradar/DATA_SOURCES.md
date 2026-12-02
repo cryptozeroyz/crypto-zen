@@ -27,7 +27,25 @@ MVP 用量估算：每 15 分钟约 6~10 次请求 ≈ **每天 1000 次以内**
 | 授权要求 | **必须署名**（"Powered by GeckoTerminal / Data by CoinGecko"，[官方文档](https://docs.coingecko.com/docs/keyless-public-api)）——页面页脚加署名即可满足 |
 | 用途 | trending pools 发现新叙事代币；DexScreener 故障时的行情兜底；K 线数据（主站已在用） |
 
-### 1.3 CoinGecko Demo API —— 备用源（可选）
+### 1.3 Codex（defined.fi）—— 兜底与补盲源（已接入，免费额度内）
+
+| 项目 | 核实结果（[官方定价页](https://www.codex.io/pricing) + [API 文档](https://docs.codex.io)，2026-12-02 抓取） |
+|---|---|
+| 费用 | 免费档 10,000 compute units/月 + **$1 一次性开通费**（需绑卡）；Growth $360/月起 |
+| 限流 | 免费档 5 请求/秒、1 个 Key；getTokenPrices 单批最多 25 个地址 |
+| 数据 | GraphQL（`https://graph.codex.io/graphql`，Authorization 头）；实时+历史价格、流动性；80+ 网络、新资产自动索引、亚秒级新鲜度 |
+| 我们的用法 | ① DexScreener 故障时兜底补价格/流动性；② 每小时一次给已确认代币回填空值。月预算硬顶 1,200 次请求（≈6,000 CU，按 5 CU/次保守折算），超限自动停用当月调用 |
+| 覆盖缺口 | robinhood 链暂未收录（networkId 未知），该链仍仅依赖 DexScreener |
+| 密钥 | 服务端环境变量 `CODEX_API_KEY`，未配置时全部安静跳过 |
+
+### 1.4 CoinMarketCap —— 已核实，暂不接入
+
+| 项目 | 核实结果（[官方定价](https://coinmarketcap.com/api/pricing/) 与官方学院文章，2026-12-02） |
+|---|---|
+| 免费档 | Basic：15,000 credits/月、50 请求/分钟、含商用授权、无历史数据，注册即得 Key |
+| 暂不接入原因 | 覆盖以 CEX 上市币种为主，**不收录 pump.fun 等新发长尾 Memecoin**——与 Radar 的叙事代币几乎不重叠；未来做「大盘背景」段落时可启用 |
+
+### 1.5 CoinGecko Demo API —— 备用源（可选）
 
 | 项目 | 核实结果 |
 |---|---|

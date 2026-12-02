@@ -22,6 +22,7 @@ import {
 } from "./schema";
 import { sendAdminAlert } from "./tg";
 import { isSupportedChain } from "./chains";
+import { codexConfigured, getTokenPrices as codexPrices } from "./codex";
 import { seedNarrativesIfEmpty } from "./seeds";
 import { classifyPendingTokens } from "./classify";
 import { aggregateTokenDaily, computeAndStoreHeat } from "./engine";
@@ -194,6 +195,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
   }
 
   /* ---------- 2. DexScreener 批量行情快照 ---------- */
+  let targets: FeedToken[] = []; // 提升作用域：catch 里的 Codex 兜底也要用
   {
     const t0 = Date.now();
     try {
@@ -214,7 +216,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
         const key = `${r.chain}:${r.address}`;
         if (!queue.has(key)) queue.set(key, { chain: r.chain, address: r.address, icon: null, boost: 0 });
       }
-      const targets = [...queue.values()].slice(0, MAX_TOKENS_PER_RUN);
+      targets = [...queue.values()].slice(0, MAX_TOKENS_PER_RUN);
 
       let snapped = 0;
       for (let i = 0; i < targets.length; i += 30) {
@@ -255,6 +257,26 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
       stats.sources["dex-quotes"] = { ok: false, items: 0, error: msg };
       logIngest(db, { source: "dex-quotes", items: 0, ok: false, error: msg, durationMs: Date.now() - t0 });
       await trackFailure(db, "dex-quotes", false, msg);
+      /* Codex 兜底（免费额度内）：主源失败时给跟踪目标补价格/流动性 */
+      if (codexConfigured()) {
+        try {
+          const t1 = Date.now();
+          const prices = await codexPrices(db, targets.slice(0, 50));
+          let filled = 0;
+          for (const p of prices) {
+            if (p.priceUsd == null) continue;
+            const tk = targets.find((t) => t.address === p.address);
+            if (!tk) continue;
+            const id = upsertToken(db, { chain: tk.chain, address: tk.address, symbol: "?", name: "?", image_url: tk.icon, pair_address: null });
+            insertSnapshotMerge(db, id, now, { price: p.priceUsd, mcap: null, volume24h: null, liquidity: p.liquidityUsd, change24h: null, boosts: tk.boost });
+            filled++;
+          }
+          stats.sources["codex-fallback"] = { ok: true, items: filled };
+          logIngest(db, { source: "codex-fallback", items: filled, ok: true, durationMs: Date.now() - t1 });
+        } catch (e2) {
+          logIngest(db, { source: "codex-fallback", items: 0, ok: false, error: String(e2).slice(0, 200) });
+        }
+      }
     }
   }
 
@@ -304,7 +326,44 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
     }
   }
 
-  /* ---------- 4. 代币→叙事分类（DeepSeek，每轮 ≤1 次 API 调用） ---------- */
+  /* ---------- 3.5 Codex 空值回填（每小时最多一次，免费额度内） ----------
+     已确认归属的代币若最新快照缺价格/流动性或超过 2h 未更新，用 Codex 补齐 */
+  if (codexConfigured() && now - Number(kvGet(db, "last_codex_fill") ?? "0") > 3600) {
+    const t0 = Date.now();
+    try {
+      const gaps = db
+        .prepare(
+          `SELECT DISTINCT t.chain, t.address FROM narrative_tokens nt
+           JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0
+           LEFT JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) l ON l.token_id = t.id
+           LEFT JOIN token_snapshots s ON s.token_id = t.id AND s.ts = l.mts
+           WHERE nt.reviewed = 1 AND nt.removed_at IS NULL
+             AND (s.price_usd IS NULL OR s.liquidity IS NULL OR s.ts < ?)
+           LIMIT 25`
+        )
+        .all(now - 2 * 3600) as Array<{ chain: string; address: string }>;
+      if (gaps.length > 0) {
+        const prices = await codexPrices(db, gaps);
+        let filled = 0;
+        for (const p of prices) {
+          if (p.priceUsd == null) continue;
+          const g = gaps.find((x) => x.address === p.address);
+          if (!g) continue;
+          const row = db.prepare("SELECT id FROM tokens WHERE chain = ? AND address = ?").get(g.chain, g.address) as { id: number } | undefined;
+          if (!row) continue;
+          insertSnapshotMerge(db, row.id, now, { price: p.priceUsd, mcap: null, volume24h: null, liquidity: p.liquidityUsd, change24h: null, boosts: 0 });
+          filled++;
+        }
+        logIngest(db, { source: "codex-fill", items: filled, ok: true, durationMs: Date.now() - t0 });
+      }
+      kvSet(db, "last_codex_fill", String(now));
+    } catch (e) {
+      kvSet(db, "last_codex_fill", String(now)); /* 失败也记时，避免每轮重试烧钱 */
+      logIngest(db, { source: "codex-fill", items: 0, ok: false, error: String(e).slice(0, 200), durationMs: Date.now() - t0 });
+    }
+  }
+
+  /* ---------- 4. 代币→叙事分类（DeepTime 网关，每轮 ≤1 次 API 调用） ---------- */
   {
     const t0 = Date.now();
     try {
