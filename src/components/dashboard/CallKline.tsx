@@ -78,23 +78,35 @@ export default function CallKline({
   const [candles, setCandles] = useState<Candle[] | null>(null);
   const [failed, setFailed] = useState(false);
 
-  /* 拉蜡烛数据 */
+  /* 拉蜡烛数据：当前周期不足 2 根时，自动按序尝试其他周期（新币日线还没长出来），全部为空才降级外链图 */
   useEffect(() => {
     let cancelled = false;
     setCandles(null);
-    fetch(
-      `/api/market?type=ohlcv&chain=${encodeURIComponent(chain)}&pair=${encodeURIComponent(pair)}&range=${range}&withTs=1`
-    )
-      .then((r) => r.json())
-      .then((j: { candles?: Candle[] }) => {
-        if (cancelled) return;
-        let list = j.candles ?? [];
-        /* 30m：GeckoTerminal 无此聚合，用 15m 合成 */
-        if (range === "30m") list = aggregateCandles(list, 1800);
-        if (list.length >= 2) setCandles(list);
-        else setFailed(true);
-      })
-      .catch(() => !cancelled && setFailed(true));
+    const probe = async () => {
+      const order: Range[] = [range, ...(["5m", "15m", "24H", "7D", "30D", "ALL"] as Range[]).filter((r) => r !== range)];
+      for (const r of order) {
+        try {
+          const res = await fetch(
+            `/api/market?type=ohlcv&chain=${encodeURIComponent(chain)}&pair=${encodeURIComponent(pair)}&range=${r}&withTs=1`
+          );
+          const j: { candles?: Candle[] } = await res.json();
+          let list = j.candles ?? [];
+          /* 30m：GeckoTerminal 无此聚合，用 15m 合成 */
+          if (r === "30m") list = aggregateCandles(list, 1800);
+          if (cancelled) return;
+          if (list.length >= 2) {
+            setFailed(false);
+            if (r !== range) setRange(r); /* 切到有数据的周期，按钮高亮跟随，重新触发本 effect（命中服务端缓存） */
+            else setCandles(list);
+            return;
+          }
+        } catch {
+          /* 网络失败尝试下一个周期 */
+        }
+      }
+      if (!cancelled) setFailed(true);
+    };
+    void probe();
     return () => {
       cancelled = true;
     };

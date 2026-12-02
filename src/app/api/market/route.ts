@@ -449,7 +449,13 @@ export async function GET(req: Request) {
         const own = pairs.filter(
           (p) => String((p?.baseToken as { address?: string })?.address ?? "").toLowerCase() === ca.toLowerCase()
         );
-        const best = own.find((p) => p.chainId === "solana") ?? own[0];
+        /* 按流动性选主池（死池价格可能陈旧失真），与详情页 fetchCoinData 口径一致 */
+        const best = [...own].sort((a, b) => {
+          const la = Number((a.liquidity as { usd?: number })?.usd ?? 0);
+          const lb = Number((b.liquidity as { usd?: number })?.usd ?? 0);
+          if (la !== lb) return lb - la;
+          return Number(b.marketCap ?? b.fdv ?? 0) - Number(a.marketCap ?? a.fdv ?? 0);
+        })[0];
         if (!best || !best.priceUsd) return null;
         return {
           priceUsd: Number(best.priceUsd),

@@ -944,14 +944,20 @@ function NewCallForm({ initialCa = "", onDone, onError }: { initialCa?: string; 
       const pairs: Array<{
         baseToken?: { name?: string; symbol?: string; address?: string };
         chainId?: string; priceUsd?: string; marketCap?: number; fdv?: number;
-        pairAddress?: string;
+        pairAddress?: string; liquidity?: { usd?: number };
       }> = j?.pairs ?? [];
       const own = pairs.filter(
         (pp) => (pp?.baseToken?.address ?? "").toLowerCase() === ca.toLowerCase()
       );
+      /* 按流动性选主池：无流动性的死池价格可能是陈旧/失真的（其市值虚高，不能按市值选） */
       const best = (own.length ? own : pairs)
         .filter((pp) => pp.pairAddress)
-        .sort((a, b) => Number(b.marketCap ?? b.fdv ?? 0) - Number(a.marketCap ?? a.fdv ?? 0))[0];
+        .sort((a, b) => {
+          const la = a.liquidity?.usd ?? 0;
+          const lb = b.liquidity?.usd ?? 0;
+          if (la !== lb) return lb - la;
+          return Number(b.marketCap ?? b.fdv ?? 0) - Number(a.marketCap ?? a.fdv ?? 0);
+        })[0];
       if (!best?.priceUsd) {
         if (!opts?.silent) onError("抓不到该币信息（可手填，价格勾选手填）");
         return;
