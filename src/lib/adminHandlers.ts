@@ -1464,21 +1464,24 @@ export async function radarTokensGET(req: Request) {
   try {
     const { radarDb } = await import("@/lib/radar/db");
     const db = radarDb();
-    const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 60);
+    const url = new URL(req.url);
+    const q = (url.searchParams.get("q") ?? "").trim().slice(0, 60);
+    const unassignedOnly = url.searchParams.get("filter") === "unassigned";
     const like = `%${q}%`;
-    const tokens = q
-      ? db
-          .prepare(
-            `SELECT id, chain, address, symbol, name, image_url, classify_status, banned
-             FROM tokens WHERE is_simulated = 0 AND (symbol LIKE ? OR name LIKE ? OR address LIKE ?)
-             ORDER BY banned ASC, id DESC LIMIT 30`
-          )
-          .all(like, like, like)
-      : db
-          .prepare(
-            "SELECT id, chain, address, symbol, name, image_url, classify_status, banned FROM tokens WHERE is_simulated = 0 ORDER BY banned ASC, id DESC LIMIT 30"
-          )
-          .all();
+    /* 无叙事归属 = 没有任何未移除的映射 且 未封禁（封禁币不需要归属） */
+    const unassignedCond = `NOT EXISTS (SELECT 1 FROM narrative_tokens nt WHERE nt.token_id = tokens.id AND nt.removed_at IS NULL) AND banned = 0`;
+    const cols = "SELECT id, chain, address, symbol, name, image_url, classify_status, banned FROM tokens";
+    let tokens;
+    if (q && unassignedOnly) {
+      tokens = db.prepare(`${cols} WHERE is_simulated = 0 AND (symbol LIKE ? OR name LIKE ? OR address LIKE ?) AND ${unassignedCond} ORDER BY id DESC LIMIT 50`).all(like, like, like);
+    } else if (q) {
+      tokens = db.prepare(`${cols} WHERE is_simulated = 0 AND (symbol LIKE ? OR name LIKE ? OR address LIKE ?) ORDER BY banned ASC, id DESC LIMIT 30`).all(like, like, like);
+    } else if (unassignedOnly) {
+      tokens = db.prepare(`${cols} WHERE is_simulated = 0 AND ${unassignedCond} ORDER BY id DESC LIMIT 50`).all();
+    } else {
+      tokens = db.prepare(`${cols} WHERE is_simulated = 0 ORDER BY banned ASC, id DESC LIMIT 30`).all();
+    }
+    const unassignedCount = (db.prepare(`SELECT COUNT(*) AS n FROM tokens WHERE is_simulated = 0 AND ${unassignedCond}`).get() as { n: number }).n;
     const mapStmt = db.prepare(
       `SELECT nt.narrative_id, nt.reviewed, nt.source, n.name_zh, n.slug
        FROM narrative_tokens nt JOIN narratives n ON n.id = nt.narrative_id
@@ -1491,7 +1494,7 @@ export async function radarTokensGET(req: Request) {
     const narratives = db
       .prepare("SELECT id, slug, name_zh FROM narratives WHERE status = 'active' ORDER BY name_zh")
       .all();
-    return NextResponse.json({ ok: true, tokens: withMappings, narratives });
+    return NextResponse.json({ ok: true, tokens: withMappings, narratives, unassignedCount });
   } catch (e) {
     return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
   }

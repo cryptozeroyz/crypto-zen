@@ -45,6 +45,8 @@ export default function RadarTokens() {
   const [tokens, setTokens] = useState<TokenRow[]>([]);
   const [narratives, setNarratives] = useState<NarrativeOpt[]>([]);
   const [loading, setLoading] = useState(true);
+  const [unassignedOnly, setUnassignedOnly] = useState(false);
+  const [unassignedCount, setUnassignedCount] = useState(0);
   const [assignTo, setAssignTo] = useState<Record<number, number>>({});
   const [busy, setBusy] = useState("");
 
@@ -55,14 +57,18 @@ export default function RadarTokens() {
   const [picked, setPicked] = useState<number[]>([]);
   const [adding, setAdding] = useState(false);
 
-  const load = useCallback(async (query: string) => {
+  const load = useCallback(async (query: string, unassigned = false) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/admin/radar/tokens?q=${encodeURIComponent(query)}`, { cache: "no-store" });
+      const res = await fetch(
+        `/api/admin/radar/tokens?q=${encodeURIComponent(query)}${unassigned ? "&filter=unassigned" : ""}`,
+        { cache: "no-store" }
+      );
       const j = await res.json();
       if (!j.ok) throw new Error(j.message || "加载失败");
       setTokens(j.tokens);
       setNarratives(j.narratives);
+      setUnassignedCount(j.unassignedCount ?? 0);
     } catch (e) {
       alert(String(e instanceof Error ? e.message : e));
     } finally {
@@ -71,8 +77,8 @@ export default function RadarTokens() {
   }, []);
 
   useEffect(() => {
-    void load("");
-  }, [load]);
+    void load("", unassignedOnly);
+  }, [load, unassignedOnly]);
 
   const post = async (body: Record<string, unknown>) => {
     const res = await fetch("/api/admin/radar/tokens", {
@@ -90,7 +96,7 @@ export default function RadarTokens() {
     const j = await post({ action: "assign", tokenId: t.id, narrativeId: nid });
     if (!j.ok) alert(j.message || "操作失败");
     setBusy("");
-    await load(q);
+    await load(q, unassignedOnly);
   };
 
   const toggleBan = async (t: TokenRow) => {
@@ -108,7 +114,7 @@ export default function RadarTokens() {
     const j = await post({ action: ban ? "ban" : "unban", tokenId: t.id });
     if (!j.ok) alert(j.message || "操作失败");
     setBusy("");
-    await load(q);
+    await load(q, unassignedOnly);
   };
 
   const removeMapping = async (t: TokenRow, m: Mapping) => {
@@ -121,7 +127,7 @@ export default function RadarTokens() {
     const j = await res.json();
     if (!j.ok) alert(j.message || "操作失败");
     setBusy("");
-    await load(q);
+    await load(q, unassignedOnly);
   };
 
   const lookup = async () => {
@@ -158,7 +164,7 @@ export default function RadarTokens() {
       setPreview(null);
       setCa("");
       setPicked([]);
-      await load("");
+      await load("", unassignedOnly);
     } catch (e) {
       setLookupMsg(String(e instanceof Error ? e.message : e));
     } finally {
@@ -232,20 +238,31 @@ export default function RadarTokens() {
       {/* 搜索与归属管理 */}
       <section>
         <h2 className="text-sm font-bold text-heading">代币归属管理</h2>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && load(q)}
+            onKeyDown={(e) => e.key === "Enter" && load(q, unassignedOnly)}
             placeholder="搜索 symbol / 名称 / 合约地址"
-            className="flex-1 rounded-lg border border-line bg-white px-3 py-2 text-xs"
+            className="min-w-[220px] flex-1 rounded-lg border border-line bg-white px-3 py-2 text-xs"
           />
           <button
             type="button"
-            onClick={() => load(q)}
+            onClick={() => load(q, unassignedOnly)}
             className="rounded-lg border border-line px-4 py-2 text-xs text-heading hover:border-heading"
           >
             搜索
+          </button>
+          <button
+            type="button"
+            onClick={() => setUnassignedOnly((v) => !v)}
+            className={`rounded-lg border px-4 py-2 text-xs transition-colors ${
+              unassignedOnly
+                ? "border-accent bg-accent/10 font-bold text-accent"
+                : "border-line text-muted hover:text-heading"
+            }`}
+          >
+            只看无叙事归属（{unassignedCount}）
           </button>
         </div>
         {loading ? (

@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import CopyCaButton from "@/components/dashboard/CopyCaButton";
 
 interface QueueRow {
   token_id: number;
@@ -112,8 +113,18 @@ export default function RadarReview() {
                 <p className="truncate text-sm font-bold text-heading">
                   {row.token_name} <span className="font-mono text-xs text-muted">${row.symbol}</span>
                 </p>
-                <p className="truncate font-mono text-[10px] text-muted">
-                  {row.chain} · {row.address.slice(0, 12)}…
+                <p className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-muted">
+                  <span>{row.chain}</span>
+                  <span className="break-all">{row.address}</span>
+                  <CopyCaButton address={row.address} />
+                  <a
+                    href={`https://dexscreener.com/${row.chain}/${row.address}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent hover:underline"
+                  >
+                    K线 ↗
+                  </a>
                 </p>
               </div>
               <div className="text-right">
