@@ -1249,5 +1249,42 @@
   },
   "updates": [],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-02-pois",
+   "chain": "solana",
+   "tokenName": "Pois",
+   "symbol": "POIS",
+   "contractAddress": "CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump",
+   "calledAt": "2026-12-02T21:35:00",
+   "stance": "bullish",
+   "priceAtCall": 0.001005,
+   "mcapAtCall": 1003625,
+   "narrative": "核心角色是Patrick Star（海绵宝宝）+ Lois Griffin（恶搞之家）混合的脑残卡通形象，配上大眼睛表情",
+   "thesis": "主打“失业但在区块链上”“无脑但好玩”的反智meme风格，与当前社会现象契合",
+   "catalysts": [
+    "短期围绕重生事件可能有交易量和价格波动；中期如果游戏能留住用户、meme继续传播，有机会摸到数M市值。",
+    "正在进行的“POIS REBIRTH EVENT”：新多人游戏（POIS GUYS、POIS KART 2.0）、限量坐骑、游戏内免费领币、竞技大厅可质押赢奖池、即时payout等。"
+   ],
+   "risks": [
+    "已一年多"
+   ],
+   "narrativeType": "meme-culture",
+   "horizon": "weeks",
+   "invalidation": "大幅回调",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "3qCiZdvg6GeU9jr3f57het9FDVuKej4zv5ZeJhmDmpXL"
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
