@@ -22,6 +22,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 /** 单页导航：锚点 id 与文案 key（links → /resources，news → /news，watchlist → /dashboard） */
 const NAV_ITEMS = [
   { key: "watchlist", anchor: "watchlist" },
+  { key: "radar", anchor: "radar" },
   { key: "articles", anchor: "articles" },
   { key: "news", anchor: "news" },
   { key: "links", anchor: "links" },
@@ -81,15 +82,18 @@ export default function Header({ locale, t }: HeaderProps) {
         ? `/${locale}/news`
         : anchor === "watchlist"
           ? `/${locale}/dashboard`
-          : anchor === "about"
-          ? `/${locale}/about`
-          : onHome
-            ? `#${anchor}`
-            : `/${locale}/#${anchor}`;
+          : anchor === "radar"
+            ? `/${locale}/radar`
+            : anchor === "about"
+              ? `/${locale}/about`
+              : onHome
+                ? `#${anchor}`
+                : `/${locale}/#${anchor}`;
 
   /** 当前页高亮：独立页按路径前缀匹配；首页锚点不高亮 */
   const isActive = (anchor: string): boolean => {
     if (anchor === "watchlist") return pathname.startsWith(`/${locale}/dashboard`);
+    if (anchor === "radar") return pathname.startsWith(`/${locale}/radar`);
     if (anchor === "news") return pathname.startsWith(`/${locale}/news`);
     if (anchor === "links") return pathname.startsWith(`/${locale}/resources`);
     if (anchor === "articles") return pathname.startsWith(`/${locale}/writing`);

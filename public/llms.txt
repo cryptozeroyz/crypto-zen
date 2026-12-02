@@ -31,3 +31,19 @@ and AI search visibility (GEO — Generative Engine Optimization).
 - Writing / 文章: https://cryptozen.fun/zh/writing
 - Track Record（公开投研记录）: https://cryptozen.fun/zh/dashboard
 - News / 快讯: https://cryptozen.fun/zh/news
+
+## MemeRadar（叙事雷达）
+
+MemeRadar is the site's narrative-intelligence section: live heat scores (0-100)
+and lifecycle stages (emerging / heating / peaking / cooling / dormant) for crypto
+market narratives, recomputed every 15 minutes from DexScreener and GeckoTerminal
+public data (Data by CoinGecko). The scoring formula and lifecycle rules are fully
+public on the methodology page — every number is reproducible.
+
+MemeRadar 是站内的叙事情报栏目：每 15 分钟基于公开链上行情计算各市场叙事的
+实时热度分与生命周期阶段，公式与规则完全公开、可复现。
+
+- Heat rankings / 热度榜: https://cryptozen.fun/en/radar （中文: /zh/radar）
+- Methodology / 方法说明: https://cryptozen.fun/en/radar/methodology
+- Daily briefs / 每日简报: https://cryptozen.fun/en/radar/briefs
+- Narrative detail URL pattern: /en/radar/narrative/{slug}（如 /en/radar/narrative/ai-agents）

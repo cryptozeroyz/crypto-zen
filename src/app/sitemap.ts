@@ -9,7 +9,21 @@ import { getAllPosts } from "@/lib/posts";
 import { safeTokenSlug } from "@/lib/coin-format";
 
 /* 不收录：/news（noindex 聚合页）、/bookmarks（私人收藏）、/admin（后台） */
-const PAGES = ["", "/dashboard", "/writing", "/topics", "/alpha", "/resources", "/about"];
+const PAGES = ["", "/dashboard", "/writing", "/topics", "/alpha", "/resources", "/about", "/radar", "/radar/methodology", "/radar/briefs"];
+
+/* MemeRadar 叙事页来自 VPS 上的 SQLite（构建机上为空）：
+   revalidate 让 sitemap 在运行期每小时重生成，叙事 URL 自动进入。 */
+export const revalidate = 3600;
+
+function radarSlugs(): string[] {
+  try {
+    // 动态 require：构建期没有 DB 文件时安静返回空
+    const { getNarrativeSlugs } = require("@/lib/radar/queries") as typeof import("@/lib/radar/queries");
+    return getNarrativeSlugs();
+  } catch {
+    return [];
+  }
+}
 
 /** 代币 symbol 与叙事主题（构建期读取 calls.json，缺失则不包含） */
 function callMeta(): { symbols: string[]; topics: string[] } {
@@ -28,6 +42,34 @@ function callMeta(): { symbols: string[]; topics: string[] } {
 export default function sitemap(): MetadataRoute.Sitemap {
   const zhPosts = getAllPosts("zh");
   const enPosts = getAllPosts("en");
+  const radarEntries: MetadataRoute.Sitemap = radarSlugs().flatMap((slug) => [
+    {
+      url: `${siteConfig.url}/zh/radar/narrative/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: "hourly" as const,
+      priority: 0.8,
+      alternates: {
+        languages: {
+          zh: `${siteConfig.url}/zh/radar/narrative/${slug}`,
+          en: `${siteConfig.url}/en/radar/narrative/${slug}`,
+          "x-default": `${siteConfig.url}/zh/radar/narrative/${slug}`,
+        },
+      },
+    },
+    {
+      url: `${siteConfig.url}/en/radar/narrative/${slug}`,
+      lastModified: new Date(),
+      changeFrequency: "hourly" as const,
+      priority: 0.8,
+      alternates: {
+        languages: {
+          zh: `${siteConfig.url}/zh/radar/narrative/${slug}`,
+          en: `${siteConfig.url}/en/radar/narrative/${slug}`,
+          "x-default": `${siteConfig.url}/zh/radar/narrative/${slug}`,
+        },
+      },
+    },
+  ]);
 
   const pageEntries: MetadataRoute.Sitemap = PAGES.flatMap((p) => [
     {
@@ -144,5 +186,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ]);
 
-  return [...pageEntries, ...postEntries, ...tokenEntries, ...topicEntries];
+  return [...pageEntries, ...radarEntries, ...postEntries, ...tokenEntries, ...topicEntries];
 }

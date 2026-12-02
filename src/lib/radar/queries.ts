@@ -1,0 +1,263 @@
+/**
+ * queries.ts —— MemeRadar 公开页面的只读数据层
+ * - 全部查询强制 is_simulated = 0（演示数据永不进公开页）
+ * - 30 秒进程内缓存：吸收突发流量，SQLite 本地查询本身 <10ms
+ * - 任何异常返回空态（CI 构建机上没有 radar.db，页面必须能渲染"预热中"）
+ */
+
+import { radarDb } from "./db";
+import type { Lifecycle } from "./heat";
+
+const CACHE_TTL_MS = 30_000;
+const cache = new Map<string, { at: number; data: unknown }>();
+
+function memo<T>(key: string, fn: () => T, fallback: T): T {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.data as T;
+  try {
+    const data = fn();
+    cache.set(key, { at: Date.now(), data });
+    return data;
+  } catch (e) {
+    console.error(`[radar/queries] ${key} 查询失败:`, e);
+    return fallback;
+  }
+}
+
+export interface LeaderboardRow {
+  slug: string;
+  name_en: string;
+  name_zh: string;
+  category: string;
+  heat: number;
+  lifecycle: Lifecycle;
+  tokenCount: number;
+  volume24h: number;
+  /** 24h 热度变化（无昨天数据为 null） */
+  heatDelta24h: number | null;
+  /** 代表代币图片（最多 3 个） */
+  tokenImages: string[];
+}
+
+export function getLeaderboard(): LeaderboardRow[] {
+  return memo(
+    "leaderboard",
+    () => {
+      const db = radarDb();
+      const now = Math.floor(Date.now() / 1000);
+      const rows = db
+        .prepare(
+          `SELECT n.slug, n.name_en, n.name_zh, n.category,
+                  h.heat, h.lifecycle, h.token_count, h.volume_24h,
+                  (SELECT h2.heat FROM narrative_heat_snapshots h2
+                    WHERE h2.narrative_id = h.narrative_id AND h2.ts <= ? ORDER BY h2.ts DESC LIMIT 1) AS heat_24h_ago
+           FROM narratives n
+           JOIN narrative_heat_snapshots h ON h.narrative_id = n.id
+             AND h.ts = (SELECT MAX(ts) FROM narrative_heat_snapshots WHERE narrative_id = n.id)
+           WHERE n.status = 'active' AND n.is_simulated = 0
+           ORDER BY h.heat DESC, n.id ASC`
+        )
+        .all(now - 86400) as Array<{
+        slug: string; name_en: string; name_zh: string; category: string;
+        heat: number; lifecycle: Lifecycle; token_count: number;
+        volume_24h: number | null; heat_24h_ago: number | null;
+      }>;
+
+      const imgStmt = db.prepare(
+        `SELECT t.image_url FROM narrative_tokens nt
+         JOIN tokens t ON t.id = nt.token_id
+         JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
+         JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
+         WHERE nt.narrative_id = (SELECT id FROM narratives WHERE slug = ?)
+           AND nt.reviewed = 1 AND nt.removed_at IS NULL AND t.image_url IS NOT NULL
+         ORDER BY COALESCE(s.volume_24h, 0) DESC LIMIT 3`
+      );
+
+      return rows.map((r) => ({
+        slug: r.slug,
+        name_en: r.name_en,
+        name_zh: r.name_zh,
+        category: r.category,
+        heat: r.heat,
+        lifecycle: r.lifecycle,
+        tokenCount: r.token_count,
+        volume24h: r.volume_24h ?? 0,
+        heatDelta24h: r.heat_24h_ago === null ? null : Math.round((r.heat - r.heat_24h_ago) * 10) / 10,
+        tokenImages: (imgStmt.all(r.slug) as { image_url: string }[]).map((x) => x.image_url),
+      }));
+    },
+    []
+  );
+}
+
+export interface NarrativeTokenRow {
+  symbol: string;
+  name: string;
+  chain: string;
+  address: string;
+  image_url: string | null;
+  price: number | null;
+  change24h: number | null;
+  mcap: number | null;
+  volume24h: number | null;
+}
+
+export interface NarrativeDetail {
+  slug: string;
+  name_en: string;
+  name_zh: string;
+  desc_en: string;
+  desc_zh: string;
+  category: string;
+  created_at: string;
+  heat: number;
+  lifecycle: Lifecycle;
+  factors: { volume: number; change: number; liquidity: number; tokenCount: number; boost: number } | null;
+  volume24h: number;
+  mcapSum: number;
+  liquiditySum: number;
+  tokenCount: number;
+  updatedAt: number;
+  tokens: NarrativeTokenRow[];
+  /** 热度历史（升序，最多 ~500 点） */
+  series: { t: number; heat: number }[];
+  /** AI 摘要（阶段 4 生成；无则 null，页面回退到 desc） */
+  summary_en: string | null;
+  summary_zh: string | null;
+  summary_asof: string | null;
+}
+
+export function getNarrativeDetail(slug: string): NarrativeDetail | null {
+  return memo(
+    `narrative:${slug}`,
+    () => {
+      const db = radarDb();
+      const n = db
+        .prepare(
+          "SELECT id, slug, name_en, name_zh, desc_en, desc_zh, category, created_at FROM narratives WHERE slug = ? AND status != 'archived' AND is_simulated = 0"
+        )
+        .get(slug) as
+        | { id: number; slug: string; name_en: string; name_zh: string; desc_en: string; desc_zh: string; category: string; created_at: string }
+        | undefined;
+      if (!n) return null;
+
+      const h = db
+        .prepare(
+          "SELECT ts, heat, lifecycle, volume_24h, mcap_sum, liquidity_sum, token_count, factors_json FROM narrative_heat_snapshots WHERE narrative_id = ? ORDER BY ts DESC LIMIT 1"
+        )
+        .get(n.id) as
+        | { ts: number; heat: number; lifecycle: Lifecycle; volume_24h: number | null; mcap_sum: number | null; liquidity_sum: number | null; token_count: number; factors_json: string }
+        | undefined;
+
+      const tokens = db
+        .prepare(
+          `SELECT t.symbol, t.name, t.chain, t.address, t.image_url,
+                  s.price_usd AS price, s.change_24h AS change24h, s.mcap, s.volume_24h AS volume24h
+           FROM narrative_tokens nt
+           JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0
+           LEFT JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
+           LEFT JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
+           WHERE nt.narrative_id = ? AND nt.reviewed = 1 AND nt.removed_at IS NULL
+           ORDER BY COALESCE(s.volume_24h, 0) DESC LIMIT 50`
+        )
+        .all(n.id) as NarrativeTokenRow[];
+
+      /* 热度历史：30 天窗口，超过 500 点按步长抽稀 */
+      const since = Math.floor(Date.now() / 1000) - 30 * 86400;
+      const raw = db
+        .prepare("SELECT ts, heat FROM narrative_heat_snapshots WHERE narrative_id = ? AND ts >= ? ORDER BY ts ASC")
+        .all(n.id, since) as { ts: number; heat: number }[];
+      const step = Math.max(1, Math.ceil(raw.length / 500));
+      const series = raw.filter((_, i) => i % step === 0 || i === raw.length - 1).map((p) => ({ t: p.ts, heat: p.heat }));
+
+      const summaryStmt = db.prepare(
+        "SELECT content, data_asof FROM ai_contents WHERE kind = 'summary' AND ref_slug = ? AND lang = ? ORDER BY created_at DESC LIMIT 1"
+      );
+      const sumEn = summaryStmt.get(slug, "en") as { content: string; data_asof: string } | undefined;
+      const sumZh = summaryStmt.get(slug, "zh") as { content: string; data_asof: string } | undefined;
+
+      let factors: NarrativeDetail["factors"] = null;
+      try {
+        factors = h ? (JSON.parse(h.factors_json)?.factors ?? null) : null;
+      } catch { /* 忽略坏 JSON */ }
+
+      return {
+        slug: n.slug,
+        name_en: n.name_en,
+        name_zh: n.name_zh,
+        desc_en: n.desc_en,
+        desc_zh: n.desc_zh,
+        category: n.category,
+        created_at: n.created_at,
+        heat: h?.heat ?? 0,
+        lifecycle: h?.lifecycle ?? "emerging",
+        factors,
+        volume24h: h?.volume_24h ?? 0,
+        mcapSum: h?.mcap_sum ?? 0,
+        liquiditySum: h?.liquidity_sum ?? 0,
+        tokenCount: h?.token_count ?? 0,
+        updatedAt: h?.ts ?? 0,
+        tokens,
+        series,
+        summary_en: sumEn?.content ?? null,
+        summary_zh: sumZh?.content ?? null,
+        summary_asof: sumEn?.data_asof ?? sumZh?.data_asof ?? null,
+      };
+    },
+    null
+  );
+}
+
+/** 全部活跃叙事 slug（generateStaticParams / sitemap 用；CI 上为空数组） */
+export function getNarrativeSlugs(): string[] {
+  return memo(
+    "slugs",
+    () => {
+      const db = radarDb();
+      return (
+        db.prepare("SELECT slug FROM narratives WHERE status = 'active' AND is_simulated = 0").all() as {
+          slug: string;
+        }[]
+      ).map((r) => r.slug);
+    },
+    []
+  );
+}
+
+export interface BriefRow {
+  brief_date: string;
+  lang: string;
+  content: string;
+  data_asof: string;
+  created_at: string;
+}
+
+export function getBriefs(lang: "en" | "zh", limit = 30): BriefRow[] {
+  return memo(
+    `briefs:${lang}`,
+    () => {
+      const db = radarDb();
+      return db
+        .prepare(
+          "SELECT brief_date, lang, content, data_asof, created_at FROM ai_contents WHERE kind = 'brief' AND lang = ? ORDER BY brief_date DESC LIMIT ?"
+        )
+        .all(lang, limit) as BriefRow[];
+    },
+    []
+  );
+}
+
+/** 数据新鲜度（页脚"更新于 X 分钟前"） */
+export function getDataFreshness(): number | null {
+  return memo(
+    "freshness",
+    () => {
+      const db = radarDb();
+      const row = db
+        .prepare("SELECT MAX(ts) AS mts FROM narrative_heat_snapshots")
+        .get() as { mts: number | null };
+      return row.mts;
+    },
+    null
+  );
+}
