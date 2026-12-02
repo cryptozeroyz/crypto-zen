@@ -41,3 +41,44 @@ export async function sendAdminAlert(db: Database.Database, text: string): Promi
     return false;
   }
 }
+
+/** 频道推送目标：优先 TG_CHANNEL_ID，未配置时降级到管理员私聊（保证创始人每天收得到） */
+export function briefTarget(): { chatId: string; isChannel: boolean } | null {
+  if (!process.env.TG_BOT_TOKEN) return null;
+  if (process.env.TG_CHANNEL_ID) return { chatId: process.env.TG_CHANNEL_ID, isChannel: true };
+  if (process.env.TG_ADMIN_CHAT_ID) return { chatId: process.env.TG_ADMIN_CHAT_ID, isChannel: false };
+  return null;
+}
+
+/**
+ * 推送一条消息到简报频道（或降级目标），带 3 次有界重试（指数退避）。
+ * 结果写 push_log；最终失败返回 false（调用方决定后续，如告警管理员）。
+ */
+export async function pushToChannel(
+  db: Database.Database,
+  text: string,
+  refId: string
+): Promise<boolean> {
+  const log = db.prepare(
+    "INSERT INTO push_log (kind, target, ref_id, status, error) VALUES ('brief', ?, ?, ?, ?)"
+  );
+  const target = briefTarget();
+  if (!target) {
+    log.run("none", refId, "failed", "TG 未配置（TG_CHANNEL_ID/TG_ADMIN_CHAT_ID 均缺失）");
+    return false;
+  }
+  let lastErr = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+    try {
+      await sendMessage(target.chatId, text);
+      log.run(target.isChannel ? "channel" : "admin-fallback", refId, "ok", null);
+      return true;
+    } catch (e) {
+      lastErr = String(e).slice(0, 200);
+    }
+  }
+  console.error("[radar] 频道推送失败:", lastErr);
+  log.run(target.isChannel ? "channel" : "admin-fallback", refId, "failed", lastErr);
+  return false;
+}

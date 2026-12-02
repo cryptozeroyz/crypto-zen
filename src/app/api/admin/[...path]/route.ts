@@ -64,6 +64,7 @@ export async function POST(req: Request, { params }: Ctx) {
     case "radar":
       if (b === "review") return H.radarReviewPOST(req);
       if (b === "narratives") return H.radarNarrativesPOST(req);
+      if (b === "content") return H.radarContentPOST(req);
       return NOT_FOUND();
     case "posts":
       return b ? H.postPUT(b, req) : H.postsPOST(req);

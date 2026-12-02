@@ -247,6 +247,22 @@ export function getBriefs(lang: "en" | "zh", limit = 30): BriefRow[] {
   );
 }
 
+export function getBriefByDate(lang: "en" | "zh", date: string): BriefRow | null {
+  return memo(
+    `brief:${lang}:${date}`,
+    () => {
+      const db = radarDb();
+      const row = db
+        .prepare(
+          "SELECT brief_date, lang, content, data_asof, created_at FROM ai_contents WHERE kind = 'brief' AND lang = ? AND brief_date = ? ORDER BY created_at DESC LIMIT 1"
+        )
+        .get(lang, date) as BriefRow | undefined;
+      return row ?? null;
+    },
+    null
+  );
+}
+
 /** 数据新鲜度（页脚"更新于 X 分钟前"） */
 export function getDataFreshness(): number | null {
   return memo(

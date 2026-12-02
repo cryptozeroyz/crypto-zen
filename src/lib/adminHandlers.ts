@@ -1410,3 +1410,45 @@ export async function radarNarrativesPOST(req: Request) {
     return NextResponse.json({ ok: false, message: msg.slice(0, 200) }, { status: 500 });
   }
 }
+
+
+/* ---------------- MemeRadar：内容管线（阶段 4） ---------------- */
+
+export async function radarContentPOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  const body = (await req.json().catch(() => null)) as { action?: string; slug?: string } | null;
+  if (!body?.action) return badRequest("缺少 action");
+  try {
+    const { radarDb, logIngest } = await import("@/lib/radar/db");
+    const db = radarDb();
+    const t0 = Date.now();
+
+    if (body.action === "generate-summary") {
+      const slug = String(body.slug ?? "").trim();
+      if (!/^[a-z0-9-]{2,40}$/.test(slug)) return badRequest("slug 不合法");
+      const { generateNarrativeSummary } = await import("@/lib/radar/content");
+      const r = await generateNarrativeSummary(db, slug);
+      if (!r) return badRequest("该叙事还没有热度数据，无法生成摘要");
+      logIngest(db, { source: "ai-content", items: r.tokens, ok: true, durationMs: Date.now() - t0 });
+      return NextResponse.json({ ok: true, tokens: r.tokens });
+    }
+    if (body.action === "generate-brief") {
+      const { generateTopSummaries, generateDailyBrief } = await import("@/lib/radar/content");
+      const s = await generateTopSummaries(db);
+      const b = await generateDailyBrief(db, Math.floor(Date.now() / 1000));
+      logIngest(db, { source: "ai-content", items: s.tokens + b.tokens, ok: true, durationMs: Date.now() - t0 });
+      return NextResponse.json({ ok: true, summaries: s, brief: b });
+    }
+    if (body.action === "push-brief") {
+      const { pushDailyBrief } = await import("@/lib/radar/push");
+      const r = await pushDailyBrief(db);
+      return NextResponse.json({ ok: r.pushed || Boolean(r.delayed), ...r });
+    }
+    return badRequest("未知 action");
+  } catch (e) {
+    return NextResponse.json(
+      { ok: false, message: `内容生成失败：${e instanceof Error ? e.message : e}` },
+      { status: 500 }
+    );
+  }
+}

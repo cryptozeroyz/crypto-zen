@@ -38,6 +38,10 @@ const SOURCE_LABEL: Record<string, string> = {
   "dex-quotes": "Dex 行情快照",
   "gecko-trending": "Gecko 热门池",
   cleanup: "过期清理",
+  classify: "AI 分类",
+  heat: "热度计算",
+  "ai-content": "AI 内容生成",
+  "brief-push": "简报推送",
 };
 
 function fmtAge(sec: number | null): string {
@@ -50,6 +54,7 @@ function fmtAge(sec: number | null): string {
 export default function RadarLogs() {
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState("");
+  const [contentBusy, setContentBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -80,8 +85,53 @@ export default function RadarLogs() {
       ? "采集延迟"
       : "采集异常";
 
+  const runContent = async (action: "generate-brief" | "push-brief") => {
+    setContentBusy(action);
+    try {
+      const res = await fetch("/api/admin/radar/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.message || j.detail || "操作失败");
+      alert(
+        action === "generate-brief"
+          ? `已生成：摘要 ${j.summaries?.generated ?? 0} 篇 + 今日简报（${j.brief?.tokens ?? 0} tokens）`
+          : `推送结果：${j.detail}`
+      );
+      await load();
+    } catch (e) {
+      alert(String(e instanceof Error ? e.message : e));
+    } finally {
+      setContentBusy(null);
+    }
+  };
+
   return (
     <div className="space-y-8">
+      {/* 内容管线（每日 08:00 自动生成 / 08:30 自动推送，此处可手动补发） */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white/60 px-4 py-3">
+        <span className="text-sm font-bold text-heading">内容管线</span>
+        <span className="text-[11px] text-muted">每日 08:00 生成摘要+简报，08:30 推送 Telegram；失败时可在此手动补：</span>
+        <button
+          type="button"
+          disabled={contentBusy !== null}
+          onClick={() => runContent("generate-brief")}
+          className="rounded-lg border border-line px-3 py-1.5 text-xs text-heading transition-colors hover:border-heading disabled:opacity-50"
+        >
+          {contentBusy === "generate-brief" ? "生成中…（约 1 分钟）" : "立即生成今日内容"}
+        </button>
+        <button
+          type="button"
+          disabled={contentBusy !== null}
+          onClick={() => runContent("push-brief")}
+          className="rounded-lg border border-line px-3 py-1.5 text-xs text-heading transition-colors hover:border-heading disabled:opacity-50"
+        >
+          {contentBusy === "push-brief" ? "推送中…" : "立即推送简报"}
+        </button>
+      </div>
+
       {/* 状态卡 */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-line bg-white/60 p-5">

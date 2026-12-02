@@ -3,6 +3,7 @@
  */
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import RadarFooter from "@/components/radar/RadarFooter";
@@ -43,17 +44,25 @@ export default function BriefsPage({ params }: { params: { locale: string } }) {
           {r.briefs.empty}
         </p>
       ) : (
-        <div className="mt-8 space-y-6">
+        <div className="mt-8 space-y-4">
           {briefs.map((b) => (
-            <article key={`${b.brief_date}-${b.lang}`} className="rounded-xl border border-line bg-white/60 p-5 dark:bg-white/[0.03]">
+            <Link
+              key={`${b.brief_date}-${b.lang}`}
+              href={`/${locale}/radar/briefs/${b.brief_date}`}
+              className="group block rounded-xl border border-line bg-white/60 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-sm dark:bg-white/[0.03]"
+            >
               <header className="flex flex-wrap items-baseline gap-2">
-                <h2 className="text-base font-bold text-heading">{b.brief_date}</h2>
+                <h2 className="text-base font-bold text-heading group-hover:text-accent">{b.brief_date}</h2>
                 <span className="text-[10px] text-muted">
                   {r.detail.aiGenerated} · {r.detail.dataAsof} {b.data_asof}
                 </span>
               </header>
-              <p className="mt-3 whitespace-pre-line text-sm leading-[1.8] text-body">{b.content}</p>
-            </article>
+              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
+                {b.content.slice(0, 220)}
+                {b.content.length > 220 ? "…" : ""}
+              </p>
+              <span className="mt-2 inline-block text-xs text-accent">{r.briefs.readMore} →</span>
+            </Link>
           ))}
         </div>
       )}

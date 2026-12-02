@@ -37,6 +37,25 @@ export default function RadarNarratives() {
   const [form, setForm] = useState({ ...EMPTY_FORM, status: "active" });
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [summaryBusy, setSummaryBusy] = useState<number | null>(null);
+
+  const genSummary = async (n: NarrativeRow) => {
+    setSummaryBusy(n.id);
+    try {
+      const res = await fetch("/api/admin/radar/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "generate-summary", slug: n.slug }),
+      });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.message || "生成失败");
+      alert(`「${n.name_zh}」中英摘要已生成（${j.tokens} tokens），前台详情页立即可见。`);
+    } catch (e) {
+      alert(String(e instanceof Error ? e.message : e));
+    } finally {
+      setSummaryBusy(null);
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -214,6 +233,15 @@ export default function RadarNarratives() {
                     </span>
                   </td>
                   <td className="px-3 py-2 text-right">
+                    <button
+                      type="button"
+                      disabled={summaryBusy === n.id}
+                      onClick={() => genSummary(n)}
+                      title="重新生成该叙事的中英 AI 摘要"
+                      className="mr-3 text-accent hover:underline disabled:opacity-50"
+                    >
+                      {summaryBusy === n.id ? "生成中…" : "生成摘要"}
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
