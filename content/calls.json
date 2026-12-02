@@ -1053,5 +1053,45 @@
    }
   ],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-02-claudia",
+   "chain": "solana",
+   "tokenName": "Claudia",
+   "symbol": "CLAUDIA",
+   "contractAddress": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+   "calledAt": "2026-12-02T14:04:00",
+   "stance": "bullish",
+   "priceAtCall": 0.01761,
+   "mcapAtCall": 16669606,
+   "narrative": "由创作者 anabology（真名 RJ Tevonian）用 Claude、Midjourney、Suno、Seedance 等工具打造的“开放 AI 角色”。形象固定为黑短发 + 橙红色挑染 + 星星发夹 + 耳机麦，外观约 28 岁美国女性，风格 deadpan、好奇。",
+   "thesis": "1、elon多次提及，转发\n2、加入grok vioce 模型\n3、采用率正在提高",
+   "catalysts": [
+    "1、更多品牌使用 claudia 进行宣传",
+    "2、持续与模型合作",
+    "3、市场回暖"
+   ],
+   "risks": [
+    "出现其他有利竞争者"
+   ],
+   "narrativeType": "ai",
+   "horizon": "weeks",
+   "invalidation": "被其他ai 角色竞争",
+   "disclosure": {
+    "position": "holding",
+    "entryPrice": 0.001,
+    "sizeTier": "medium",
+    "sponsored": false,
+    "referral": false
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "6qJQnFKipdTfhaHXE9NhnFDEGY8mg45DEL7cmA56CDcA"
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
