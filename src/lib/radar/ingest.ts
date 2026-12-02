@@ -21,6 +21,9 @@ import {
   type GeckoTrendingPool,
 } from "./schema";
 import { sendAdminAlert } from "./tg";
+import { seedNarrativesIfEmpty } from "./seeds";
+import { classifyPendingTokens } from "./classify";
+import { aggregateTokenDaily, computeAndStoreHeat } from "./engine";
 
 const DEX = "https://api.dexscreener.com";
 const GECKO = "https://api.geckoterminal.com/api/v2";
@@ -128,6 +131,9 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
   const now = Math.floor(Date.now() / 1000);
   const stats: IngestStats = { sources: {}, snapshots: 0, durationMs: 0 };
   const feedMap = new Map<string, FeedToken>(); // key: chain:address
+
+  /* ---------- 0. 叙事种子（仅空表时导入一次，幂等） ---------- */
+  seedNarrativesIfEmpty(db);
 
   /* ---------- 1. DexScreener 发现流（profiles + boosts） ---------- */
   {
@@ -275,16 +281,59 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
     }
   }
 
-  /* ---------- 4. 过期快照清理（每 24h 一次） ---------- */
+  /* ---------- 4. 代币→叙事分类（DeepSeek，每轮 ≤1 次 API 调用） ---------- */
+  {
+    const t0 = Date.now();
+    try {
+      const cs = await classifyPendingTokens(db);
+      const done = cs.autoApproved + cs.queued + cs.skipped;
+      stats.sources["classify"] = { ok: true, items: done };
+      logIngest(db, {
+        source: "classify",
+        items: done,
+        ok: true,
+        durationMs: Date.now() - t0,
+      });
+      await trackFailure(db, "classify", true);
+    } catch (e) {
+      const msg = String(e).slice(0, 300);
+      stats.sources["classify"] = { ok: false, items: 0, error: msg };
+      logIngest(db, { source: "classify", items: 0, ok: false, error: msg, durationMs: Date.now() - t0 });
+      await trackFailure(db, "classify", false, msg);
+    }
+  }
+
+  /* ---------- 5. 叙事热度与生命周期 ---------- */
+  {
+    const t0 = Date.now();
+    try {
+      const h = computeAndStoreHeat(db, now);
+      stats.sources["heat"] = { ok: true, items: h.narratives };
+      logIngest(db, {
+        source: "heat",
+        items: h.narratives,
+        ok: true,
+        durationMs: Date.now() - t0,
+      });
+      await trackFailure(db, "heat", true);
+    } catch (e) {
+      const msg = String(e).slice(0, 300);
+      stats.sources["heat"] = { ok: false, items: 0, error: msg };
+      logIngest(db, { source: "heat", items: 0, ok: false, error: msg, durationMs: Date.now() - t0 });
+      await trackFailure(db, "heat", false, msg);
+    }
+  }
+
+  /* ---------- 6. 过期快照清理（每 24h 一次；先把 15 分钟粒度聚合为日线） ---------- */
   {
     const last = Number(kvGet(db, "last_cleanup") ?? "0");
     if (now - last > 24 * 3600) {
+      const aggregated = aggregateTokenDaily(db);
       const deleted = db
         .prepare("DELETE FROM token_snapshots WHERE ts < ?")
         .run(now - SNAPSHOT_RETENTION_SEC).changes;
       kvSet(db, "last_cleanup", String(now));
-      logIngest(db, { source: "cleanup", items: deleted, ok: true });
-      // TODO(阶段2)：清理前先把日线聚合进 token_daily
+      logIngest(db, { source: "cleanup", items: aggregated + deleted, ok: true });
     }
   }
 

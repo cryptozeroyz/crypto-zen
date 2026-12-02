@@ -146,7 +146,15 @@ CREATE TABLE radar_kv (
 );
 `;
 
-const MIGRATIONS: string[] = [MIGRATION_1];
+/** 版本 2：分类状态（pending/done/skipped）+ 叙事关键词（分类提示词用） */
+const MIGRATION_2 = `
+ALTER TABLE tokens ADD COLUMN classify_status TEXT NOT NULL DEFAULT 'pending';
+ALTER TABLE tokens ADD COLUMN classify_attempted_at TEXT;
+CREATE INDEX idx_tokens_classify ON tokens(classify_status) WHERE is_simulated = 0;
+ALTER TABLE narratives ADD COLUMN keywords TEXT NOT NULL DEFAULT '';
+`;
+
+const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2];
 
 /** 按 user_version 幂等执行迁移 */
 export function runMigrations(db: Database.Database): void {

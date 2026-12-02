@@ -1295,3 +1295,133 @@ export async function radarLogsGET() {
     );
   }
 }
+
+
+/* ---------------- MemeRadar：审核队列与叙事管理（阶段 2） ---------------- */
+
+export async function radarReviewGET() {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const db = radarDb();
+    const queue = db
+      .prepare(
+        `SELECT nt.token_id, nt.narrative_id, nt.relevance, nt.created_at,
+                t.symbol, t.name AS token_name, t.chain, t.address, t.image_url,
+                n.slug AS narrative_slug, n.name_zh AS narrative_name
+         FROM narrative_tokens nt
+         JOIN tokens t ON t.id = nt.token_id
+         JOIN narratives n ON n.id = nt.narrative_id
+         WHERE nt.reviewed = 0 AND nt.removed_at IS NULL
+         ORDER BY nt.created_at DESC LIMIT 200`
+      )
+      .all();
+    const narratives = db
+      .prepare("SELECT id, slug, name_zh FROM narratives WHERE status = 'active' ORDER BY name_zh")
+      .all();
+    return NextResponse.json({ ok: true, queue, narratives });
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}
+
+export async function radarReviewPOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  const body = (await req.json().catch(() => null)) as {
+    action?: string; tokenId?: number; narrativeId?: number; newNarrativeId?: number;
+  } | null;
+  if (!body?.action || !body.tokenId || !body.narrativeId) return badRequest("参数不完整");
+  const { radarDb } = await import("@/lib/radar/db");
+  const db = radarDb();
+  try {
+    if (body.action === "approve") {
+      const r = db
+        .prepare("UPDATE narrative_tokens SET reviewed = 1, source = 'manual' WHERE token_id = ? AND narrative_id = ? AND removed_at IS NULL")
+        .run(body.tokenId, body.narrativeId);
+      return NextResponse.json({ ok: true, changed: r.changes });
+    }
+    if (body.action === "remove") {
+      const r = db
+        .prepare("UPDATE narrative_tokens SET removed_at = datetime('now') WHERE token_id = ? AND narrative_id = ? AND removed_at IS NULL")
+        .run(body.tokenId, body.narrativeId);
+      return NextResponse.json({ ok: true, changed: r.changes });
+    }
+    if (body.action === "reassign") {
+      if (!body.newNarrativeId) return badRequest("缺少 newNarrativeId");
+      db.transaction(() => {
+        db.prepare("UPDATE narrative_tokens SET removed_at = datetime('now') WHERE token_id = ? AND narrative_id = ?")
+          .run(body.tokenId, body.narrativeId);
+        db.prepare(
+          `INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed)
+           VALUES (?, ?, 1.0, 'manual', 1)
+           ON CONFLICT(narrative_id, token_id) DO UPDATE SET removed_at = NULL, reviewed = 1, source = 'manual'`
+        ).run(body.newNarrativeId, body.tokenId);
+      })();
+      return NextResponse.json({ ok: true });
+    }
+    return badRequest("未知 action");
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}
+
+export async function radarNarrativesGET() {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const db = radarDb();
+    const list = db
+      .prepare(
+        `SELECT n.*,
+                (SELECT COUNT(*) FROM narrative_tokens nt WHERE nt.narrative_id = n.id AND nt.reviewed = 1 AND nt.removed_at IS NULL) AS token_count,
+                (SELECT COUNT(*) FROM narrative_tokens nt WHERE nt.narrative_id = n.id AND nt.reviewed = 0 AND nt.removed_at IS NULL) AS pending_count,
+                (SELECT hs.heat FROM narrative_heat_snapshots hs WHERE hs.narrative_id = n.id ORDER BY hs.ts DESC LIMIT 1) AS heat,
+                (SELECT hs.lifecycle FROM narrative_heat_snapshots hs WHERE hs.narrative_id = n.id ORDER BY hs.ts DESC LIMIT 1) AS lifecycle
+         FROM narratives n ORDER BY n.id`
+      )
+      .all();
+    return NextResponse.json({ ok: true, narratives: list });
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}
+
+const NARRATIVE_CATEGORIES = new Set(["ai", "animal", "culture", "people", "infra", "defi", "gaming", "other"]);
+
+export async function radarNarrativesPOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  const body = (await req.json().catch(() => null)) as {
+    action?: string; id?: number; slug?: string; name_en?: string; name_zh?: string;
+    category?: string; keywords?: string; status?: string;
+  } | null;
+  if (!body?.action) return badRequest("缺少 action");
+  const { radarDb } = await import("@/lib/radar/db");
+  const db = radarDb();
+  const clean = (s: unknown, max = 100) => String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max);
+  try {
+    if (body.action === "create") {
+      const slug = clean(body.slug, 40).toLowerCase();
+      if (!/^[a-z0-9-]{2,40}$/.test(slug)) return badRequest("slug 只能是小写字母/数字/短横线");
+      if (!clean(body.name_en) || !clean(body.name_zh)) return badRequest("中英文名称必填");
+      const category = NARRATIVE_CATEGORIES.has(body.category ?? "") ? body.category! : "other";
+      const r = db
+        .prepare("INSERT INTO narratives (slug, name_en, name_zh, category, keywords) VALUES (?, ?, ?, ?, ?)")
+        .run(slug, clean(body.name_en), clean(body.name_zh), category, clean(body.keywords, 300));
+      return NextResponse.json({ ok: true, id: r.lastInsertRowid });
+    }
+    if (body.action === "update") {
+      if (!body.id) return badRequest("缺少 id");
+      const category = NARRATIVE_CATEGORIES.has(body.category ?? "") ? body.category! : "other";
+      const status = body.status === "dormant" || body.status === "archived" ? body.status : "active";
+      const r = db
+        .prepare("UPDATE narratives SET name_en = ?, name_zh = ?, category = ?, keywords = ?, status = ?, updated_at = datetime('now') WHERE id = ?")
+        .run(clean(body.name_en), clean(body.name_zh), category, clean(body.keywords, 300), status, body.id);
+      return NextResponse.json({ ok: true, changed: r.changes });
+    }
+    return badRequest("未知 action");
+  } catch (e) {
+    const msg = String(e);
+    if (msg.includes("UNIQUE")) return badRequest("slug 已存在");
+    return NextResponse.json({ ok: false, message: msg.slice(0, 200) }, { status: 500 });
+  }
+}

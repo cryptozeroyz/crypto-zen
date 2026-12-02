@@ -1,0 +1,280 @@
+/**
+ * radar 阶段 2（叙事引擎）单元测试
+ * 覆盖：热度公式边界 / 生命周期全部迁移路径 / 分类响应解析 / 审核队列语义 / 种子幂等 / 日线聚合 / 热度落库
+ */
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { createRadarDb } from "@/lib/radar/db";
+import { computeHeatScores, classifyLifecycle, type NarrativeMetrics, type HeatPoint } from "@/lib/radar/heat";
+import { parseClassifyResponse, classifyPendingTokens } from "@/lib/radar/classify";
+import { seedNarrativesIfEmpty, SEED_NARRATIVES } from "@/lib/radar/seeds";
+import { aggregateTokenDaily, computeAndStoreHeat } from "@/lib/radar/engine";
+
+const DAY = 86400;
+const NOW = 1_800_000_000;
+
+function mkMetrics(over: Partial<NarrativeMetrics>): NarrativeMetrics {
+  return {
+    narrativeId: 1, volume24h: 0, mcapSum: 0, liquiditySum: 0,
+    tokenCount: 1, boostCount: 0, changeWeighted: 0, ...over,
+  };
+}
+
+/* ---------------- 热度公式 ---------------- */
+
+describe("computeHeatScores", () => {
+  it("空列表 → 空结果", () => {
+    expect(computeHeatScores([]).size).toBe(0);
+  });
+
+  it("无代币的叙事 heat 恒为 0", () => {
+    const r = computeHeatScores([
+      mkMetrics({ narrativeId: 1, tokenCount: 0, volume24h: 999999 }),
+      mkMetrics({ narrativeId: 2, volume24h: 100, liquiditySum: 50 }),
+    ]);
+    expect(r.get(1)!.heat).toBe(0);
+    expect(r.get(2)!.heat).toBeGreaterThan(0);
+  });
+
+  it("单一叙事（全员相同）有量 → 各因子满分 → heat 100", () => {
+    const r = computeHeatScores([mkMetrics({ volume24h: 1000, liquiditySum: 500, changeWeighted: 5, boostCount: 2 })]);
+    expect(r.get(1)!.heat).toBe(100);
+  });
+
+  it("全零活动但有代币 → 仅存在分且被尘埃门槛封顶 10", () => {
+    const r = computeHeatScores([mkMetrics({ narrativeId: 1 }), mkMetrics({ narrativeId: 2 })]);
+    expect(r.get(1)!.heat).toBe(10);
+    expect(r.get(1)!.dustCapped).toBe(true);
+    expect(r.get(2)!.heat).toBe(10);
+  });
+
+  it("量大的叙事分高；极端值不产生 NaN", () => {
+    const r = computeHeatScores([
+      mkMetrics({ narrativeId: 1, volume24h: 1e12, liquiditySum: 1e9, changeWeighted: 99999 }),
+      mkMetrics({ narrativeId: 2, volume24h: 1, liquiditySum: 1, changeWeighted: -99999 }),
+    ]);
+    const a = r.get(1)!, b = r.get(2)!;
+    expect(a.heat).toBeGreaterThan(b.heat);
+    expect(Number.isFinite(a.heat)).toBe(true);
+    expect(Number.isFinite(b.heat)).toBe(true);
+    expect(a.factors.change).toBe(1); // 截断到 +100 后仍是最大
+    expect(b.factors.change).toBe(0);
+  });
+});
+
+/* ---------------- 生命周期 ---------------- */
+
+const pt = (daysAgo: number, heat: number): HeatPoint => ({ ts: NOW - daysAgo * DAY, heat });
+
+describe("classifyLifecycle", () => {
+  it("历史不足：热 ≥15 → heating，否则 emerging", () => {
+    expect(classifyLifecycle([pt(0, 20)], NOW, NOW)).toBe("heating");
+    expect(classifyLifecycle([pt(0, 5)], NOW, NOW)).toBe("emerging");
+    expect(classifyLifecycle([], NOW, NOW)).toBe("emerging");
+  });
+
+  it("dormant：年龄 >7 天且最近一周最高 <15", () => {
+    const pts = [pt(9, 5), pt(6, 10), pt(3, 8), pt(0, 6)];
+    expect(classifyLifecycle(pts, NOW, NOW - 30 * DAY)).toBe("dormant");
+  });
+
+  it("emerging：年轻叙事低位翻倍起跳", () => {
+    const pts = [pt(3, 4), pt(1, 8), pt(0, 20)];
+    expect(classifyLifecycle(pts, NOW, NOW - 5 * DAY)).toBe("emerging");
+  });
+
+  it("peaking：接近历史峰值且增速停滞", () => {
+    const pts = [pt(6, 20), pt(4, 60), pt(2, 100), pt(1, 96), pt(0, 95)];
+    expect(classifyLifecycle(pts, NOW, NOW - 40 * DAY)).toBe("peaking");
+  });
+
+  it("heating：斜率为正", () => {
+    const pts = [pt(6, 20), pt(4, 25), pt(2, 30), pt(0, 45)];
+    expect(classifyLifecycle(pts, NOW, NOW - 60 * DAY)).toBe("heating");
+  });
+
+  it("cooling：从峰值回落但未凉透", () => {
+    const pts = [pt(6, 80), pt(4, 70), pt(2, 50), pt(0, 30)];
+    expect(classifyLifecycle(pts, NOW, NOW - 60 * DAY)).toBe("cooling");
+  });
+});
+
+/* ---------------- 分类响应解析 ---------------- */
+
+describe("parseClassifyResponse", () => {
+  const slugs = new Set(["ai-agents", "dog-coins"]);
+  const batch = new Set(["0xaaa", "0xbbb", "0xccc"]);
+
+  it("标准 JSON 解析", () => {
+    const out = parseClassifyResponse(
+      '{"results":[{"address":"0xaaa","slug":"ai-agents","confidence":0.92,"reason":"obvious"}]}',
+      slugs, batch
+    );
+    expect(out).toEqual([{ address: "0xaaa", slug: "ai-agents", confidence: 0.92, reason: "obvious" }]);
+  });
+
+  it("容忍代码围栏与前后废话", () => {
+    const text = 'Sure! Here you go:\n```json\n{"results":[{"address":"0xbbb","slug":"dog-coins","confidence":0.7,"reason":"dog"}]}\n```\nHope this helps';
+    const out = parseClassifyResponse(text, slugs, batch);
+    expect(out).toHaveLength(1);
+    expect(out[0].slug).toBe("dog-coins");
+  });
+
+  it("未知 slug 置 null；批次外地址丢弃；置信度截断", () => {
+    const out = parseClassifyResponse(
+      '{"results":[' +
+        '{"address":"0xaaa","slug":"not-a-narrative","confidence":1.7,"reason":"x"},' +
+        '{"address":"0xHACKER","slug":"ai-agents","confidence":0.9,"reason":"y"},' +
+        '{"address":"0xccc","slug":null,"confidence":-3,"reason":"z"}]}',
+      slugs, batch
+    );
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ address: "0xaaa", slug: null, confidence: 1 });
+    expect(out[1]).toMatchObject({ address: "0xccc", slug: null, confidence: 0 });
+  });
+
+  it("完全非法 JSON → 空数组", () => {
+    expect(parseClassifyResponse("no json here", slugs, batch)).toEqual([]);
+    expect(parseClassifyResponse('{"results": "oops"}', slugs, batch)).toEqual([]);
+  });
+});
+
+/* ---------------- 分类分流（mock DeepSeek） ---------------- */
+
+describe("classifyPendingTokens", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.DEEPSEEK_API_KEY;
+  });
+
+  function setupDb() {
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    const ins = db.prepare(
+      "INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', ?, ?, ?)"
+    );
+    ins.run("CA_HIGH_CONF_000000000000000000000", "AGENTX", "Agent X");
+    ins.run("CA_MID_CONF_00000000000000000000000", "MAYBE", "Maybe Coin");
+    ins.run("CA_LOW_CONF_00000000000000000000000", "NOPE", "Nope Coin");
+    return db;
+  }
+
+  it("≥0.6 自动生效，0.3~0.6 进队列，<0.3 跳过", async () => {
+    process.env.DEEPSEEK_API_KEY = "test-key";
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: JSON.stringify({ results: [
+          { address: "CA_HIGH_CONF_000000000000000000000", slug: "ai-agents", confidence: 0.92, reason: "agent" },
+          { address: "CA_MID_CONF_00000000000000000000000", slug: "dog-coins", confidence: 0.5, reason: "maybe dog" },
+          { address: "CA_LOW_CONF_00000000000000000000000", slug: "cat-coins", confidence: 0.1, reason: "dunno" },
+        ] }) } }],
+      }),
+    })));
+    const db = setupDb();
+    const stats = await classifyPendingTokens(db);
+    expect(stats).toMatchObject({ attempted: 3, autoApproved: 1, queued: 1, skipped: 1 });
+
+    const rows = db.prepare(
+      `SELECT t.symbol, nt.reviewed FROM narrative_tokens nt JOIN tokens t ON t.id = nt.token_id ORDER BY t.symbol`
+    ).all() as { symbol: string; reviewed: number }[];
+    expect(rows).toEqual([
+      { symbol: "AGENTX", reviewed: 1 },
+      { symbol: "MAYBE", reviewed: 0 },
+    ]);
+    const statuses = db.prepare("SELECT symbol, classify_status FROM tokens ORDER BY symbol").all();
+    expect(statuses).toEqual([
+      { symbol: "AGENTX", classify_status: "done" },
+      { symbol: "MAYBE", classify_status: "done" },
+      { symbol: "NOPE", classify_status: "skipped" },
+    ]);
+  });
+
+  it("无 API Key 时安静跳过", async () => {
+    const db = setupDb();
+    const stats = await classifyPendingTokens(db);
+    expect(stats.attempted).toBe(0);
+  });
+});
+
+/* ---------------- 种子 / 日线聚合 / 热度落库 ---------------- */
+
+describe("seedNarrativesIfEmpty", () => {
+  it("导入全部种子且幂等", () => {
+    const db = createRadarDb(":memory:");
+    expect(seedNarrativesIfEmpty(db)).toBe(SEED_NARRATIVES.length);
+    expect(seedNarrativesIfEmpty(db)).toBe(0);
+    const n = db.prepare("SELECT COUNT(*) AS n FROM narratives").get() as { n: number };
+    expect(n.n).toBe(SEED_NARRATIVES.length);
+  });
+});
+
+describe("aggregateTokenDaily", () => {
+  it("按日取最后一条快照聚合，幂等", () => {
+    const db = createRadarDb(":memory:");
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA1', 'A', 'A')").run();
+    const day1 = NOW - 2 * DAY, day2 = NOW - DAY;
+    const ins = db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap) VALUES (1, ?, ?, ?)");
+    ins.run(day1, 1.0, 100);
+    ins.run(day1 + 900, 1.5, 150); // 当天最后一条
+    ins.run(day2, 2.0, 200);
+    expect(aggregateTokenDaily(db)).toBe(2);
+    const rows = db.prepare("SELECT day, close_price, mcap FROM token_daily ORDER BY day").all() as any[];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].close_price).toBe(1.5);
+    expect(rows[1].close_price).toBe(2.0);
+    expect(aggregateTokenDaily(db)).toBe(2); // 幂等
+  });
+});
+
+describe("computeAndStoreHeat", () => {
+  it("已确认代币计入热度；待审核代币不计入；factors_json 可解析", () => {
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    const nid = (db.prepare("SELECT id FROM narratives WHERE slug = 'ai-agents'").get() as { id: number }).id;
+    const nid2 = (db.prepare("SELECT id FROM narratives WHERE slug = 'dog-coins'").get() as { id: number }).id;
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA1', 'A', 'A')").run();
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA2', 'B', 'B')").run();
+    // CA1 已确认 → ai-agents；CA2 待审核 → dog-coins
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 1, 0.9, 'ai', 1)").run(nid);
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 2, 0.5, 'ai', 0)").run(nid2);
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h) VALUES (1, ?, 1, 1000000, 500000, 200000, 30)").run(NOW);
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h) VALUES (2, ?, 1, 999, 999, 999, 5)").run(NOW);
+
+    const stats = computeAndStoreHeat(db, NOW);
+    expect(stats.narratives).toBe(SEED_NARRATIVES.length);
+
+    const hot = db.prepare("SELECT * FROM narrative_heat_snapshots WHERE narrative_id = ?").get(nid) as any;
+    expect(hot.heat).toBeGreaterThan(0);
+    expect(hot.token_count).toBe(1);
+    const factors = JSON.parse(hot.factors_json);
+    expect(factors.factors.volume).toBeDefined();
+
+    const cold = db.prepare("SELECT * FROM narrative_heat_snapshots WHERE narrative_id = ?").get(nid2) as any;
+    expect(cold.heat).toBe(0); // 待审核代币不参与
+    expect(cold.token_count).toBe(0);
+  });
+
+  it("生命周期迁移写事件", () => {
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    const nid = (db.prepare("SELECT id FROM narratives WHERE slug = 'ai-agents'").get() as { id: number }).id;
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA1', 'A', 'A')").run();
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 1, 0.9, 'ai', 1)").run(nid);
+    // 预置 7 天窗口内的两条低热度快照 + 老叙事创建时间 + 尘埃级代币 → dormant 路径
+    db.prepare("UPDATE narratives SET created_at = datetime('now', '-30 days') WHERE id = ?").run(nid);
+    db.prepare(
+      "INSERT INTO narrative_heat_snapshots (narrative_id, ts, heat, lifecycle) VALUES (?, ?, 3, 'cooling')"
+    ).run(nid, NOW - 6 * DAY);
+    db.prepare(
+      "INSERT INTO narrative_heat_snapshots (narrative_id, ts, heat, lifecycle) VALUES (?, ?, 5, 'cooling')"
+    ).run(nid, NOW - 3 * DAY);
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h) VALUES (1, ?, 1, 1000, 100, 100, 0)").run(NOW);
+
+    computeAndStoreHeat(db, NOW);
+    const cur = db.prepare("SELECT lifecycle FROM narrative_heat_snapshots WHERE narrative_id = ? AND ts = ?").get(nid, NOW) as any;
+    expect(cur.lifecycle).toBe("dormant"); // 近 7 天最高 <15 且年龄 >7 天
+    const ev = db.prepare("SELECT * FROM lifecycle_events WHERE narrative_id = ?").all(nid) as any[];
+    expect(ev).toHaveLength(1);
+    expect(ev[0]).toMatchObject({ from_state: "cooling", to_state: "dormant" });
+  });
+});

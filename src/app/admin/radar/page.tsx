@@ -1,13 +1,13 @@
 /**
- * admin/radar —— MemeRadar 数据管线状态（阶段 1：采集日志）
+ * admin/radar —— MemeRadar 管理（管线状态 / 审核队列 / 叙事管理）
  */
 
 import type { Metadata } from "next";
 import Container from "@/components/Container";
-import RadarLogs from "@/components/admin/RadarLogs";
+import RadarAdminTabs from "@/components/admin/RadarAdminTabs";
 import { requireAdmin } from "@/lib/adminGuard";
 
-export const metadata: Metadata = { title: "Radar 数据管线" };
+export const metadata: Metadata = { title: "Radar 管理" };
 
 export const dynamic = "force-dynamic";
 
@@ -17,14 +17,14 @@ export default async function AdminRadarPage() {
   return (
     <Container className="py-10 sm:py-14">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-heading">Radar 数据管线</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-heading">Radar 管理</h1>
         <p className="mt-1 text-xs text-muted">
-          MemeRadar 的采集健康状态与日志。数据源：DexScreener · GeckoTerminal（Data by
-          CoinGecko）。页面每 30 秒自动刷新。
+          数据源：DexScreener · GeckoTerminal（Data by CoinGecko）· 分类：DeepSeek。
+          管线状态每 30 秒自动刷新。
         </p>
       </div>
       <div className="mt-8">
-        <RadarLogs />
+        <RadarAdminTabs />
       </div>
     </Container>
   );
