@@ -163,6 +163,11 @@ describe("classifyPendingTokens", () => {
     ins.run("CA_HIGH_CONF_000000000000000000000", "AGENTX", "Agent X");
     ins.run("CA_MID_CONF_00000000000000000000000", "MAYBE", "Maybe Coin");
     ins.run("CA_LOW_CONF_00000000000000000000000", "NOPE", "Nope Coin");
+    /* 尘埃门槛：补市值达标的快照，否则三个代币都会留置 pending */
+    const snap = db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h) VALUES (?, ?, 1, 1000000, 500000)");
+    snap.run(1, NOW);
+    snap.run(2, NOW);
+    snap.run(3, NOW);
     return db;
   }
 
@@ -306,5 +311,71 @@ describe("banned 代币", () => {
     const h = db.prepare("SELECT token_count, volume_24h FROM narrative_heat_snapshots WHERE narrative_id = ? AND ts = ?").get(nid, NOW) as any;
     expect(h.token_count).toBe(1); // 只有未封禁的 OK
     expect(h.volume_24h).toBe(1000); // RUG 的 9,999,999 量被排除
+  });
+});
+
+/* ---------------- 尘埃分类门槛（mcap<$50K 且 24h量<$100K 暂不分类） ---------------- */
+
+describe("尘埃分类门槛", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.DEEPTIME_API_KEY;
+  });
+
+  it("双低代币留置 pending；无快照代币同样留置", async () => {
+    process.env.DEEPTIME_API_KEY = "test-key";
+    const spy = vi.fn(async (..._a: unknown[]) => ({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: '{"results":[]}' } }] }),
+    }));
+    vi.stubGlobal("fetch", spy);
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA_DUST', 'DUST', 'Dust')").run();
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA_NODATA', 'NODATA', 'No Data')").run();
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h) VALUES (1, ?, 0.001, 10000, 20000)").run(NOW);
+
+    const stats = await classifyPendingTokens(db);
+    expect(stats.attempted).toBe(0); // 一个尘埃、一个无数据，都留置
+    expect(spy).not.toHaveBeenCalled(); // 没有合格代币就不调 AI
+    const st = db.prepare("SELECT classify_status FROM tokens ORDER BY id").all() as any[];
+    expect(st.every((r) => r.classify_status === "pending")).toBe(true);
+  });
+
+  it("单项达标即分类（量够但市值低）", async () => {
+    process.env.DEEPTIME_API_KEY = "test-key";
+    vi.stubGlobal("fetch", vi.fn(async (..._a: unknown[]) => ({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: '{"results":[{"address":"CA_VOL","slugs":["dog-coins"],"confidence":0.9,"reason":"x"}]}' } }] }),
+    })));
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA_VOL', 'VOL', 'Vol')").run();
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h) VALUES (1, ?, 0.001, 30000, 500000)").run(NOW);
+    const stats = await classifyPendingTokens(db);
+    expect(stats.autoApproved).toBe(1);
+  });
+
+  it("达标后自动进入：先尘埃后突破阈值的代币下一轮被分类", async () => {
+    process.env.DEEPTIME_API_KEY = "test-key";
+    const spy = vi.fn(async (..._a: unknown[]) => ({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: '{"results":[{"address":"CA_GROW","slugs":["ai-agents"],"confidence":0.9,"reason":"x"}]}' } }] }),
+    }));
+    vi.stubGlobal("fetch", spy);
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA_GROW', 'GROW', 'Grow')").run();
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h) VALUES (1, ?, 0.001, 8000, 9000)").run(NOW);
+
+    let stats = await classifyPendingTokens(db);
+    expect(stats.attempted).toBe(0); // 尘埃期：不分类
+
+    /* 再次达到阈值（新快照市值 60 万） */
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h) VALUES (1, ?, 0.01, 600000, 300000)").run(NOW + 900);
+    stats = await classifyPendingTokens(db);
+    expect(stats.autoApproved).toBe(1); // 自动进入分类并生效
+    const st = db.prepare("SELECT classify_status FROM tokens WHERE id = 1").get() as any;
+    expect(st.classify_status).toBe("done");
   });
 });

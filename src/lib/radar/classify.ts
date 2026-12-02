@@ -15,6 +15,11 @@ import { aiConfigured, chatCompletion } from "@/lib/ai";
 export const AUTO_APPROVE_THRESHOLD = 0.6;
 export const QUEUE_THRESHOLD = 0.3;
 const BATCH_SIZE = 20;
+/* 尘埃门槛（创始人规则）：市值 < $50K 且 24h 成交量 < $100K 的代币暂不分类——
+   保持 pending 状态，每轮重新检查，达标后自动进入分类（"再次达到阈值还是进入"）。
+   无快照数据的代币同样留置等待数据。 */
+const CLASSIFY_MIN_MCAP = 50_000;
+const CLASSIFY_MIN_VOLUME = 100_000;
 
 export interface PendingToken {
   id: number;
@@ -133,6 +138,10 @@ export async function classifyPendingTokens(db: Database.Database): Promise<Clas
        FROM tokens t
        WHERE t.classify_status = 'pending' AND t.is_simulated = 0 AND t.banned = 0
          AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
+         AND (
+           COALESCE((SELECT s.mcap FROM token_snapshots s WHERE s.token_id = t.id ORDER BY s.ts DESC LIMIT 1), 0) >= ${CLASSIFY_MIN_MCAP}
+           OR COALESCE((SELECT s.volume_24h FROM token_snapshots s WHERE s.token_id = t.id ORDER BY s.ts DESC LIMIT 1), 0) >= ${CLASSIFY_MIN_VOLUME}
+         )
        ORDER BY t.id DESC LIMIT ?`
     )
     .all(BATCH_SIZE) as PendingToken[];
