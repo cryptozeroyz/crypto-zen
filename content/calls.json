@@ -1213,5 +1213,41 @@
   },
   "updates": [],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-02-ice",
+   "chain": "elysium",
+   "tokenName": "Iceberg",
+   "symbol": "ICE",
+   "contractAddress": "0x49c08c6bb912f512a467a2973fb93cb2c91436de",
+   "calledAt": "2026-12-02T16:17:00",
+   "stance": "watch",
+   "priceAtCall": 0.004485,
+   "mcapAtCall": 4485931,
+   "narrative": "Iceberg 不是 DEX，也不是真实资金托管协议，而是“模拟交易账户＋链上 USDC 赔付池”的加密自营交易平台。",
+   "thesis": "1、赔付透明度高于传统 prop firm：官方公布了 Arbitrum 赔付池、团队地址及 3-of-4 Safe 金库地址，可独立检查 USDC 流入、流出和已预留赔付。\n2、产品路径完整：即时账户、一步考核、推荐返佣和积分体系均已形成闭环。",
+   "catalysts": [
+    "产品层面：中性偏积极，链上赔付池是有价值的透明度创新"
+   ],
+   "risks": [
+    "交易为模拟盘，赔付资金主要来自账户销售，而非真实交易收益。"
+   ],
+   "narrativeType": "defi",
+   "horizon": "weeks",
+   "invalidation": "生态大幅回调，无新增流动性",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "0x0bca58fdaab2b74491fd4b634a7a56a67a1d67f402a149d49a8438bce423d72e"
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
