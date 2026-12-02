@@ -1135,5 +1135,44 @@
   },
   "updates": [],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-02-corpus",
+   "chain": "elysium",
+   "tokenName": "Corpus",
+   "symbol": "CORPUS",
+   "contractAddress": "0xa0d3c65d7de62931c1a0cf62fb9bbdac7af29215",
+   "calledAt": "2026-12-02T14:42:00",
+   "stance": "watch",
+   "priceAtCall": 0.000698,
+   "mcapAtCall": 698040,
+   "narrative": "Corpus 是一个从黑客松项目演化而来的 AI 代理协作与浏览器节点网络",
+   "thesis": "Corpus 在 4 月的 ETHGlobal Cannes 活动中成为决赛入围者\n产品方向有一定差异化，但仍处于早期验证阶段",
+   "catalysts": [
+    "跨所有者代理协作＋人工审核”比单纯的全自动代理叙事更贴近实际工作流"
+   ],
+   "risks": [
+    "商业化风险：免费测试已有，但付费市场、退款和争议处理仍待真实交易验证。",
+    "旧代码又指向 Velros，项目延续关系不够透明。"
+   ],
+   "narrativeType": "meme-culture",
+   "horizon": "weeks",
+   "invalidation": "无采用",
+   "disclosure": {
+    "position": "holding",
+    "entryPrice": 0.00027,
+    "sizeTier": "small",
+    "sponsored": false,
+    "referral": false
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "0xa33d867304deb903a5ba1c9486c92d5ae0c7ac0e00e5fd494019c1e4de1e108d"
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
