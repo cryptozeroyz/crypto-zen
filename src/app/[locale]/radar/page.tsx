@@ -14,6 +14,7 @@ import RadarNav from "@/components/radar/RadarNav";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
 import { getLeaderboard, getDataFreshness } from "@/lib/radar/queries";
+import { SUPPORTED_CHAINS } from "@/lib/radar/chains";
 
 export const dynamic = "force-dynamic";
 
@@ -46,17 +47,28 @@ export default function RadarPage({
   searchParams,
 }: {
   params: { locale: string };
-  searchParams: { cat?: string };
+  searchParams: { cat?: string; chain?: string };
 }) {
   if (!isLocale(params.locale)) notFound();
   const locale: Locale = params.locale;
   const t = getDictionary(locale);
   const r = t.radar;
 
-  const all = getLeaderboard();
   const cat = CATEGORIES.includes(searchParams.cat as (typeof CATEGORIES)[number]) ? searchParams.cat! : null;
+  const chain = (SUPPORTED_CHAINS as readonly string[]).includes(searchParams.chain ?? "")
+    ? searchParams.chain!
+    : null;
+  const all = getLeaderboard(chain);
   const rows = cat ? all.filter((x) => x.category === cat) : all;
   const freshness = getDataFreshness();
+
+  /* 组合筛选链接：保留另一个维度 */
+  const qs = (next: { cat?: string | null; chain?: string | null }) => {
+    const c = next.cat === undefined ? cat : next.cat;
+    const ch = next.chain === undefined ? chain : next.chain;
+    const parts = [c ? `cat=${c}` : "", ch ? `chain=${ch}` : ""].filter(Boolean);
+    return `/${locale}/radar${parts.length ? `?${parts.join("&")}` : ""}`;
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -84,10 +96,10 @@ export default function RadarPage({
       </h1>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{r.intro}</p>
 
-      {/* 分类筛选（服务端渲染，query 参数可索引） */}
+      {/* 筛选（服务端渲染，query 参数可索引）：叙事分类 × 链 */}
       <div className="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="category filter">
         <Link
-          href={`/${locale}/radar`}
+          href={qs({ cat: null })}
           className={`rounded-full border px-3 py-1 text-xs transition-colors ${!cat ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
         >
           {r.filterAll}
@@ -95,12 +107,30 @@ export default function RadarPage({
         {CATEGORIES.map((c) => (
           <Link
             key={c}
-            href={`/${locale}/radar?cat=${c}`}
+            href={qs({ cat: c })}
             className={`rounded-full border px-3 py-1 text-xs transition-colors ${cat === c ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
           >
             {c}
           </Link>
         ))}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="chain filter">
+        <Link
+          href={qs({ chain: null })}
+          className={`rounded-full border px-3 py-1 font-mono text-xs transition-colors ${!chain ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
+        >
+          {r.chainAll}
+        </Link>
+        {SUPPORTED_CHAINS.map((c) => (
+          <Link
+            key={c}
+            href={qs({ chain: c })}
+            className={`rounded-full border px-3 py-1 font-mono text-xs transition-colors ${chain === c ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
+          >
+            {c}
+          </Link>
+        ))}
+        {chain && <span className="ml-1 text-[10.5px] text-muted">{r.chainNote}</span>}
       </div>
 
       {rows.length === 0 ? (

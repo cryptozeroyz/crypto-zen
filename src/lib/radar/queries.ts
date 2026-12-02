@@ -39,25 +39,40 @@ export interface LeaderboardRow {
   tokenImages: string[];
 }
 
-export function getLeaderboard(): LeaderboardRow[] {
+export function getLeaderboard(chain?: string | null): LeaderboardRow[] {
   return memo(
-    "leaderboard",
+    `leaderboard:${chain ?? "all"}`,
     () => {
       const db = radarDb();
       const now = Math.floor(Date.now() / 1000);
+      /* 链过滤：代币数/成交量换成该链内聚合（INNER JOIN 排除该链无代币的叙事）；热度/阶段保持全局口径 */
+      const chainJoin = chain
+        ? `JOIN (
+             SELECT nt.narrative_id, COUNT(DISTINCT t.id) AS cnt, SUM(COALESCE(s.volume_24h, 0)) AS vol
+             FROM narrative_tokens nt
+             JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0 AND t.banned = 0 AND t.chain = ?
+             LEFT JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) l ON l.token_id = t.id
+             LEFT JOIN token_snapshots s ON s.token_id = t.id AND s.ts = l.mts
+             WHERE nt.reviewed = 1 AND nt.removed_at IS NULL
+             GROUP BY nt.narrative_id
+           ) agg ON agg.narrative_id = n.id`
+        : "";
+      const tokenCountExpr = chain ? "agg.cnt" : "h.token_count";
+      const volumeExpr = chain ? "agg.vol" : "h.volume_24h";
       const rows = db
         .prepare(
           `SELECT n.slug, n.name_en, n.name_zh, n.category,
-                  h.heat, h.lifecycle, h.token_count, h.volume_24h,
+                  h.heat, h.lifecycle, ${tokenCountExpr} AS token_count, ${volumeExpr} AS volume_24h,
                   (SELECT h2.heat FROM narrative_heat_snapshots h2
                     WHERE h2.narrative_id = h.narrative_id AND h2.ts <= ? ORDER BY h2.ts DESC LIMIT 1) AS heat_24h_ago
            FROM narratives n
            JOIN narrative_heat_snapshots h ON h.narrative_id = n.id
              AND h.ts = (SELECT MAX(ts) FROM narrative_heat_snapshots WHERE narrative_id = n.id)
+           ${chainJoin}
            WHERE n.status = 'active' AND n.is_simulated = 0
            ORDER BY h.heat DESC, n.id ASC`
         )
-        .all(now - 86400) as Array<{
+        .all(...(chain ? [now - 86400, chain] : [now - 86400])) as Array<{
         slug: string; name_en: string; name_zh: string; category: string;
         heat: number; lifecycle: Lifecycle; token_count: number;
         volume_24h: number | null; heat_24h_ago: number | null;
@@ -71,6 +86,7 @@ export function getLeaderboard(): LeaderboardRow[] {
          WHERE nt.narrative_id = (SELECT id FROM narratives WHERE slug = ?)
            AND nt.reviewed = 1 AND nt.removed_at IS NULL AND t.image_url IS NOT NULL
            AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
+           ${chain ? "AND t.chain = ?" : ""}
          ORDER BY COALESCE(s.volume_24h, 0) DESC LIMIT 3`
       );
 
@@ -84,7 +100,7 @@ export function getLeaderboard(): LeaderboardRow[] {
         tokenCount: r.token_count,
         volume24h: r.volume_24h ?? 0,
         heatDelta24h: r.heat_24h_ago === null ? null : Math.round((r.heat - r.heat_24h_ago) * 10) / 10,
-        tokenImages: (imgStmt.all(r.slug) as { image_url: string }[]).map((x) => x.image_url),
+        tokenImages: (imgStmt.all(...(chain ? [r.slug, chain] : [r.slug])) as { image_url: string }[]).map((x) => x.image_url),
       }));
     },
     []

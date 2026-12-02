@@ -152,6 +152,8 @@ const zh = {
     colTokens: "代币",
     colVolume: "24h 成交量",
     filterAll: "全部",
+    chainAll: "全部链",
+    chainNote: "热度分与阶段为全局口径（跨链综合计算），代币数与成交量已按所选链过滤。",
     viewDetail: "查看叙事详情",
     lifecycle: {
       emerging: "萌芽",
@@ -609,6 +611,8 @@ const en: typeof zh = {
     colTokens: "Tokens",
     colVolume: "24h Volume",
     filterAll: "All",
+    chainAll: "All chains",
+    chainNote: "Heat score and lifecycle are computed globally across chains; token count and volume are filtered to the selected chain.",
     viewDetail: "View narrative detail",
     lifecycle: {
       emerging: "Emerging",
