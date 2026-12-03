@@ -5,7 +5,7 @@
  * - 任何异常返回空态（CI 构建机上没有 radar.db，页面必须能渲染"预热中"）
  */
 
-import { radarDb } from "./db";
+import { radarDb, lastOkIngestAt, recentIngestLogs } from "./db";
 import type { Lifecycle } from "./heat";
 
 const CACHE_TTL_MS = 30_000;
@@ -35,6 +35,10 @@ export interface LeaderboardRow {
   volume24h: number;
   /** 24h 热度变化（无昨天数据为 null） */
   heatDelta24h: number | null;
+  /** 排名变化：24h 前名次 - 当前名次（正=上升；无昨天数据为 null） */
+  rankDelta24h: number | null;
+  /** 近 7 天热度迷你走势（≤42 点，升序） */
+  spark: number[];
   /** 代表代币图片（最多 3 个） */
   tokenImages: string[];
 }
@@ -61,7 +65,7 @@ export function getLeaderboard(chain?: string | null): LeaderboardRow[] {
       const volumeExpr = chain ? "agg.vol" : "h.volume_24h";
       const rows = db
         .prepare(
-          `SELECT n.slug, n.name_en, n.name_zh, n.category,
+          `SELECT n.id AS nid, n.slug, n.name_en, n.name_zh, n.category,
                   h.heat, h.lifecycle, ${tokenCountExpr} AS token_count, ${volumeExpr} AS volume_24h,
                   (SELECT h2.heat FROM narrative_heat_snapshots h2
                     WHERE h2.narrative_id = h.narrative_id AND h2.ts <= ? ORDER BY h2.ts DESC LIMIT 1) AS heat_24h_ago
@@ -73,10 +77,36 @@ export function getLeaderboard(chain?: string | null): LeaderboardRow[] {
            ORDER BY h.heat DESC, n.id ASC`
         )
         .all(...(chain ? [now - 86400, chain] : [now - 86400])) as Array<{
-        slug: string; name_en: string; name_zh: string; category: string;
+        nid: number; slug: string; name_en: string; name_zh: string; category: string;
         heat: number; lifecycle: Lifecycle; token_count: number;
         volume_24h: number | null; heat_24h_ago: number | null;
       }>;
+
+      /* 24h 前排名（仅在有昨天数据的叙事之间比较） */
+      const ranked24h = rows
+        .filter((r) => r.heat_24h_ago !== null)
+        .sort((a, b) => (b.heat_24h_ago ?? 0) - (a.heat_24h_ago ?? 0));
+      const rank24hBySlug = new Map(ranked24h.map((r, i) => [r.slug, i + 1]));
+
+      /* 7 天迷你走势：一次取全部叙事，按叙事分组抽稀到 ≤42 点 */
+      const sparkRows = db
+        .prepare(
+          "SELECT narrative_id, ts, heat FROM narrative_heat_snapshots WHERE ts >= ? ORDER BY ts ASC"
+        )
+        .all(now - 7 * 86400) as { narrative_id: number; ts: number; heat: number }[];
+      const sparkByNid = new Map<number, number[]>();
+      {
+        const grouped = new Map<number, number[]>();
+        for (const r of sparkRows) {
+          const g = grouped.get(r.narrative_id) ?? [];
+          g.push(r.heat);
+          grouped.set(r.narrative_id, g);
+        }
+        for (const [nid, arr] of grouped) {
+          const step = Math.max(1, Math.ceil(arr.length / 42));
+          sparkByNid.set(nid, arr.filter((_, i) => i % step === 0 || i === arr.length - 1));
+        }
+      }
 
       const imgStmt = db.prepare(
         `SELECT t.image_url FROM narrative_tokens nt
@@ -90,7 +120,7 @@ export function getLeaderboard(chain?: string | null): LeaderboardRow[] {
          ORDER BY COALESCE(s.volume_24h, 0) DESC LIMIT 3`
       );
 
-      return rows.map((r) => ({
+      return rows.map((r, idx) => ({
         slug: r.slug,
         name_en: r.name_en,
         name_zh: r.name_zh,
@@ -100,6 +130,8 @@ export function getLeaderboard(chain?: string | null): LeaderboardRow[] {
         tokenCount: r.token_count,
         volume24h: r.volume_24h ?? 0,
         heatDelta24h: r.heat_24h_ago === null ? null : Math.round((r.heat - r.heat_24h_ago) * 10) / 10,
+        rankDelta24h: rank24hBySlug.has(r.slug) ? (rank24hBySlug.get(r.slug) as number) - (idx + 1) : null,
+        spark: sparkByNid.get(r.nid) ?? [],
         tokenImages: (imgStmt.all(...(chain ? [r.slug, chain] : [r.slug])) as { image_url: string }[]).map((x) => x.image_url),
       }));
     },
@@ -304,6 +336,83 @@ export function getBriefByDate(lang: "en" | "zh", date: string): BriefRow | null
       return row ?? null;
     },
     null
+  );
+}
+
+/** 数据覆盖状态条（批次 C）：追踪规模 + 各数据源最近状态 */
+export interface CoverageStats {
+  tokens: number;
+  narratives: number;
+  lastOkIngestAt: number | null;
+  sources: Record<string, boolean>;
+}
+
+export function getCoverageStats(): CoverageStats {
+  return memo(
+    "coverage",
+    () => {
+      const db = radarDb();
+      const tokens = (db.prepare("SELECT COUNT(*) n FROM tokens WHERE is_simulated = 0 AND banned = 0").get() as { n: number }).n;
+      const narratives = (db.prepare("SELECT COUNT(*) n FROM narratives WHERE status = 'active' AND is_simulated = 0").get() as { n: number }).n;
+      const last = lastOkIngestAt(db);
+      const sources: Record<string, boolean> = {};
+      for (const row of recentIngestLogs(db, 15)) {
+        if (!(row.source in sources)) sources[row.source] = row.ok === 1;
+      }
+      return { tokens, narratives, lastOkIngestAt: last, sources };
+    },
+    { tokens: 0, narratives: 0, lastOkIngestAt: null, sources: {} }
+  );
+}
+
+/** 叙事轮动矩阵（批次 C）：当前热度 vs 1/3/7 天前的热度差（百分点） */
+export interface RotationRow {
+  slug: string;
+  name_en: string;
+  name_zh: string;
+  heat: number;
+  lifecycle: Lifecycle;
+  d1: number | null;
+  d3: number | null;
+  d7: number | null;
+}
+
+export function getRotationMatrix(limit = 12): RotationRow[] {
+  return memo(
+    `rotation:${limit}`,
+    () => {
+      const db = radarDb();
+      const now = Math.floor(Date.now() / 1000);
+      const rows = db
+        .prepare(
+          `SELECT n.slug, n.name_en, n.name_zh, h.heat, h.lifecycle,
+                  (SELECT h1.heat FROM narrative_heat_snapshots h1 WHERE h1.narrative_id = h.narrative_id AND h1.ts <= ? ORDER BY h1.ts DESC LIMIT 1) AS h1d,
+                  (SELECT h3.heat FROM narrative_heat_snapshots h3 WHERE h3.narrative_id = h.narrative_id AND h3.ts <= ? ORDER BY h3.ts DESC LIMIT 1) AS h3d,
+                  (SELECT h7.heat FROM narrative_heat_snapshots h7 WHERE h7.narrative_id = h.narrative_id AND h7.ts <= ? ORDER BY h7.ts DESC LIMIT 1) AS h7d
+           FROM narratives n
+           JOIN narrative_heat_snapshots h ON h.narrative_id = n.id
+             AND h.ts = (SELECT MAX(ts) FROM narrative_heat_snapshots WHERE narrative_id = n.id)
+           WHERE n.status = 'active' AND n.is_simulated = 0
+           ORDER BY h.heat DESC LIMIT ?`
+        )
+        .all(now - 86400, now - 3 * 86400, now - 7 * 86400, limit) as Array<{
+        slug: string; name_en: string; name_zh: string; heat: number; lifecycle: Lifecycle;
+        h1d: number | null; h3d: number | null; h7d: number | null;
+      }>;
+      const delta = (cur: number, prev: number | null) =>
+        prev === null ? null : Math.round((cur - prev) * 10) / 10;
+      return rows.map((r) => ({
+        slug: r.slug,
+        name_en: r.name_en,
+        name_zh: r.name_zh,
+        heat: r.heat,
+        lifecycle: r.lifecycle,
+        d1: delta(r.heat, r.h1d),
+        d3: delta(r.heat, r.h3d),
+        d7: delta(r.heat, r.h7d),
+      }));
+    },
+    []
   );
 }
 

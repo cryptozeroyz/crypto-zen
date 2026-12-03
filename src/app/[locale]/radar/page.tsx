@@ -13,8 +13,12 @@ import RadarFooter from "@/components/radar/RadarFooter";
 import RadarNav from "@/components/radar/RadarNav";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
-import { getLeaderboard, getDataFreshness } from "@/lib/radar/queries";
+import { getLeaderboard, getDataFreshness, getCoverageStats, getRotationMatrix } from "@/lib/radar/queries";
 import { SUPPORTED_CHAINS } from "@/lib/radar/chains";
+import CoverageBar from "@/components/radar/CoverageBar";
+import HeatmapGrid from "@/components/radar/HeatmapGrid";
+import RotationMatrix from "@/components/radar/RotationMatrix";
+import Sparkline from "@/components/radar/Sparkline";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +100,8 @@ export default function RadarPage({
       </h1>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{r.intro}</p>
 
+      <CoverageBar stats={getCoverageStats()} t={t} />
+
       {/* 筛选（服务端渲染，query 参数可索引）：叙事分类 × 链 */}
       <div className="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="category filter">
         <Link
@@ -133,6 +139,8 @@ export default function RadarPage({
         {chain && <span className="ml-1 text-[10.5px] text-muted">{r.chainNote}</span>}
       </div>
 
+      {!cat && !chain && <HeatmapGrid rows={rows} locale={locale} t={t} />}
+
       {rows.length === 0 ? (
         <p className="mt-10 rounded-xl border border-line bg-white/60 px-4 py-10 text-center text-sm text-muted dark:bg-white/[0.03]">
           {r.warming}
@@ -169,6 +177,26 @@ export default function RadarPage({
                   </span>
                 </span>
 
+                {/* 排名变化（24h） */}
+                <span
+                  className="hidden w-9 shrink-0 text-center font-mono text-[11px] tabular-nums sm:block"
+                  title={r.rankChangeTitle}
+                  aria-label={r.rankChangeTitle}
+                >
+                  {row.rankDelta24h === null || row.rankDelta24h === 0 ? (
+                    <span className="text-muted">—</span>
+                  ) : row.rankDelta24h > 0 ? (
+                    <span className="text-emerald-600">▲{row.rankDelta24h}</span>
+                  ) : (
+                    <span className="text-red-500">▼{-row.rankDelta24h}</span>
+                  )}
+                </span>
+
+                {/* 7 天迷你走势 */}
+                <span className="hidden shrink-0 md:block">
+                  <Sparkline points={row.spark} />
+                </span>
+
                 <span className="hidden w-28 shrink-0 sm:block" aria-hidden>
                   <span className="block h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
                     <span className="block h-full rounded-full bg-accent transition-all" style={{ width: `${Math.max(2, row.heat)}%` }} />
@@ -197,6 +225,8 @@ export default function RadarPage({
           ))}
         </ol>
       )}
+
+      {!cat && !chain && <RotationMatrix rows={getRotationMatrix()} locale={locale} t={t} />}
 
       <RadarFooter locale={locale} t={t} updatedAt={freshness} />
     </Container>

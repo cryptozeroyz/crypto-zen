@@ -13,6 +13,7 @@ import LifecycleBadge from "@/components/radar/LifecycleBadge";
 import HeatChart from "@/components/radar/HeatChart";
 import RadarFooter from "@/components/radar/RadarFooter";
 import CopyCaButton from "@/components/dashboard/CopyCaButton";
+import FeedbackWidget from "@/components/radar/FeedbackWidget";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
 import { getNarrativeDetail, getDataFreshness } from "@/lib/radar/queries";
@@ -308,6 +309,8 @@ export default function NarrativePage({
           </div>
         )}
       </section>
+
+      <FeedbackWidget slug={d.slug} labels={r.feedback} />
 
       <RadarFooter locale={locale} t={t} updatedAt={freshness} />
     </Container>

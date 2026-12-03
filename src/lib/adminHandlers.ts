@@ -1618,3 +1618,28 @@ export async function radarTokensPOST(req: Request) {
     return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
   }
 }
+
+
+/* ---------------- MemeRadar：用户反馈（批次 C） ---------------- */
+
+export async function radarFeedbackGET() {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const rows = radarDb()
+      .prepare("SELECT * FROM feedback ORDER BY resolved ASC, id DESC LIMIT 100")
+      .all();
+    return NextResponse.json({ ok: true, feedback: rows });
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}
+
+export async function radarFeedbackPOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  const body = (await req.json().catch(() => null)) as { action?: string; id?: number } | null;
+  if (body?.action !== "resolve" || !body.id) return badRequest("参数不完整");
+  const { radarDb } = await import("@/lib/radar/db");
+  radarDb().prepare("UPDATE feedback SET resolved = 1 WHERE id = ?").run(body.id);
+  return NextResponse.json({ ok: true });
+}
