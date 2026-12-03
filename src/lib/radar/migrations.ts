@@ -178,7 +178,100 @@ CREATE TABLE feedback (
 );
 `;
 
-const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4, MIGRATION_5];
+/** 版本 6：V0.3 社交情报引擎（SOCIAL_DATABASE.md 的权威 DDL） */
+const MIGRATION_6 = `
+CREATE TABLE social_sources (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  platform    TEXT NOT NULL,
+  enabled     INTEGER NOT NULL DEFAULT 0,
+  config_json TEXT NOT NULL DEFAULT '{}',
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (platform)
+);
+CREATE TABLE social_communities (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  platform     TEXT NOT NULL,
+  external_id  TEXT NOT NULL,
+  display_name TEXT NOT NULL,
+  enabled      INTEGER NOT NULL DEFAULT 1,
+  authorized_by TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (platform, external_id)
+);
+CREATE TABLE social_match_rules (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  narrative_id  INTEGER NOT NULL REFERENCES narratives(id),
+  keywords      TEXT NOT NULL DEFAULT '',
+  aliases       TEXT NOT NULL DEFAULT '',
+  excluded      TEXT NOT NULL DEFAULT '',
+  token_addresses TEXT NOT NULL DEFAULT '',
+  projects      TEXT NOT NULL DEFAULT '',
+  version       INTEGER NOT NULL DEFAULT 1,
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (narrative_id)
+);
+CREATE TABLE social_mentions (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  platform      TEXT NOT NULL,
+  community_id  INTEGER NOT NULL REFERENCES social_communities(id),
+  narrative_id  INTEGER REFERENCES narratives(id),
+  external_id   TEXT,
+  author_hash   TEXT,
+  matched_term  TEXT NOT NULL,
+  excerpt       TEXT,
+  published_at  INTEGER NOT NULL,
+  fetched_at    INTEGER NOT NULL,
+  UNIQUE (platform, community_id, external_id)
+);
+CREATE INDEX idx_mentions_narrative ON social_mentions(narrative_id, published_at);
+CREATE INDEX idx_mentions_term ON social_mentions(matched_term, published_at);
+CREATE TABLE social_metrics_hourly (
+  narrative_id   INTEGER NOT NULL,
+  platform       TEXT NOT NULL,
+  hour_ts        INTEGER NOT NULL,
+  mentions       INTEGER NOT NULL DEFAULT 0,
+  unique_authors INTEGER NOT NULL DEFAULT 0,
+  communities    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (narrative_id, platform, hour_ts)
+) WITHOUT ROWID;
+CREATE TABLE social_metrics_daily (
+  narrative_id   INTEGER NOT NULL,
+  platform       TEXT NOT NULL,
+  day            TEXT NOT NULL,
+  mentions       INTEGER NOT NULL DEFAULT 0,
+  unique_authors INTEGER NOT NULL DEFAULT 0,
+  communities    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (narrative_id, platform, day)
+) WITHOUT ROWID;
+CREATE TABLE social_score_snapshots (
+  narrative_id INTEGER NOT NULL,
+  ts           INTEGER NOT NULL,
+  score        REAL,
+  state        TEXT NOT NULL,
+  factors_json TEXT NOT NULL DEFAULT '{}',
+  PRIMARY KEY (narrative_id, ts)
+) WITHOUT ROWID;
+CREATE TABLE emerging_candidates (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  term         TEXT NOT NULL,
+  kind         TEXT NOT NULL DEFAULT 'term',
+  sources_json TEXT NOT NULL DEFAULT '{}',
+  communities  INTEGER NOT NULL DEFAULT 0,
+  first_seen   INTEGER NOT NULL,
+  last_seen    INTEGER NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'new',
+  narrative_id INTEGER,
+  UNIQUE (term)
+);
+CREATE TABLE social_purge_log (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  scope      TEXT NOT NULL,
+  deleted    INTEGER NOT NULL,
+  ran_at     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`;
+
+const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4, MIGRATION_5, MIGRATION_6];
 
 /** 按 user_version 幂等执行迁移 */
 export function runMigrations(db: Database.Database): void {
