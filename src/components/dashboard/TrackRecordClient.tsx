@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import CoinAvatar from "@/components/CoinAvatar";
-import { avatarHue, formatMcap, safeTokenSlug } from "@/lib/coin-format";
+import { avatarHue, formatMcap, formatPrice, safeTokenSlug } from "@/lib/coin-format";
 import { activityAt, statusOf, type CallStatus } from "@/lib/calls-stats";
 import {
   getTr,
@@ -276,6 +276,22 @@ function CallRow({
               {tr.performance} {fmtPct(perf)}
             </div>
           )}
+          {/* 利益披露：持仓收益（成本价 → 现价），仅真实持仓中显示 */}
+          {!outcome &&
+            call.disclosure.position === "holding" &&
+            (call.disclosure.entryPrice ?? 0) > 0 &&
+            price?.priceUsd &&
+            (() => {
+              const pnl = (price.priceUsd / (call.disclosure.entryPrice as number) - 1) * 100;
+              return (
+                <div
+                  className={`mt-0.5 text-xs font-semibold tabular-nums ${pnl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
+                  title={`${tr.positionPnl} · 成本 ${formatPrice(call.disclosure.entryPrice as number)}`}
+                >
+                  {tr.positionPnl} {fmtPct(pnl)}
+                </div>
+              );
+            })()}
         </div>
 
         {/* verdict / status */}

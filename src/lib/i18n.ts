@@ -404,6 +404,7 @@ const zh = {
   atCall: "判断时",
   closedAt: "结束时",
   performance: "判断以来",
+  positionPnl: "持仓收益",
   viewDetail: "详情",
   // stance
   "stance.watch": "观望",
@@ -860,6 +861,7 @@ const en: typeof zh = {
   atCall: "At Call",
   closedAt: "At Close",
   performance: "Since Call",
+  positionPnl: "Position P&L",
   viewDetail: "Detail",
   "stance.watch": "Watch",
   "stance.bullish": "Bullish",

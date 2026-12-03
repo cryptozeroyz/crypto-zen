@@ -143,6 +143,25 @@ export default function HomeTrackRecord({
                     现价 {formatPrice(curPrice)}
                   </div>
                 )}
+                {/* 利益披露：持仓收益（成本价 → 现价），仅真实持仓中显示 */}
+                {!outcome &&
+                  call.disclosure.position === "holding" &&
+                  (call.disclosure.entryPrice ?? 0) > 0 &&
+                  curPrice !== undefined &&
+                  (() => {
+                    const pnl = (curPrice / (call.disclosure.entryPrice as number) - 1) * 100;
+                    return (
+                      <div
+                        className={`mt-0.5 text-[10.5px] font-semibold tabular-nums ${
+                          pnl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                        }`}
+                        title={`${tr.positionPnl} · 成本 ${formatPrice(call.disclosure.entryPrice as number)}`}
+                      >
+                        {tr.positionPnl} {pnl >= 0 ? "+" : ""}
+                        {pnl.toFixed(1)}%
+                      </div>
+                    );
+                  })()}
               </div>
             </div>
 
