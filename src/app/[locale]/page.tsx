@@ -102,6 +102,7 @@ export default async function HomePage({
           siteConfig.social.twitter,
           siteConfig.social.telegram,
           "https://github.com/cryptozeroyz",
+          "https://peekgeolab.com/",
         ],
         jobTitle:
           locale === "en"
