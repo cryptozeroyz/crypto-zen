@@ -14,9 +14,10 @@ import HeatChart from "@/components/radar/HeatChart";
 import RadarFooter from "@/components/radar/RadarFooter";
 import CopyCaButton from "@/components/dashboard/CopyCaButton";
 import FeedbackWidget from "@/components/radar/FeedbackWidget";
+import SocialPanel from "@/components/radar/SocialPanel";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
-import { getNarrativeDetail, getDataFreshness } from "@/lib/radar/queries";
+import { getNarrativeDetail, getDataFreshness, getSocialDetail } from "@/lib/radar/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -309,6 +310,12 @@ export default function NarrativePage({
           </div>
         )}
       </section>
+
+      {/* V0.3：社交关注度（数据不足显示 Collecting/N/A） */}
+      {(() => {
+        const social = getSocialDetail(d.slug);
+        return social ? <SocialPanel social={social} locale={locale} t={t} /> : null;
+      })()}
 
       <FeedbackWidget slug={d.slug} labels={r.feedback} />
 

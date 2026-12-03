@@ -116,6 +116,24 @@ export default function MethodologyPage({ params }: { params: { locale: string }
           : "行情数据每 15 分钟采集一次，热度分在每次采集后重算；页面缓存最长 30 秒。15 分钟粒度的历史快照保留 30 天，之后聚合为日线长期保存。"}</p>
       </Section>
 
+      <Section title={en ? "Social Attention Score (social-v0.1)" : "社交关注度评分（social-v0.1）"}>
+        <pre className="overflow-x-auto rounded-lg border border-line bg-black/[0.03] p-4 font-mono text-[12px] leading-relaxed dark:bg-white/[0.04]">{`SocialScore = 100 × Σ w(p) × platformScore(p) / Σ w(p)
+platformScore = 0.30×norm(growth) + 0.25×norm(log authors)
+              + 0.20×norm(log mentions) + 0.15×norm(breadth)
+              + 0.10×persistence`}</pre>
+        {en ? (
+          <>
+            <p>Each platform is normalized independently (a busy Telegram group can never drown out GitHub semantics), then blended with coverage weights. Sources: Hacker News, Bluesky, GitHub, curated RSS — public content only, authors stored as rotating daily hashes, excerpts purged after 14 days.</p>
+            <p><strong>Honesty rules</strong>: fewer than 48h of history or 20 weekly mentions → "Collecting" (no score); no covering source → "N/A". Missing data is never rendered as zero. Anti-spam: per-author hourly caps and per-community burst truncation.</p>
+          </>
+        ) : (
+          <>
+            <p>各平台独立归一（TG 群再热闹也压不过 GitHub 的语义），再按覆盖率加权合并。数据源：Hacker News、Bluesky、GitHub、白名单 RSS——仅公开内容，作者存日轮换脱敏哈希，片段 14 天自动清除。</p>
+            <p><strong>诚实规则</strong>：历史不足 48h 或周提及不足 20 → 显示「采集中」不出分；无可用源 → 「N/A」。缺失数据绝不用 0 冒充。反灌水：单作者小时上限 + 单社区爆发截断。</p>
+          </>
+        )}
+      </Section>
+
       <Section title={en ? "Disclosures & known limitations" : "披露与已知局限"}>
         <p className="text-muted">{en ? "Algorithm version: v1.0 (recorded in every heat snapshot since 2026-12-03). Any future algorithm change ships only after backtesting against historical data, with the version bumped and logged here." : "算法版本：v1.0（2026-12-03 起写入每条热度快照）。未来任何算法调整都需先通过历史数据回测，版本号变更并记录于此。"}</p>
         <p className="text-muted">{en

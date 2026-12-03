@@ -419,6 +419,175 @@ export function getRotationMatrix(limit = 16): RotationRow[] {
   );
 }
 
+/* ================= V0.3 S4：社交数据查询 ================= */
+
+export interface SocialDetail {
+  state: "ok" | "collecting" | "n/a";
+  score: number | null;
+  algo: string | null;
+  mentions1h: number;
+  mentions24h: number;
+  mentions7d: number;
+  /** 24h 社交动量：(m24-prev24)/prev24，无基数为 null */
+  momentum24h: number | null;
+  communities: number;
+  platforms: number;
+  coverage: Array<{ platform: string; healthy: boolean; mentions24h: number }>;
+  /** 7 天逐小时提及量（走势图） */
+  series: number[];
+  updatedAt: number;
+}
+
+export function getSocialDetail(slug: string): SocialDetail | null {
+  return memo(
+    `social:${slug}`,
+    () => {
+      const db = radarDb();
+      const n = db.prepare("SELECT id FROM narratives WHERE slug = ?").get(slug) as { id: number } | undefined;
+      if (!n) return null;
+      const snap = db
+        .prepare("SELECT ts, score, state, factors_json FROM social_score_snapshots WHERE narrative_id = ? ORDER BY ts DESC LIMIT 1")
+        .get(n.id) as { ts: number; score: number | null; state: string; factors_json: string } | undefined;
+      if (!snap) return null;
+      const now = Math.floor(Date.now() / 1000);
+      const win = db
+        .prepare(
+          `SELECT
+             SUM(CASE WHEN hour_ts >= ? THEN mentions END) AS m1,
+             SUM(CASE WHEN hour_ts >= ? THEN mentions END) AS m24,
+             SUM(CASE WHEN hour_ts >= ? THEN mentions END) AS m7d,
+             SUM(CASE WHEN hour_ts >= ? AND hour_ts < ? THEN mentions END) AS prev24
+           FROM social_metrics_hourly WHERE narrative_id = ? AND hour_ts >= ?`
+        )
+        .get(now - 3600, now - 86400, now - 7 * 86400, now - 2 * 86400, now - 86400, n.id, now - 7 * 86400) as {
+        m1: number | null; m24: number | null; m7d: number | null; prev24: number | null;
+      };
+      const breadth = db
+        .prepare(
+          `SELECT COUNT(DISTINCT community_id) comms, COUNT(DISTINCT platform) plats
+           FROM social_mentions WHERE narrative_id = ? AND published_at >= ?`
+        )
+        .get(n.id, now - 7 * 86400) as { comms: number; plats: number };
+      let coverage: SocialDetail["coverage"] = [];
+      let algo: string | null = null;
+      try {
+        const fj = JSON.parse(snap.factors_json);
+        algo = typeof fj?.algo === "string" ? fj.algo : null;
+        if (fj?.platforms && typeof fj.platforms === "object") {
+          coverage = Object.entries(fj.platforms as Record<string, { healthy?: boolean; mentions24h?: number }>).map(
+            ([platform, v]) => ({ platform, healthy: v?.healthy !== false, mentions24h: v?.mentions24h ?? 0 })
+          );
+        }
+      } catch { /* 忽略 */ }
+      const seriesRows = db
+        .prepare(
+          `SELECT hour_ts, SUM(mentions) m FROM social_metrics_hourly
+           WHERE narrative_id = ? AND hour_ts >= ? GROUP BY hour_ts ORDER BY hour_ts ASC`
+        )
+        .all(n.id, now - 7 * 86400) as Array<{ hour_ts: number; m: number }>;
+      const m24 = win.m24 ?? 0;
+      const prev24 = win.prev24 ?? 0;
+      return {
+        state: (snap.state as SocialDetail["state"]) ?? "n/a",
+        score: snap.score,
+        algo,
+        mentions1h: win.m1 ?? 0,
+        mentions24h: m24,
+        mentions7d: win.m7d ?? 0,
+        momentum24h: prev24 > 0 ? Math.round(((m24 - prev24) / prev24) * 100) / 100 : m24 > 0 ? 1 : null,
+        communities: breadth.comms,
+        platforms: breadth.plats,
+        coverage,
+        series: seriesRows.map((r) => r.m),
+        updatedAt: snap.ts,
+      };
+    },
+    null
+  );
+}
+
+/** Market × Social 矩阵行：热度（Y）× 社交动量（X）× 提及量（气泡） */
+export interface MarketSocialRow {
+  slug: string;
+  name_en: string;
+  name_zh: string;
+  heat: number;
+  momentum: number | null; // 截断到 [-1, 3]
+  mentions24h: number;
+}
+
+export function getMarketSocialMatrix(limit = 16): MarketSocialRow[] {
+  return memo(
+    `ms-matrix:${limit}`,
+    () => {
+      const db = radarDb();
+      const now = Math.floor(Date.now() / 1000);
+      const rows = db
+        .prepare(
+          `SELECT n.slug, n.name_en, n.name_zh, h.heat,
+                  (SELECT SUM(CASE WHEN sm.hour_ts >= ? THEN sm.mentions END) FROM social_metrics_hourly sm WHERE sm.narrative_id = n.id) AS m24,
+                  (SELECT SUM(CASE WHEN sm.hour_ts >= ? AND sm.hour_ts < ? THEN sm.mentions END) FROM social_metrics_hourly sm WHERE sm.narrative_id = n.id) AS prev24,
+                  (SELECT ss.state FROM social_score_snapshots ss WHERE ss.narrative_id = n.id ORDER BY ss.ts DESC LIMIT 1) AS sstate
+           FROM narratives n
+           JOIN narrative_heat_snapshots h ON h.narrative_id = n.id
+             AND h.ts = (SELECT MAX(ts) FROM narrative_heat_snapshots WHERE narrative_id = n.id)
+           WHERE n.status = 'active' AND n.is_simulated = 0
+           ORDER BY h.heat DESC LIMIT ?`
+        )
+        .all(now - 86400, now - 2 * 86400, now - 86400, limit * 2) as Array<{
+        slug: string; name_en: string; name_zh: string; heat: number;
+        m24: number | null; prev24: number | null; sstate: string | null;
+      }>;
+      const out: MarketSocialRow[] = [];
+      for (const r of rows) {
+        if (r.sstate !== "ok") continue; // 社交样本不足的叙事不入矩阵（宁缺毋假）
+        const m24 = r.m24 ?? 0;
+        const prev24 = r.prev24 ?? 0;
+        const momentum = prev24 > 0 ? (m24 - prev24) / prev24 : m24 > 0 ? 1 : 0;
+        out.push({
+          slug: r.slug, name_en: r.name_en, name_zh: r.name_zh, heat: r.heat,
+          momentum: Math.max(-1, Math.min(3, Math.round(momentum * 100) / 100)),
+          mentions24h: m24,
+        });
+        if (out.length >= limit) break;
+      }
+      return out;
+    },
+    []
+  );
+}
+
+/** 榜单行社交徽标：24h 提及量 + 动量方向 */
+export function getSocialBadgeMap(): Map<string, { m24: number; up: boolean | null }> {
+  return memo(
+    "social-badges",
+    () => {
+      const db = radarDb();
+      const now = Math.floor(Date.now() / 1000);
+      const rows = db
+        .prepare(
+          `SELECT n.slug,
+                  SUM(CASE WHEN sm.hour_ts >= ? THEN sm.mentions END) AS m24,
+                  SUM(CASE WHEN sm.hour_ts >= ? AND sm.hour_ts < ? THEN sm.mentions END) AS prev24
+           FROM narratives n
+           JOIN social_metrics_hourly sm ON sm.narrative_id = n.id AND sm.hour_ts >= ?
+           GROUP BY n.slug`
+        )
+        .all(now - 86400, now - 2 * 86400, now - 86400, now - 2 * 86400) as Array<{
+        slug: string; m24: number | null; prev24: number | null;
+      }>;
+      const map = new Map<string, { m24: number; up: boolean | null }>();
+      for (const r of rows) {
+        const m24 = r.m24 ?? 0;
+        const prev24 = r.prev24 ?? 0;
+        map.set(r.slug, { m24, up: prev24 > 0 ? m24 > prev24 : m24 > 0 ? true : null });
+      }
+      return map;
+    },
+    new Map()
+  );
+}
+
 /** 数据新鲜度（页脚"更新于 X 分钟前"） */
 export function getDataFreshness(): number | null {
   return memo(

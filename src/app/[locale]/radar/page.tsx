@@ -13,7 +13,8 @@ import RadarFooter from "@/components/radar/RadarFooter";
 import RadarNav from "@/components/radar/RadarNav";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
-import { getLeaderboard, getDataFreshness, getCoverageStats, getRotationMatrix } from "@/lib/radar/queries";
+import { getLeaderboard, getDataFreshness, getCoverageStats, getRotationMatrix, getMarketSocialMatrix, getSocialBadgeMap } from "@/lib/radar/queries";
+import MarketSocialMatrix from "@/components/radar/MarketSocialMatrix";
 import { SUPPORTED_CHAINS } from "@/lib/radar/chains";
 import CoverageBar from "@/components/radar/CoverageBar";
 import HeatmapGrid from "@/components/radar/HeatmapGrid";
@@ -65,6 +66,7 @@ export default function RadarPage({
   const all = getLeaderboard(chain);
   const rows = cat ? all.filter((x) => x.category === cat) : all;
   const freshness = getDataFreshness();
+  const socialBadges = getSocialBadgeMap();
 
   /* 组合筛选链接：保留另一个维度 */
   const qs = (next: { cat?: string | null; chain?: string | null }) => {
@@ -174,6 +176,16 @@ export default function RadarPage({
                   </span>
                   <span className="mt-0.5 block text-[11px] text-muted">
                     {row.tokenCount} {r.colTokens.toLowerCase()} · {fmtCompact(row.volume24h)} {r.colVolume}
+                    {(() => {
+                      const b = socialBadges.get(row.slug);
+                      if (!b || b.m24 <= 0) return null;
+                      return (
+                        <span className="ml-2" title={r.social.badgeTitle}>
+                          💬{b.m24}
+                          {b.up === null ? "" : b.up ? <span className="text-emerald-600">↗</span> : <span className="text-red-500">↘</span>}
+                        </span>
+                      );
+                    })()}
                   </span>
                 </span>
 
@@ -227,6 +239,8 @@ export default function RadarPage({
       )}
 
       {!cat && !chain && <RotationMatrix rows={getRotationMatrix()} locale={locale} t={t} />}
+
+      {!cat && !chain && <MarketSocialMatrix rows={getMarketSocialMatrix()} locale={locale} t={t} />}
 
       <RadarFooter locale={locale} t={t} updatedAt={freshness} />
     </Container>

@@ -9,12 +9,14 @@ import RadarLogs from "./RadarLogs";
 import RadarReview from "./RadarReview";
 import RadarNarratives from "./RadarNarratives";
 import RadarTokens from "./RadarTokens";
+import RadarCompliance from "./RadarCompliance";
 
 const TABS = [
   { key: "status", label: "管线状态" },
   { key: "review", label: "审核队列" },
   { key: "tokens", label: "代币管理" },
   { key: "narratives", label: "叙事管理" },
+  { key: "compliance", label: "社交合规" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -43,6 +45,7 @@ export default function RadarAdminTabs() {
       {tab === "review" && <RadarReview />}
       {tab === "tokens" && <RadarTokens />}
       {tab === "narratives" && <RadarNarratives />}
+      {tab === "compliance" && <RadarCompliance />}
     </div>
   );
 }

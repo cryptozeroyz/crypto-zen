@@ -1702,3 +1702,92 @@ export async function radarCandidatesPOST(req: Request) {
     return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
   }
 }
+
+
+/* ---------------- V0.3 S4：社交合规面板 ---------------- */
+
+export async function radarSocialGET() {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const db = radarDb();
+    const sources = ["hackernews", "github", "rss", "bluesky", "telegram", "reddit"].map((platform) => {
+      const row = db.prepare("SELECT enabled FROM social_sources WHERE platform = ?").get(platform) as { enabled: number } | undefined;
+      const lastLog = db.prepare("SELECT ok, items, ran_at FROM ingest_log WHERE source = ? ORDER BY id DESC LIMIT 1").get(`social-${platform}`) as
+        | { ok: number; items: number; ran_at: string }
+        | undefined;
+      const mentions = (db.prepare("SELECT COUNT(*) n FROM social_mentions WHERE platform = ?").get(platform) as { n: number }).n;
+      return {
+        platform,
+        enabled: row ? row.enabled === 1 : platform !== "reddit",
+        registered: Boolean(row),
+        lastRun: lastLog ?? null,
+        mentions,
+      };
+    });
+    const communities = db
+      .prepare("SELECT id, platform, external_id, display_name, enabled, authorized_by FROM social_communities ORDER BY platform, id")
+      .all();
+    const purges = db.prepare("SELECT scope, deleted, ran_at FROM social_purge_log ORDER BY id DESC LIMIT 10").all();
+    const totals = {
+      mentions: (db.prepare("SELECT COUNT(*) n FROM social_mentions").get() as { n: number }).n,
+      candidates: (db.prepare("SELECT COUNT(*) n FROM emerging_candidates WHERE status IN ('new','watching')").get() as { n: number }).n,
+    };
+    return NextResponse.json({ ok: true, sources, communities, purges, totals });
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}
+
+export async function radarSocialPOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  const body = (await req.json().catch(() => null)) as {
+    action?: string; platform?: string; enabled?: boolean;
+    id?: number; externalId?: string; displayName?: string;
+  } | null;
+  if (!body?.action) return badRequest("缺少 action");
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const db = radarDb();
+    if (body.action === "toggle-source") {
+      const platform = String(body.platform ?? "");
+      if (!/^[a-z]+$/.test(platform)) return badRequest("platform 不合法");
+      db.prepare(
+        `INSERT INTO social_sources (platform, enabled) VALUES (?, ?)
+         ON CONFLICT(platform) DO UPDATE SET enabled = excluded.enabled`
+      ).run(platform, body.enabled ? 1 : 0);
+      return NextResponse.json({ ok: true });
+    }
+    if (body.action === "add-community") {
+      const platform = String(body.platform ?? "");
+      const externalId = String(body.externalId ?? "").trim().slice(0, 300);
+      if (!["rss", "github", "telegram"].includes(platform) || externalId.length < 3) return badRequest("参数不完整");
+      if (platform === "rss") {
+        const { isFeedUrlAllowed } = await import("@/lib/radar/social/adapters");
+        if (!isFeedUrlAllowed(externalId)) return badRequest("Feed URL 不合法（仅允许公网 http/https）");
+      }
+      db.prepare(
+        "INSERT OR IGNORE INTO social_communities (platform, external_id, display_name, authorized_by) VALUES (?, ?, ?, ?)"
+      ).run(platform, externalId, String(body.displayName ?? externalId).slice(0, 80), "admin-panel");
+      return NextResponse.json({ ok: true });
+    }
+    if (body.action === "toggle-community") {
+      if (!body.id) return badRequest("缺少 id");
+      db.prepare("UPDATE social_communities SET enabled = ? WHERE id = ?").run(body.enabled ? 1 : 0, body.id);
+      return NextResponse.json({ ok: true });
+    }
+    if (body.action === "purge-community") {
+      if (!body.id) return badRequest("缺少 id");
+      const deleted = db.transaction(() => {
+        const d = db.prepare("DELETE FROM social_mentions WHERE community_id = ?").run(body.id).changes;
+        db.prepare("UPDATE social_communities SET enabled = 0 WHERE id = ?").run(body.id);
+        db.prepare("INSERT INTO social_purge_log (scope, deleted) VALUES (?, ?)").run(`community:${body.id}`, d);
+        return d;
+      })();
+      return NextResponse.json({ ok: true, deleted });
+    }
+    return badRequest("未知 action");
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}
