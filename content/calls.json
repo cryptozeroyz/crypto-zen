@@ -1133,7 +1133,15 @@
    "priceSource": "auto",
    "pairAddress": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr"
   },
-  "updates": [],
+  "updates": [
+   {
+    "callId": "2026-12-02-claudia",
+    "at": "2026-12-03T13:22:00",
+    "type": "position-change",
+    "content": "我相信现在的过去新高，是未来的最低点，加点仓！",
+    "positionAction": "add"
+   }
+  ],
   "outcome": null
  },
  {
