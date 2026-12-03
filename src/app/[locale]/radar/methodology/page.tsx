@@ -116,6 +116,19 @@ export default function MethodologyPage({ params }: { params: { locale: string }
           : "行情数据每 15 分钟采集一次，热度分在每次采集后重算；页面缓存最长 30 秒。15 分钟粒度的历史快照保留 30 天，之后聚合为日线长期保存。"}</p>
       </Section>
 
+      <Section title={en ? "Disclosures & known limitations" : "披露与已知局限"}>
+        <p className="text-muted">{en ? "Algorithm version: v1.0 (recorded in every heat snapshot since 2026-12-03). Any future algorithm change ships only after backtesting against historical data, with the version bumped and logged here." : "算法版本：v1.0（2026-12-03 起写入每条热度快照）。未来任何算法调整都需先通过历史数据回测，版本号变更并记录于此。"}</p>
+        <p className="text-muted">{en
+          ? "Boost factor: the boost component (10% weight) comes from DexScreener paid promotions — it can be purchased by project teams. Read high-boost narratives with that in mind."
+          : "推广因子：热度中的推广分量（权重 10%）来自 DexScreener 付费推广位——项目方可以购买。解读高推广叙事时请留意这一点。"}</p>
+        <p className="text-muted">{en
+          ? "Multi-narrative tokens: a token can belong to several narratives; its volume counts toward each of them. Rankings therefore describe per-narrative activity, not a partition of the market."
+          : "多叙事代币：一个代币可同属多个叙事，其成交量会分别计入每个叙事。榜单描述的是「各叙事的活跃度」，而不是对市场的互斥切分。"}</p>
+        <p className="text-muted">{en
+          ? "Missing data: tokens with missing volume/liquidity contribute 0 to those aggregates; missing price-change samples are excluded from the weighted average rather than zero-filled. Per-narrative coverage is shown as the credibility metric on each detail page."
+          : "空值口径：成交量/流动性缺失的代币在聚合中按 0 计入；涨跌幅缺失的样本从加权平均中剔除而非按 0 计算。各叙事的覆盖情况见详情页的「数据可信度」指标。"}</p>
+      </Section>
+
       <Section title={r.methodology.disclaimerTitle}>
         <p className="text-muted">{r.nfa}</p>
       </Section>
