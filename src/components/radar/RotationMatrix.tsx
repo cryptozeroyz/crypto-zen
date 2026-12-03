@@ -59,6 +59,18 @@ export default function RotationMatrix({
   /* 大泡先画，小泡在上层不被遮挡 */
   const ordered = [...pts].sort((a, b) => b.volume24h - a.volume24h);
 
+  /* 标签防重叠：按体积优先贪心放置，撞车的标签省略（气泡与悬浮提示仍在） */
+  const placed: Array<{ x1: number; x2: number; y1: number; y2: number }> = [];
+  const labelWidth = (text: string) =>
+    [...text].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 11 : 6), 0);
+  const tryPlaceLabel = (cx: number, cy: number, text: string): boolean => {
+    const w = labelWidth(text);
+    const box = { x1: cx - w / 2 - 2, x2: cx + w / 2 + 2, y1: cy - 12, y2: cy + 3 };
+    if (placed.some((b) => box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1)) return false;
+    placed.push(box);
+    return true;
+  };
+
   return (
     <section className="mt-10" aria-label={t.radar.rotationTitle}>
       <h2 className="text-sm font-bold text-heading">{t.radar.rotationTitle}</h2>
@@ -101,21 +113,24 @@ export default function RotationMatrix({
             const q = QUAD[quadOf(p)];
             const name = locale === "en" ? p.name_en : p.name_zh;
             const label = name.length > 14 ? name.slice(0, 13) + "…" : name;
+            const showLabel = tryPlaceLabel(cx, cy + rr + 12, label);
             return (
               <a key={p.slug} href={`/${locale}/radar/narrative/${p.slug}`}>
                 <title>{`${name} · ${locale === "en" ? "heat" : "热度"} ${p.heat.toFixed(1)} · 24h ${(p.d1 as number) >= 0 ? "+" : ""}${(p.d1 as number).toFixed(1)} · vol ${fmtVol(p.volume24h)}`}</title>
                 <circle cx={cx} cy={cy} r={rr} fill={q.dot} fillOpacity="0.28" stroke={q.dot} strokeWidth="1.5" />
-                <text
-                  x={cx}
-                  y={cy + rr + 12}
-                  fontSize="10.5"
-                  fontWeight="600"
-                  fill="#2a2230"
-                  textAnchor="middle"
-                  style={{ pointerEvents: "none" }}
-                >
-                  {label}
-                </text>
+                {showLabel && (
+                  <text
+                    x={cx}
+                    y={cy + rr + 12}
+                    fontSize="10.5"
+                    fontWeight="600"
+                    fill="#2a2230"
+                    textAnchor="middle"
+                    style={{ pointerEvents: "none" }}
+                  >
+                    {label}
+                  </text>
+                )}
               </a>
             );
           })}
