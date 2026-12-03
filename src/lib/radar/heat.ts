@@ -91,15 +91,20 @@ export function computeHeatScores(list: NarrativeMetrics[]): Map<number, HeatRes
 
 /* ---------------- 生命周期 ---------------- */
 
-export type Lifecycle = "emerging" | "heating" | "peaking" | "cooling" | "dormant";
+export type Lifecycle = "collecting" | "emerging" | "heating" | "peaking" | "cooling" | "dormant";
 
 export const LIFECYCLE_LABEL: Record<Lifecycle, { en: string; zh: string }> = {
+  collecting: { en: "Collecting", zh: "采集中" },
   emerging: { en: "Emerging", zh: "萌芽" },
   heating: { en: "Heating", zh: "升温" },
   peaking: { en: "Peaking", zh: "爆发" },
   cooling: { en: "Cooling", zh: "退潮" },
   dormant: { en: "Dormant", zh: "沉寂" },
 };
+
+/** 样本不足判定线：快照点 < 8（≈2 小时）或（叙事年龄 < 24h 且点 < 16）→ 不出阶段结论 */
+const COLLECTING_MIN_POINTS = 8;
+const COLLECTING_YOUNG_POINTS = 16;
 
 export interface HeatPoint {
   ts: number; // unix 秒
@@ -116,19 +121,19 @@ function meanInWindow(points: HeatPoint[], from: number, to: number): number | n
 
 /**
  * 生命周期判定（按序命中即返回）：
- * 1. 历史不足（<2 个点）：heat ≥ 15 → heating，否则 emerging（初生叙事默认萌芽）
- * 2. dormant：叙事年龄 > 7 天且最近 7 天最高 heat < 15（凉透一周）
- * 3. emerging：年龄 ≤ 14 天且 heat ≥ 15 且较低点翻倍以上（低位起跳）
- * 4. peaking：heat ≥ 历史峰值 80% 且峰值 ≥ 40 且增速停滞（斜率 ≤ 峰值 5%）
- * 5. heating：7 日斜率 > 0；否则 cooling
+ * 0. collecting：历史样本不足（P1-3：禁止样本不足强行判断生命周期）
+ * 1. dormant：叙事年龄 > 7 天且最近 7 天最高 heat < 15（凉透一周）
+ * 2. emerging：年龄 ≤ 14 天且 heat ≥ 15 且较低点翻倍以上（低位起跳）
+ * 3. peaking：heat ≥ 历史峰值 80% 且峰值 ≥ 40 且近 2 日增速停滞
+ * 4. heating：7 日斜率 > 0；否则 cooling
  */
 export function classifyLifecycle(points: HeatPoint[], now: number, createdAt: number): Lifecycle {
   const sorted = [...points].sort((a, b) => a.ts - b.ts);
   const cur = sorted.length ? sorted[sorted.length - 1].heat : 0;
   const ageDays = Math.max(0, (now - createdAt) / DAY);
 
-  if (sorted.length < 2) {
-    return cur >= 15 ? "heating" : "emerging";
+  if (sorted.length < COLLECTING_MIN_POINTS || (ageDays < 1 && sorted.length < COLLECTING_YOUNG_POINTS)) {
+    return "collecting";
   }
 
   const weekAgo = now - 7 * DAY;

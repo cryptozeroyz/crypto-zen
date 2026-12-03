@@ -107,7 +107,13 @@ export function computeAndStoreHeat(db: Database.Database, now: number): HeatRun
       const lifecycle = classifyLifecycle(points, now, createdAt);
 
       const prev = lastStmt.get(n.id) as { lifecycle: Lifecycle } | undefined;
-      if (prev && prev.lifecycle !== lifecycle) {
+      /* collecting 是采样期展示态：进出 collecting 都不算阶段迁移，不产生事件与推送 */
+      if (
+        prev &&
+        prev.lifecycle !== lifecycle &&
+        prev.lifecycle !== "collecting" &&
+        lifecycle !== "collecting"
+      ) {
         eventStmt.run(n.id, prev.lifecycle, lifecycle, now);
         events++;
       }

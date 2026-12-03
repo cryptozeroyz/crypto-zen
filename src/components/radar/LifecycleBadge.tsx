@@ -6,6 +6,7 @@
 import type { Lifecycle } from "@/lib/radar/heat";
 
 const STYLES: Record<Lifecycle, string> = {
+  collecting: "border-dashed border-line bg-transparent text-muted",
   emerging: "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400",
   heating: "border-orange-300 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950/40 dark:text-orange-400",
   peaking: "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400",

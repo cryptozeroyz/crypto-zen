@@ -156,6 +156,7 @@ const zh = {
     chainNote: "热度分与阶段为全局口径（跨链综合计算），代币数与成交量已按所选链过滤。",
     viewDetail: "查看叙事详情",
     lifecycle: {
+      collecting: "采集中",
       emerging: "萌芽",
       heating: "升温",
       peaking: "爆发",
@@ -163,6 +164,7 @@ const zh = {
       dormant: "沉寂",
     },
     lifecycleDesc: {
+      collecting: "历史样本积累中（约需 2~4 小时数据），暂不判定生命周期阶段",
       emerging: "叙事年龄较短，热度正从低位快速上升",
       heating: "热度持续上行，资金与关注度在流入",
       peaking: "热度接近历史峰值，增速放缓，波动加大",
@@ -176,6 +178,9 @@ const zh = {
       mcapSum: "总市值",
       liquiditySum: "总流动性",
       tokenCount: "关联代币",
+      scored: "计入评分",
+      stale: "数据延迟",
+      heatRelativeNote: "热度为横截面相对分（相对当前全体叙事的位置），跨日期比较请看 24h 变化与排名趋势。",
       heatChart: "热度走势（近 30 天）",
       heatChartAria: "叙事热度历史走势图",
       whyTitle: "分数构成",
@@ -616,6 +621,7 @@ const en: typeof zh = {
     chainNote: "Heat score and lifecycle are computed globally across chains; token count and volume are filtered to the selected chain.",
     viewDetail: "View narrative detail",
     lifecycle: {
+      collecting: "Collecting",
       emerging: "Emerging",
       heating: "Heating",
       peaking: "Peaking",
@@ -623,6 +629,7 @@ const en: typeof zh = {
       dormant: "Dormant",
     },
     lifecycleDesc: {
+      collecting: "Gathering history (~2-4h of data) — lifecycle stage not determined yet",
       emerging: "Young narrative, heat rising fast from a low base",
       heating: "Heat trending up, capital and attention flowing in",
       peaking: "Near all-time heat peak, growth stalling, volatility up",
@@ -636,6 +643,9 @@ const en: typeof zh = {
       mcapSum: "Total mcap",
       liquiditySum: "Total liquidity",
       tokenCount: "Tokens",
+      scored: "Scored in index",
+      stale: "Stale",
+      heatRelativeNote: "Heat is a cross-sectional relative score (position among all narratives right now); use 24h change and rank trend for cross-date comparison.",
       heatChart: "Heat history (30 days)",
       heatChartAria: "Narrative heat history chart",
       whyTitle: "Score breakdown",

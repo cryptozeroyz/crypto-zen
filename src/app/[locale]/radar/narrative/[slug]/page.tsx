@@ -138,7 +138,7 @@ export default function NarrativePage({
           [r.detail.volume24h, fmtCompact(d.volume24h)],
           [r.detail.mcapSum, d.mcapSum ? fmtCompact(d.mcapSum) : "—"],
           [r.detail.liquiditySum, fmtCompact(d.liquiditySum)],
-          [r.detail.tokenCount, String(d.tokenCount)],
+          [`${r.detail.tokenCount} · ${r.detail.scored}`, `${d.scoredCount}/${d.tokens.length}`],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl border border-line bg-white/60 p-3.5 dark:bg-white/[0.03]">
             <p className="text-[10.5px] text-muted">{label}</p>
@@ -154,6 +154,7 @@ export default function NarrativePage({
           <div className="mt-3">
             <HeatChart series={d.series} ariaLabel={r.detail.heatChartAria} />
           </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-muted">{r.detail.heatRelativeNote}</p>
         </section>
       )}
 
@@ -251,7 +252,17 @@ export default function NarrativePage({
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums">{tk.mcap ? fmtCompact(tk.mcap) : "—"}</td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums">{tk.volume24h ? fmtCompact(tk.volume24h) : "—"}</td>
-                    <td className="px-3 py-2.5 text-muted">{tk.chain}</td>
+                    <td className="px-3 py-2.5 text-muted">
+                      {tk.chain}
+                      {tk.stale && (
+                        <span
+                          className="ml-1.5 rounded-full border border-amber-400/50 bg-amber-50 px-1.5 py-px text-[9.5px] text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
+                          title={locale === "en" ? "Snapshot older than 1h — excluded from the current score" : "快照超过 1 小时未更新，暂不计入评分"}
+                        >
+                          {r.detail.stale}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-3 py-2.5 text-right">
                       <a
                         href={`https://dexscreener.com/${tk.chain}/${tk.address}`}

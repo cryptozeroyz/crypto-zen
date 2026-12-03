@@ -15,6 +15,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const LC_COLOR: Record<string, string> = {
+  collecting: "#857a8a",
   emerging: "#059669",
   heating: "#d97706",
   peaking: "#dc2626",
@@ -31,6 +32,7 @@ export default async function OgImage({ params }: { params: { locale: string; sl
   const d = getNarrativeDetail(params.slug);
   const name = d ? (locale === "en" ? d.name_en : d.name_zh) : "MemeRadar";
   const lcLabel: Record<string, { en: string; zh: string }> = {
+    collecting: { en: "COLLECTING", zh: "采集中" },
     emerging: { en: "EMERGING", zh: "萌芽" },
     heating: { en: "HEATING", zh: "升温" },
     peaking: { en: "PEAKING", zh: "爆发" },

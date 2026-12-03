@@ -66,34 +66,37 @@ describe("computeHeatScores", () => {
 const pt = (daysAgo: number, heat: number): HeatPoint => ({ ts: NOW - daysAgo * DAY, heat });
 
 describe("classifyLifecycle", () => {
-  it("历史不足：热 ≥15 → heating，否则 emerging", () => {
-    expect(classifyLifecycle([pt(0, 20)], NOW, NOW)).toBe("heating");
-    expect(classifyLifecycle([pt(0, 5)], NOW, NOW)).toBe("emerging");
-    expect(classifyLifecycle([], NOW, NOW)).toBe("emerging");
+  it("collecting：样本不足不出阶段结论（P1-3）", () => {
+    expect(classifyLifecycle([], NOW, NOW)).toBe("collecting");
+    expect(classifyLifecycle([pt(0, 50)], NOW, NOW)).toBe("collecting");
+    expect(classifyLifecycle([pt(1, 20), pt(0.5, 30), pt(0, 40)], NOW, NOW - 30 * DAY)).toBe("collecting");
+    /* 叙事年龄 <24h 且点数 <16 同样 collecting */
+    const ten = Array.from({ length: 10 }, (_, i) => pt(0.4 - i * 0.03, 20 + i));
+    expect(classifyLifecycle(ten, NOW, NOW - 0.5 * DAY)).toBe("collecting");
   });
 
   it("dormant：年龄 >7 天且最近一周最高 <15", () => {
-    const pts = [pt(9, 5), pt(6, 10), pt(3, 8), pt(0, 6)];
+    const pts = [pt(6, 5), pt(5, 8), pt(4, 6), pt(3, 10), pt(2, 7), pt(1, 9), pt(0.5, 8), pt(0, 6)];
     expect(classifyLifecycle(pts, NOW, NOW - 30 * DAY)).toBe("dormant");
   });
 
   it("emerging：年轻叙事低位翻倍起跳", () => {
-    const pts = [pt(3, 4), pt(1, 8), pt(0, 20)];
+    const pts = [pt(3, 4), pt(2.5, 5), pt(2, 6), pt(1.5, 5), pt(1, 8), pt(0.75, 10), pt(0.5, 12), pt(0, 20)];
     expect(classifyLifecycle(pts, NOW, NOW - 5 * DAY)).toBe("emerging");
   });
 
   it("peaking：接近历史峰值且增速停滞", () => {
-    const pts = [pt(6, 20), pt(4, 60), pt(2, 100), pt(1, 96), pt(0, 95)];
+    const pts = [pt(6, 20), pt(5, 40), pt(4, 60), pt(3, 80), pt(2, 100), pt(1.5, 98), pt(1, 96), pt(0.5, 95), pt(0, 95)];
     expect(classifyLifecycle(pts, NOW, NOW - 40 * DAY)).toBe("peaking");
   });
 
   it("heating：斜率为正", () => {
-    const pts = [pt(6, 20), pt(4, 25), pt(2, 30), pt(0, 45)];
+    const pts = [pt(6, 20), pt(5, 22), pt(4, 25), pt(3, 28), pt(2, 30), pt(1.5, 33), pt(1, 36), pt(0.5, 40), pt(0, 45)];
     expect(classifyLifecycle(pts, NOW, NOW - 60 * DAY)).toBe("heating");
   });
 
   it("cooling：从峰值回落但未凉透", () => {
-    const pts = [pt(6, 80), pt(4, 70), pt(2, 50), pt(0, 30)];
+    const pts = [pt(6, 80), pt(5, 75), pt(4, 70), pt(3, 60), pt(2, 50), pt(1.5, 45), pt(1, 40), pt(0.5, 35), pt(0, 30)];
     expect(classifyLifecycle(pts, NOW, NOW - 60 * DAY)).toBe("cooling");
   });
 });
@@ -274,14 +277,13 @@ describe("computeAndStoreHeat", () => {
     const nid = (db.prepare("SELECT id FROM narratives WHERE slug = 'ai-agents'").get() as { id: number }).id;
     db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA1', 'A', 'A')").run();
     db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 1, 0.9, 'ai', 1)").run(nid);
-    // 预置 7 天窗口内的两条低热度快照 + 老叙事创建时间 + 尘埃级代币 → dormant 路径
+    // 预置 7 天窗口内的 7 条低热度快照（+当前 1 条 = 8 点，越过 collecting 门槛）→ dormant 路径
     db.prepare("UPDATE narratives SET created_at = datetime('now', '-30 days') WHERE id = ?").run(nid);
-    db.prepare(
-      "INSERT INTO narrative_heat_snapshots (narrative_id, ts, heat, lifecycle) VALUES (?, ?, 3, 'cooling')"
-    ).run(nid, NOW - 6 * DAY);
-    db.prepare(
-      "INSERT INTO narrative_heat_snapshots (narrative_id, ts, heat, lifecycle) VALUES (?, ?, 5, 'cooling')"
-    ).run(nid, NOW - 3 * DAY);
+    for (let i = 7; i >= 1; i--) {
+      db.prepare(
+        "INSERT INTO narrative_heat_snapshots (narrative_id, ts, heat, lifecycle) VALUES (?, ?, ?, 'cooling')"
+      ).run(nid, NOW - i * DAY, 3 + (i % 3));
+    }
     db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h) VALUES (1, ?, 1, 1000, 100, 100, 0)").run(NOW);
 
     computeAndStoreHeat(db, NOW);
@@ -377,5 +379,68 @@ describe("尘埃分类门槛", () => {
     expect(stats.autoApproved).toBe(1); // 自动进入分类并生效
     const st = db.prepare("SELECT classify_status FROM tokens WHERE id = 1").get() as any;
     expect(st.classify_status).toBe("done");
+  });
+});
+
+/* ---------------- P0-1：确认币保底进采集目标 ---------------- */
+
+describe("buildSnapshotTargets（P0-1 回归）", () => {
+  it("已确认代币即使没有 feed、没有近期快照也保底进入目标集", async () => {
+    const { buildSnapshotTargets } = await import("@/lib/radar/ingest");
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    const nid = (db.prepare("SELECT id FROM narratives WHERE slug = 'ai-agents'").get() as { id: number }).id;
+    /* 确认币：48h+ 无任何快照（旧逻辑会永久丢失它） */
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA_CONFIRMED', 'CONF', 'Confirmed')").run();
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 1, 0.9, 'ai', 1)").run(nid);
+    /* 干扰项：待审核映射的币不应保底 */
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA_PENDING', 'PEND', 'Pending')").run();
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 2, 0.5, 'ai', 0)").run(nid);
+    /* 封禁币不应保底 */
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name, banned) VALUES ('solana', 'CA_BANNED', 'BAN', 'Banned', 1)").run();
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 3, 0.9, 'manual', 1)").run(nid);
+
+    const targets = buildSnapshotTargets(db, new Map(), NOW);
+    const addrs = targets.map((t) => t.address);
+    expect(addrs).toContain("CA_CONFIRMED");
+    expect(addrs).not.toContain("CA_PENDING");
+    expect(addrs).not.toContain("CA_BANNED");
+  });
+
+  it("确认币数量超过 150 上限时全部保留（上限只约束 feed/活跃币）", async () => {
+    const { buildSnapshotTargets } = await import("@/lib/radar/ingest");
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    const nid = (db.prepare("SELECT id FROM narratives WHERE slug = 'ai-agents'").get() as { id: number }).id;
+    const insT = db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('bsc', ?, ?, ?)");
+    const insN = db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, ?, 0.9, 'manual', 1)");
+    for (let i = 0; i < 160; i++) {
+      insT.run(`0x${String(i).padStart(40, "0")}`, `T${i}`, `Token ${i}`);
+      insN.run(nid, i + 1);
+    }
+    const targets = buildSnapshotTargets(db, new Map(), NOW);
+    expect(targets.length).toBe(160); // 不被 150 上限截断
+  });
+});
+
+/* ---------------- P1-3：collecting 不产生迁移事件 ---------------- */
+
+describe("collecting 事件抑制", () => {
+  it("进出 collecting 不写 lifecycle_events", () => {
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    const nid = (db.prepare("SELECT id FROM narratives WHERE slug = 'dog-coins'").get() as { id: number }).id;
+    db.prepare("INSERT INTO tokens (chain, address, symbol, name) VALUES ('solana', 'CA1', 'A', 'A')").run();
+    db.prepare("INSERT INTO narrative_tokens (narrative_id, token_id, relevance, source, reviewed) VALUES (?, 1, 0.9, 'ai', 1)").run(nid);
+    db.prepare("INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h) VALUES (1, ?, 1, 1000000, 500000, 200000, 30)").run(NOW);
+
+    /* 第一轮：只有 1 个点 → collecting */
+    computeAndStoreHeat(db, NOW);
+    const lc1 = db.prepare("SELECT lifecycle FROM narrative_heat_snapshots WHERE narrative_id = ? AND ts = ?").get(nid, NOW) as any;
+    expect(lc1.lifecycle).toBe("collecting");
+    /* 第二轮：仍不足 8 点，collecting → collecting 无事件 */
+    computeAndStoreHeat(db, NOW + 900);
+    const events = db.prepare("SELECT COUNT(*) n FROM lifecycle_events WHERE narrative_id = ?").get(nid) as any;
+    expect(events.n).toBe(0);
   });
 });

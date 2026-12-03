@@ -75,12 +75,14 @@ export default function MethodologyPage({ params }: { params: { locale: string }
             <p><code>norm()</code> is min-max normalization across all active narratives at each computation. If every narrative shares the same value for a factor, that factor scores 1 when the value is positive and 0 when it is zero.</p>
             <p><strong>Dust gate</strong>: narratives whose total 24h volume is under $1,000 AND total liquidity under $500 are capped at heat 10 — tiny samples cannot look hot just because everything else is quieter.</p>
             <p>Narratives with zero confirmed tokens always score 0.</p>
+            <p><strong>Comparability</strong>: heat is a cross-sectional relative score — it ranks narratives against each other at each moment. A score of 60 today is not directly comparable to 60 last week; use 24h change and rank trends for cross-date reading.</p>
           </>
         ) : (
           <>
             <p><code>norm()</code> 为每次计算时全部活跃叙事的横截面 min-max 归一。某因子全员相同时：值为正记 1，全零记 0。</p>
             <p><strong>尘埃门槛</strong>：24h 总成交量低于 $1,000 且总流动性低于 $500 的叙事，热度封顶 10 分——样本太小不允许"因为别人都安静所以显得热"。</p>
             <p>没有已确认代币的叙事热度恒为 0。</p>
+            <p><strong>可比性说明</strong>：热度是横截面相对分——它表示叙事在"当下全体叙事"中的相对位置。今天的 60 分与上周的 60 分不宜直接比较；跨日期观察请看 24h 变化与排名趋势。</p>
           </>
         )}
       </Section>

@@ -117,6 +117,8 @@ export interface NarrativeTokenRow {
   change24h: number | null;
   mcap: number | null;
   volume24h: number | null;
+  /** 快照超过 1 小时未更新（不参与计分，与热度引擎同口径） */
+  stale: boolean;
 }
 
 export interface NarrativeDetail {
@@ -136,6 +138,8 @@ export interface NarrativeDetail {
   tokenCount: number;
   updatedAt: number;
   tokens: NarrativeTokenRow[];
+  /** 实际计入本轮评分（快照新鲜）的代币数——与列表口径并列展示，消除"两个数字"困惑 */
+  scoredCount: number;
   /** 热度历史（升序，最多 ~500 点） */
   series: { t: number; heat: number }[];
   /** AI 摘要（阶段 4 生成；无则 null，页面回退到 desc） */
@@ -166,10 +170,12 @@ export function getNarrativeDetail(slug: string): NarrativeDetail | null {
         | { ts: number; heat: number; lifecycle: Lifecycle; volume_24h: number | null; mcap_sum: number | null; liquidity_sum: number | null; token_count: number; factors_json: string }
         | undefined;
 
-      const tokens = db
+      const freshAfter = Math.floor(Date.now() / 1000) - 3600;
+      const rawTokens = db
         .prepare(
           `SELECT t.symbol, t.name, t.chain, t.address, t.image_url,
-                  s.price_usd AS price, s.change_24h AS change24h, s.mcap, s.volume_24h AS volume24h
+                  s.price_usd AS price, s.change_24h AS change24h, s.mcap, s.volume_24h AS volume24h,
+                  s.ts AS snap_ts
            FROM narrative_tokens nt
            JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0 AND t.banned = 0
            LEFT JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest ON latest.token_id = t.id
@@ -178,7 +184,12 @@ export function getNarrativeDetail(slug: string): NarrativeDetail | null {
              AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
            ORDER BY COALESCE(s.volume_24h, 0) DESC LIMIT 50`
         )
-        .all(n.id) as NarrativeTokenRow[];
+        .all(n.id) as Array<NarrativeTokenRow & { snap_ts: number | null }>;
+      const tokens: NarrativeTokenRow[] = rawTokens.map(({ snap_ts, ...rest }) => ({
+        ...rest,
+        stale: snap_ts === null || snap_ts < freshAfter,
+      }));
+      const scoredCount = tokens.filter((tk) => !tk.stale).length;
 
       /* 热度历史：30 天窗口，超过 500 点按步长抽稀 */
       const since = Math.floor(Date.now() / 1000) - 30 * 86400;
@@ -216,6 +227,7 @@ export function getNarrativeDetail(slug: string): NarrativeDetail | null {
         tokenCount: h?.token_count ?? 0,
         updatedAt: h?.ts ?? 0,
         tokens,
+        scoredCount,
         series,
         summary_en: sumEn?.content ?? null,
         summary_zh: sumZh?.content ?? null,

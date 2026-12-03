@@ -24,7 +24,7 @@ interface NarrativeRow {
 
 const CATEGORIES = ["ai", "animal", "culture", "people", "infra", "defi", "gaming", "other"];
 const LIFECYCLE_ZH: Record<string, string> = {
-  emerging: "萌芽", heating: "升温", peaking: "爆发", cooling: "退潮", dormant: "沉寂",
+  collecting: "采集中", emerging: "萌芽", heating: "升温", peaking: "爆发", cooling: "退潮", dormant: "沉寂",
 };
 
 const EMPTY_FORM = { slug: "", name_en: "", name_zh: "", category: "other", keywords: "" };

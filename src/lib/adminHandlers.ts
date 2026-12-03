@@ -40,6 +40,7 @@ import { translateMarkdown } from "@/lib/translate";
 import { fetchCoinData } from "@/lib/watchlist";
 import { fetchGeckoOhlcvCandles, fetchGeckoSpark } from "@/lib/gecko";
 import { aiConfigured, chatCompletion } from "@/lib/ai";
+import { normalizeAddress } from "@/lib/radar/schema";
 
 function isAuthed(): boolean {
   return verifySessionToken(cookies().get(COOKIE_NAME)?.value);
@@ -1539,7 +1540,8 @@ export async function radarTokensPOST(req: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    const ca = String(body.ca ?? "").trim();
+    /* P1-2 修复：EVM 地址统一小写后再查重/入库，防止 checksummed 输入绕过查重产生重复代币 */
+    const ca = normalizeAddress(String(body.ca ?? "").trim());
     if (!/^[0-9a-zA-Z]{20,80}$/.test(ca)) return badRequest("CA 格式不正确");
 
     /* 查重：地址可能跨链撞车，全部列出 */

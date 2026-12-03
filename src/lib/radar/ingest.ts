@@ -136,11 +136,59 @@ function insertSnapshotMerge(
   ).run(tokenId, ts, s.price, s.mcap, s.volume24h, s.liquidity, s.change24h, s.boosts);
 }
 
-interface FeedToken {
+export interface FeedToken {
   chain: string;
   address: string;
   icon: string | null;
   boost: number;
+}
+
+/**
+ * 快照目标集构建（纯 DB 查询，可单测）——P0-1 修复：
+ * 已确认叙事归属的代币【无条件保底】进入目标集（它们才是评分样本），
+ * 再叠加本轮 feed 新币与近 48h 活跃币；150 上限只约束后两者，绝不挤掉确认币。
+ */
+export function buildSnapshotTargets(
+  db: Database.Database,
+  feedMap: Map<string, FeedToken>,
+  now: number
+): FeedToken[] {
+  const confirmed = db
+    .prepare(
+      `SELECT DISTINCT t.chain, t.address FROM narrative_tokens nt
+       JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0 AND t.banned = 0
+       WHERE nt.reviewed = 1 AND nt.removed_at IS NULL
+         AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')`
+    )
+    .all() as { chain: string; address: string }[];
+
+  const queue = new Map<string, FeedToken>();
+  /* ① 确认币保底（带上本轮 feed 里的 boost 信号，若有） */
+  for (const c of confirmed) {
+    const key = `${c.chain}:${c.address}`;
+    const f = feedMap.get(key);
+    queue.set(key, { chain: c.chain, address: c.address, icon: f?.icon ?? null, boost: f?.boost ?? 0 });
+  }
+  /* ② feed 新币（boost 高的优先） */
+  for (const f of [...feedMap.values()].sort((a, b) => b.boost - a.boost)) {
+    const key = `${f.chain}:${f.address}`;
+    if (!queue.has(key)) queue.set(key, f);
+  }
+  /* ③ 近 48h 活跃币 */
+  const recent = db
+    .prepare(
+      `SELECT t.chain, t.address FROM tokens t
+       JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) s
+         ON s.token_id = t.id
+       WHERE s.mts > ? AND t.is_simulated = 0 AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')`
+    )
+    .all(now - ACTIVE_WINDOW_SEC) as { chain: string; address: string }[];
+  for (const r of recent) {
+    const key = `${r.chain}:${r.address}`;
+    if (!queue.has(key)) queue.set(key, { chain: r.chain, address: r.address, icon: null, boost: 0 });
+  }
+  /* 上限只约束 feed+recent 部分：确认币数量超出上限时全部保留 */
+  return [...queue.values()].slice(0, Math.max(MAX_TOKENS_PER_RUN, confirmed.length));
 }
 
 export interface IngestStats {
@@ -205,24 +253,8 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
   {
     const t0 = Date.now();
     try {
-      // 跟踪集合 = 本次 feed 代币 ∪ 近 48h 活跃币（feed 优先、有 boost 优先）
-      const recent = db
-        .prepare(
-          `SELECT t.chain, t.address FROM tokens t
-           JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) s
-             ON s.token_id = t.id
-           WHERE s.mts > ? AND t.is_simulated = 0 AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')`
-        )
-        .all(now - ACTIVE_WINDOW_SEC) as { chain: string; address: string }[];
-      const queue = new Map<string, FeedToken>();
-      for (const f of [...feedMap.values()].sort((a, b) => b.boost - a.boost)) {
-        queue.set(`${f.chain}:${f.address}`, f);
-      }
-      for (const r of recent) {
-        const key = `${r.chain}:${r.address}`;
-        if (!queue.has(key)) queue.set(key, { chain: r.chain, address: r.address, icon: null, boost: 0 });
-      }
-      targets = [...queue.values()].slice(0, MAX_TOKENS_PER_RUN);
+      // 跟踪集合 = 确认币保底 ∪ 本次 feed 代币 ∪ 近 48h 活跃币（见 buildSnapshotTargets）
+      targets = buildSnapshotTargets(db, feedMap, now);
 
       let snapped = 0;
       for (let i = 0; i < targets.length; i += 30) {
