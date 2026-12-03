@@ -31,27 +31,24 @@ export default function HeatmapGrid({
     <section className="mt-8" aria-label={t.radar.heatmapTitle}>
       <h2 className="text-sm font-bold text-heading">{t.radar.heatmapTitle}</h2>
       <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
-        {data.map((row) => {
-          const dark = row.heat >= 55 && row.lifecycle !== "collecting";
-          return (
-            <Link
-              key={row.slug}
-              href={`/${locale}/radar/narrative/${row.slug}`}
-              style={tileStyle(row.heat, row.lifecycle)}
-              className={`flex flex-col justify-between rounded-lg p-2.5 transition-transform duration-200 hover:-translate-y-0.5 ${
-                dark ? "text-white" : "text-heading"
-              }`}
-              title={`${locale === "en" ? row.name_en : row.name_zh} · ${row.heat.toFixed(1)}`}
-            >
-              <span className="line-clamp-2 text-[11px] font-medium leading-tight">
-                {locale === "en" ? row.name_en : row.name_zh}
-              </span>
-              <span className={`mt-2 text-right font-mono text-sm font-bold tabular-nums ${dark ? "" : "text-accent-deep"}`}>
-                {row.heat.toFixed(0)}
-              </span>
-            </Link>
-          );
-        })}
+        {data.map((row) => (
+          /* 统一深色文字：瓦片底色最深也只是珊瑚 70% 透明叠纸底（浅色系），
+             深色字全程 ≥4.5:1；白字在最深档仅 2.4:1 不达标（HIG 修正，同时消除黑白混用的割裂感） */
+          <Link
+            key={row.slug}
+            href={`/${locale}/radar/narrative/${row.slug}`}
+            style={tileStyle(row.heat, row.lifecycle)}
+            className="flex flex-col justify-between rounded-lg p-2.5 text-heading transition-transform duration-200 hover:-translate-y-0.5"
+            title={`${locale === "en" ? row.name_en : row.name_zh} · ${row.heat.toFixed(1)}`}
+          >
+            <span className="line-clamp-2 text-[11px] font-medium leading-tight">
+              {locale === "en" ? row.name_en : row.name_zh}
+            </span>
+            <span className="mt-2 text-right font-mono text-sm font-bold tabular-nums">
+              {row.heat.toFixed(0)}
+            </span>
+          </Link>
+        ))}
       </div>
     </section>
   );
