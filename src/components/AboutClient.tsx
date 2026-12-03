@@ -279,6 +279,7 @@ export default function AboutClient({ locale }: { locale: Locale }) {
           <div className="mt-7 flex justify-center gap-7 text-[13px]">
             <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" className="text-muted transition-colors hover:text-accent">𝕏 {siteConfig.social.twitterHandle}</a>
             <a href={siteConfig.social.telegram} target="_blank" rel="noopener noreferrer" className="text-muted transition-colors hover:text-accent">Telegram</a>
+            <a href={siteConfig.social.peekgeolab} target="_blank" rel="noopener noreferrer" className="text-muted transition-colors hover:text-accent">PeekGeoLab · GEO</a>
             <a href={`/${locale}`} className="text-muted transition-colors hover:text-accent">{c.back}</a>
           </div>
         </div>

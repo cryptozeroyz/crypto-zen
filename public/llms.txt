@@ -16,6 +16,7 @@ CryptoZen 是一位独立开发者/研究员的个人网站。
 - X (Twitter): https://x.com/0CryptoZero
 - Telegram: https://t.me/YZWEB3
 - GitHub: https://github.com/cryptozeroyz
+- GEO service brand / GEO 服务品牌: PeekGeoLab — https://peekgeolab.com/
 
 ## About this site
 

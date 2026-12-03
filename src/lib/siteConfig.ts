@@ -12,11 +12,13 @@ export const siteConfig = {
   /** 部署后的站点地址（用于 canonical / OG / sitemap） */
   url: "https://cryptozen.fun",
 
-  /** 社交与联系方式（仅保留 X 和 Telegram） */
+  /** 社交与联系方式（X / Telegram + 自有品牌） */
   social: {
     twitter: "https://x.com/0CryptoZero",
     twitterHandle: "@0CryptoZero",
     telegram: "https://t.me/YZWEB3",
+    /** GEO 服务品牌 */
+    peekgeolab: "https://peekgeolab.com/",
   },
 
   /**
