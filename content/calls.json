@@ -1294,5 +1294,43 @@
   },
   "updates": [],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-03-lean",
+   "chain": "solana",
+   "tokenName": "Lean Client",
+   "symbol": "LEAN",
+   "contractAddress": "B2HU7PEkoKmhkMhfZa5tFN3YJdwLeLq6Fg85saoo111",
+   "calledAt": "2026-12-03T13:58:00",
+   "stance": "watch",
+   "priceAtCall": 0.000984,
+   "mcapAtCall": 984018,
+   "narrative": "Lean Client 是一个使用 Lean 4 编写、采用 MIT 许可证开源的 Solana 验证者客户端，同时提供自研编译器 leanc、本地 sBPF 虚拟机、区块回放、区块验证和链上状态执行等工具",
+   "thesis": "代码、编译器、测试和构建流程均已公开，技术可检查性强于单纯概念型项目\nGitHub 仓库创建于 2026 年 11 月 26 日，截至调研时约有 20 个 Star、3 个 Fork，项目历史尚不足一周。",
+   "catalysts": [
+    "Lean 4、形式化证明与自研编译器的组合有差异化"
+   ],
+   "risks": [
+    "缺少明确价值捕获和资金用途披露机制"
+   ],
+   "narrativeType": "meme-culture",
+   "horizon": "weeks",
+   "invalidation": "主网投票刚开始，出块和长期稳定性仍待验证",
+   "disclosure": {
+    "position": "holding",
+    "entryPrice": 0.0009,
+    "sizeTier": "small",
+    "sponsored": false,
+    "referral": false
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw"
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
