@@ -31,6 +31,7 @@ export async function GET(req: Request, { params }: Ctx) {
   if (a === "radar" && b === "review") return H.radarReviewGET();
   if (a === "radar" && b === "narratives") return H.radarNarrativesGET();
   if (a === "radar" && b === "tokens") return H.radarTokensGET(req);
+  if (a === "radar" && b === "feedback") return H.radarFeedbackGET();
   return NOT_FOUND();
 }
 
@@ -67,6 +68,7 @@ export async function POST(req: Request, { params }: Ctx) {
       if (b === "narratives") return H.radarNarrativesPOST(req);
       if (b === "content") return H.radarContentPOST(req);
       if (b === "tokens") return H.radarTokensPOST(req);
+      if (b === "feedback") return H.radarFeedbackPOST(req);
       return NOT_FOUND();
     case "posts":
       return b ? H.postPUT(b, req) : H.postsPOST(req);

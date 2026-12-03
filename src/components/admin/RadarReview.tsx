@@ -27,10 +27,21 @@ interface NarrativeOpt {
   slug: string;
   name_zh: string;
 }
+interface FeedbackRow {
+  id: number;
+  kind: string;
+  narrative_slug: string | null;
+  message: string;
+  contact: string | null;
+  created_at: string;
+  resolved: number;
+}
+const KIND_ZH: Record<string, string> = { classification: "分类纠错", data: "数据问题", other: "其他" };
 
 export default function RadarReview() {
   const [queue, setQueue] = useState<QueueRow[]>([]);
   const [narratives, setNarratives] = useState<NarrativeOpt[]>([]);
+  const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyKey, setBusyKey] = useState("");
@@ -44,6 +55,9 @@ export default function RadarReview() {
       setQueue(j.queue);
       setNarratives(j.narratives);
       setError("");
+      const fr = await fetch("/api/admin/radar/feedback", { cache: "no-store" });
+      const fj = await fr.json();
+      if (fj.ok) setFeedback(fj.feedback);
     } catch (e) {
       setError(String(e instanceof Error ? e.message : e));
     } finally {
@@ -82,11 +96,63 @@ export default function RadarReview() {
   if (loading) return <p className="text-sm text-muted">加载中…</p>;
   if (error) return <p className="text-sm text-red-600">加载失败：{error}</p>;
 
+  const resolveFeedback = async (id: number) => {
+    await fetch("/api/admin/radar/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "resolve", id }),
+    });
+    setFeedback((f) => f.map((x) => (x.id === id ? { ...x, resolved: 1 } : x)));
+  };
+
+  const feedbackBlock = (
+    <section className="mt-8">
+      <h2 className="text-sm font-bold text-heading">用户反馈（{feedback.filter((f) => !f.resolved).length} 条未处理）</h2>
+      {feedback.length === 0 ? (
+        <p className="mt-3 rounded-xl border border-line bg-white/60 px-4 py-6 text-center text-xs text-muted">
+          还没有用户反馈。前台每个叙事详情页底部有反馈入口。
+        </p>
+      ) : (
+        <div className="mt-3 space-y-2">
+          {feedback.map((f) => (
+            <div key={f.id} className={`rounded-xl border px-4 py-3 ${f.resolved ? "border-line/50 opacity-60" : "border-line bg-white/60"}`}>
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span className={`rounded-full border px-2 py-px font-bold ${f.kind === "classification" ? "border-amber-400/60 text-amber-700" : "border-line text-muted"}`}>
+                  {KIND_ZH[f.kind] ?? f.kind}
+                </span>
+                {f.narrative_slug && <span className="font-mono text-muted">@{f.narrative_slug}</span>}
+                <span className="text-muted">
+                  {new Date(f.created_at + "Z").toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}
+                </span>
+                {f.contact && <span className="text-muted">联系：{f.contact}</span>}
+                {!f.resolved ? (
+                  <button
+                    type="button"
+                    onClick={() => resolveFeedback(f.id)}
+                    className="ml-auto rounded-lg border border-line px-2.5 py-1 text-[11px] text-heading hover:border-heading"
+                  >
+                    标记已处理
+                  </button>
+                ) : (
+                  <span className="ml-auto text-[11px] text-emerald-600">✓ 已处理</span>
+                )}
+              </div>
+              <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-heading">{f.message}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+
   if (queue.length === 0) {
     return (
-      <p className="rounded-xl border border-line bg-white/60 px-4 py-8 text-center text-sm text-muted">
-        审核队列是空的 🎉 AI 分类置信度在 0.3~0.6 之间的建议会出现在这里。
-      </p>
+      <div>
+        <p className="rounded-xl border border-line bg-white/60 px-4 py-8 text-center text-sm text-muted">
+          审核队列是空的 🎉 AI 分类置信度在 0.3~0.6 之间的建议会出现在这里。
+        </p>
+        {feedbackBlock}
+      </div>
     );
   }
 
@@ -178,6 +244,7 @@ export default function RadarReview() {
           </div>
         );
       })}
+      {feedbackBlock}
     </div>
   );
 }

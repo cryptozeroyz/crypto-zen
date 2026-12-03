@@ -164,7 +164,21 @@ const MIGRATION_4 = `
 ALTER TABLE token_snapshots ADD COLUMN source TEXT;
 `;
 
-const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4];
+/** 版本 5：用户反馈/分类纠错（批次 C） */
+const MIGRATION_5 = `
+CREATE TABLE feedback (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind            TEXT NOT NULL DEFAULT 'other',
+  narrative_slug  TEXT,
+  token_address   TEXT,
+  message         TEXT NOT NULL,
+  contact         TEXT,
+  created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+  resolved        INTEGER NOT NULL DEFAULT 0
+);
+`;
+
+const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4, MIGRATION_5];
 
 /** 按 user_version 幂等执行迁移 */
 export function runMigrations(db: Database.Database): void {

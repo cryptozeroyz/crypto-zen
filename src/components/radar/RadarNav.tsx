@@ -33,6 +33,12 @@ export default function RadarNav({ locale, t }: { locale: string; t: Dictionary 
           </Link>
         );
       })}
+      <span
+        className="hidden items-center self-center whitespace-nowrap rounded-full border border-accent/50 bg-accent/10 px-2.5 py-1 font-mono text-[9.5px] font-bold tracking-wider text-accent sm:flex"
+        title={t.radar.alphaNote}
+      >
+        {t.radar.alphaBadge}
+      </span>
     </nav>
   );
 }
