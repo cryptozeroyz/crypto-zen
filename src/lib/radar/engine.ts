@@ -20,16 +20,19 @@ import {
 /** 快照新鲜度窗口：超过 1 小时没更新的代币不参与热度（防止陈旧数据挂尸） */
 const FRESH_SEC = 3600;
 
-interface AggregateRow {
+/** 逐币最新快照行（P2-4：集中度/可信度需要逐币分布，不再用 SQL 直接 SUM） */
+interface TokenStatRow {
   narrative_id: number;
-  token_count: number;
-  volume24h: number | null;
-  mcap_sum: number | null;
-  liquidity_sum: number | null;
-  boost_count: number | null;
-  change_num: number | null;
-  change_den: number | null;
+  token_id: number;
+  volume_24h: number | null;
+  mcap: number | null;
+  liquidity: number | null;
+  change_24h: number | null;
+  boosts: number;
+  source: string | null; // 历史行 NULL 视为 dex
 }
+
+export const ALGO_VERSION = "v1.0";
 
 export interface HeatRunStats {
   narratives: number;
@@ -46,36 +49,57 @@ export function computeAndStoreHeat(db: Database.Database, now: number): HeatRun
 
   const rows = db
     .prepare(
-      `SELECT nt.narrative_id,
-              COUNT(DISTINCT t.id) AS token_count,
-              SUM(COALESCE(s.volume_24h, 0)) AS volume24h,
-              SUM(COALESCE(s.mcap, 0)) AS mcap_sum,
-              SUM(COALESCE(s.liquidity, 0)) AS liquidity_sum,
-              SUM(COALESCE(s.boosts, 0)) AS boost_count,
-              SUM(s.change_24h * s.mcap) AS change_num,
-              SUM(CASE WHEN s.change_24h IS NOT NULL THEN s.mcap END) AS change_den
+      `SELECT nt.narrative_id, t.id AS token_id,
+              s.volume_24h, s.mcap, s.liquidity, s.change_24h, s.boosts, s.source
        FROM narrative_tokens nt
        JOIN tokens t ON t.id = nt.token_id AND t.is_simulated = 0 AND t.banned = 0
        JOIN (SELECT token_id, MAX(ts) AS mts FROM token_snapshots GROUP BY token_id) latest
          ON latest.token_id = t.id
        JOIN token_snapshots s ON s.token_id = t.id AND s.ts = latest.mts
        WHERE nt.reviewed = 1 AND nt.removed_at IS NULL AND s.ts >= ?
-         AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')
-       GROUP BY nt.narrative_id`
+         AND t.chain IN ('solana', 'robinhood', 'bsc', 'base')`
     )
-    .all(now - FRESH_SEC) as AggregateRow[];
-  const byNarrative = new Map(rows.map((r) => [r.narrative_id, r]));
+    .all(now - FRESH_SEC) as TokenStatRow[];
+  const rowsByNarrative = new Map<number, TokenStatRow[]>();
+  for (const r of rows) {
+    const list = rowsByNarrative.get(r.narrative_id) ?? [];
+    list.push(r);
+    rowsByNarrative.set(r.narrative_id, list);
+  }
 
+  /* 逐叙事聚合（与旧 SQL 口径一致）+ 可信度与集中度指标 */
+  const extras = new Map<number, { concentration: { top1: number; top3: number }; credibility: { dexShare: number; nullVolShare: number; scored: number } }>();
   const metrics: NarrativeMetrics[] = narratives.map((n) => {
-    const r = byNarrative.get(n.id);
+    const list = rowsByNarrative.get(n.id) ?? [];
+    const uniq = new Map(list.map((r) => [r.token_id, r])); // 多映射防重（同叙事内理论唯一，防御性）
+    const tokens = [...uniq.values()];
+    const volume24h = tokens.reduce((a, r) => a + (r.volume_24h ?? 0), 0);
+    const mcapSum = tokens.reduce((a, r) => a + (r.mcap ?? 0), 0);
+    const liquiditySum = tokens.reduce((a, r) => a + (r.liquidity ?? 0), 0);
+    const boostCount = tokens.reduce((a, r) => a + (r.boosts ?? 0), 0);
+    const changeNum = tokens.reduce((a, r) => a + (r.change_24h !== null && r.mcap !== null ? r.change_24h * r.mcap : 0), 0);
+    const changeDen = tokens.reduce((a, r) => a + (r.change_24h !== null ? (r.mcap ?? 0) : 0), 0);
+
+    /* 成交量集中度：Top1 / Top3 占比（0 量时为 0） */
+    const vols = tokens.map((r) => r.volume_24h ?? 0).sort((a, b) => b - a);
+    const top1 = volume24h > 0 ? (vols[0] ?? 0) / volume24h : 0;
+    const top3 = volume24h > 0 ? vols.slice(0, 3).reduce((a, b) => a + b, 0) / volume24h : 0;
+    /* 可信度：直接行情源（dex，含历史 NULL）占比 + 成交量空值率 */
+    const dexShare = tokens.length ? tokens.filter((r) => r.source === null || r.source === "dex").length / tokens.length : 0;
+    const nullVolShare = tokens.length ? tokens.filter((r) => r.volume_24h === null).length / tokens.length : 0;
+    extras.set(n.id, {
+      concentration: { top1: Math.round(top1 * 1000) / 1000, top3: Math.round(top3 * 1000) / 1000 },
+      credibility: { dexShare: Math.round(dexShare * 1000) / 1000, nullVolShare: Math.round(nullVolShare * 1000) / 1000, scored: tokens.length },
+    });
+
     return {
       narrativeId: n.id,
-      volume24h: r?.volume24h ?? 0,
-      mcapSum: r?.mcap_sum ?? 0,
-      liquiditySum: r?.liquidity_sum ?? 0,
-      tokenCount: r?.token_count ?? 0,
-      boostCount: r?.boost_count ?? 0,
-      changeWeighted: r && r.change_den ? (r.change_num ?? 0) / r.change_den : 0,
+      volume24h,
+      mcapSum,
+      liquiditySum,
+      tokenCount: tokens.length,
+      boostCount,
+      changeWeighted: changeDen ? changeNum / changeDen : 0,
     };
   });
 
@@ -120,7 +144,14 @@ export function computeAndStoreHeat(db: Database.Database, now: number): HeatRun
       insertStmt.run(
         n.id, now, score.heat, lifecycle,
         m.volume24h, m.mcapSum, m.liquiditySum, m.tokenCount, m.boostCount,
-        JSON.stringify({ factors: score.factors, changeWeighted: m.changeWeighted, dustCapped: score.dustCapped })
+        JSON.stringify({
+          algo: ALGO_VERSION,
+          factors: score.factors,
+          changeWeighted: m.changeWeighted,
+          dustCapped: score.dustCapped,
+          concentration: extras.get(n.id)?.concentration ?? null,
+          credibility: extras.get(n.id)?.credibility ?? null,
+        })
       );
     }
   })();

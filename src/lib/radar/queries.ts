@@ -132,6 +132,10 @@ export interface NarrativeDetail {
   heat: number;
   lifecycle: Lifecycle;
   factors: { volume: number; change: number; liquidity: number; tokenCount: number; boost: number } | null;
+  /** P2-4：算法版本 / 成交量集中度 / 数据可信度（旧快照无这些字段时为 null） */
+  algo: string | null;
+  concentration: { top1: number; top3: number } | null;
+  credibility: { dexShare: number; nullVolShare: number; scored: number } | null;
   volume24h: number;
   mcapSum: number;
   liquiditySum: number;
@@ -206,8 +210,15 @@ export function getNarrativeDetail(slug: string): NarrativeDetail | null {
       const sumZh = summaryStmt.get(slug, "zh") as { content: string; data_asof: string } | undefined;
 
       let factors: NarrativeDetail["factors"] = null;
+      let algo: string | null = null;
+      let concentration: NarrativeDetail["concentration"] = null;
+      let credibility: NarrativeDetail["credibility"] = null;
       try {
-        factors = h ? (JSON.parse(h.factors_json)?.factors ?? null) : null;
+        const fj = h ? JSON.parse(h.factors_json) : null;
+        factors = fj?.factors ?? null;
+        algo = typeof fj?.algo === "string" ? fj.algo : null;
+        concentration = fj?.concentration ?? null;
+        credibility = fj?.credibility ?? null;
       } catch { /* 忽略坏 JSON */ }
 
       return {
@@ -221,6 +232,9 @@ export function getNarrativeDetail(slug: string): NarrativeDetail | null {
         heat: h?.heat ?? 0,
         lifecycle: h?.lifecycle ?? "emerging",
         factors,
+        algo,
+        concentration,
+        credibility,
         volume24h: h?.volume_24h ?? 0,
         mcapSum: h?.mcap_sum ?? 0,
         liquiditySum: h?.liquidity_sum ?? 0,

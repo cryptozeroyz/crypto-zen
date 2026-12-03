@@ -107,12 +107,13 @@ function insertSnapshot(
   db: Database.Database,
   tokenId: number,
   ts: number,
-  s: { price: number | null; mcap: number | null; volume24h: number | null; liquidity: number | null; change24h: number | null; boosts: number }
+  s: { price: number | null; mcap: number | null; volume24h: number | null; liquidity: number | null; change24h: number | null; boosts: number },
+  source: "dex" | "gecko" | "codex" = "dex"
 ): void {
   db.prepare(
-    `INSERT OR REPLACE INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h, boosts)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(tokenId, ts, s.price, s.mcap, s.volume24h, s.liquidity, s.change24h, s.boosts);
+    `INSERT OR REPLACE INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h, boosts, source)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(tokenId, ts, s.price, s.mcap, s.volume24h, s.liquidity, s.change24h, s.boosts, source);
 }
 
 /** 合并式写入（GeckoTerminal 用）：同轮 dex 已写的字段优先，gecko 只补空位。
@@ -121,11 +122,13 @@ function insertSnapshotMerge(
   db: Database.Database,
   tokenId: number,
   ts: number,
-  s: { price: number | null; mcap: number | null; volume24h: number | null; liquidity: number | null; change24h: number | null; boosts: number }
+  s: { price: number | null; mcap: number | null; volume24h: number | null; liquidity: number | null; change24h: number | null; boosts: number },
+  source: "dex" | "gecko" | "codex" = "gecko"
 ): void {
+  /* 冲突时保留原行的字段与 source（dex 先写，gecko/codex 只补空位） */
   db.prepare(
-    `INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h, boosts)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO token_snapshots (token_id, ts, price_usd, mcap, volume_24h, liquidity, change_24h, boosts, source)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(token_id, ts) DO UPDATE SET
        price_usd  = COALESCE(token_snapshots.price_usd,  excluded.price_usd),
        mcap       = COALESCE(token_snapshots.mcap,       excluded.mcap),
@@ -133,7 +136,21 @@ function insertSnapshotMerge(
        liquidity  = COALESCE(token_snapshots.liquidity,  excluded.liquidity),
        change_24h = COALESCE(token_snapshots.change_24h, excluded.change_24h),
        boosts     = MAX(token_snapshots.boosts, excluded.boosts)`
-  ).run(tokenId, ts, s.price, s.mcap, s.volume24h, s.liquidity, s.change24h, s.boosts);
+  ).run(tokenId, ts, s.price, s.mcap, s.volume24h, s.liquidity, s.change24h, s.boosts, source);
+}
+
+/** P2-1：GeckoTerminal 来源的代币 upsert——池名不得覆盖已有 symbol/name（历史污染根因） */
+export function upsertTokenFromGecko(
+  db: Database.Database,
+  t: { chain: string; address: string; symbol: string; name: string; pair_address: string | null }
+): number {
+  db.prepare(
+    `INSERT INTO tokens (chain, address, symbol, name, image_url, pair_address)
+     VALUES (?, ?, ?, ?, NULL, ?)
+     ON CONFLICT(chain, address) DO UPDATE SET
+       pair_address = COALESCE(tokens.pair_address, excluded.pair_address)`
+  ).run(t.chain, t.address, t.symbol, t.name, t.pair_address);
+  return (db.prepare("SELECT id FROM tokens WHERE chain = ? AND address = ?").get(t.chain, t.address) as { id: number }).id;
 }
 
 export interface FeedToken {
@@ -306,7 +323,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
             const tk = targets.find((t) => t.address === p.address);
             if (!tk) continue;
             const id = upsertToken(db, { chain: tk.chain, address: tk.address, symbol: "?", name: "?", image_url: tk.icon, pair_address: null });
-            insertSnapshotMerge(db, id, now, { price: p.priceUsd, mcap: null, volume24h: null, liquidity: p.liquidityUsd, change24h: null, boosts: tk.boost });
+            insertSnapshotMerge(db, id, now, { price: p.priceUsd, mcap: null, volume24h: null, liquidity: p.liquidityUsd, change24h: null, boosts: tk.boost }, "codex");
             filled++;
           }
           stats.sources["codex-fallback"] = { ok: true, items: filled };
@@ -334,12 +351,11 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
           if (!base) continue;
           if (banned.has(`${dexChain}:${base.address}`)) continue; // 已封禁代币不再采集
           const volume = pool.attributes.volume_usd?.h24;
-          const id = upsertToken(db, {
+          const id = upsertTokenFromGecko(db, {
             chain: dexChain,
             address: base.address,
             symbol: pool.attributes.name.split(" / ")[0]?.slice(0, 40) || "?",
             name: pool.attributes.name,
-            image_url: null,
             pair_address: pool.attributes.address,
           });
           insertSnapshotMerge(db, id, now, {
@@ -390,7 +406,7 @@ export async function ingestOnce(db: Database.Database): Promise<IngestStats> {
           if (!g) continue;
           const row = db.prepare("SELECT id FROM tokens WHERE chain = ? AND address = ?").get(g.chain, g.address) as { id: number } | undefined;
           if (!row) continue;
-          insertSnapshotMerge(db, row.id, now, { price: p.priceUsd, mcap: null, volume24h: null, liquidity: p.liquidityUsd, change24h: null, boosts: 0 });
+          insertSnapshotMerge(db, row.id, now, { price: p.priceUsd, mcap: null, volume24h: null, liquidity: p.liquidityUsd, change24h: null, boosts: 0 }, "codex");
           filled++;
         }
         logIngest(db, { source: "codex-fill", items: filled, ok: true, durationMs: Date.now() - t0 });

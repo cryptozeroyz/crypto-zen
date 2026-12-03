@@ -178,6 +178,34 @@ export default function NarrativePage({
               </div>
             ))}
           </div>
+          {/* P2-4：数据可信度与成交量集中度（算法 v1.0 起记录） */}
+          {(d.credibility || d.concentration) && (
+            <div className="mt-4 grid gap-3 border-t border-dashed border-line pt-3 sm:grid-cols-2">
+              {d.credibility && (
+                <div>
+                  <p className="text-[11px] font-bold text-heading">
+                    {r.detail.credibility}
+                    {d.algo && <span className="ml-1.5 font-mono font-normal text-muted">{d.algo}</span>}
+                  </p>
+                  <p className="mt-1 text-[11px] tabular-nums text-muted">
+                    {locale === "en" ? "Direct coverage" : "直接行情覆盖"} {Math.round(d.credibility.dexShare * 100)}%
+                    {" · "}
+                    {locale === "en" ? "null ratio" : "空值率"} {Math.round(d.credibility.nullVolShare * 100)}%
+                  </p>
+                  <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{r.detail.credibilityHint}</p>
+                </div>
+              )}
+              {d.concentration && (
+                <div>
+                  <p className="text-[11px] font-bold text-heading">{r.detail.concentration}</p>
+                  <p className="mt-1 text-[11px] tabular-nums text-muted">
+                    Top1 {Math.round(d.concentration.top1 * 100)}% · Top3 {Math.round(d.concentration.top3 * 100)}%
+                  </p>
+                  <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{r.detail.concentrationHint}</p>
+                </div>
+              )}
+            </div>
+          )}
           <p className="mt-3 text-[10.5px] leading-relaxed text-muted">{r.detail.whyNote}</p>
         </section>
       )}

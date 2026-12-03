@@ -159,7 +159,12 @@ const MIGRATION_3 = `
 ALTER TABLE tokens ADD COLUMN banned INTEGER NOT NULL DEFAULT 0;
 `;
 
-const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3];
+/** 版本 4：快照来源标记（dex/gecko/codex），数据可信度指标用；历史行 NULL 视为 dex */
+const MIGRATION_4 = `
+ALTER TABLE token_snapshots ADD COLUMN source TEXT;
+`;
+
+const MIGRATIONS: string[] = [MIGRATION_1, MIGRATION_2, MIGRATION_3, MIGRATION_4];
 
 /** 按 user_version 幂等执行迁移 */
 export function runMigrations(db: Database.Database): void {
