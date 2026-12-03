@@ -178,7 +178,7 @@ export default function RadarNarratives() {
                 type="button"
                 disabled={busy}
                 onClick={() => submit("create")}
-                className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-deep disabled:opacity-50"
+                className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-50"
               >
                 创建叙事
               </button>
@@ -195,7 +195,7 @@ export default function RadarNarratives() {
           <button
             type="button"
             onClick={() => { setCreating(true); setEditing(null); setForm({ ...EMPTY_FORM, status: "active" }); }}
-            className="text-sm font-medium text-accent hover:underline"
+            className="text-sm font-medium text-accent-deep hover:underline"
           >
             + 新建叙事
           </button>
@@ -219,11 +219,11 @@ export default function RadarNarratives() {
                 try { sources = JSON.parse(c.sources_json); } catch { /* */ }
                 return (
                   <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line/60 px-3 py-2">
-                    <span className={`rounded-full border px-2 py-px text-[10px] font-bold ${c.status === "watching" ? "border-amber-400/60 text-amber-700" : c.status === "approved" ? "border-emerald-400/60 text-emerald-700" : "border-line text-muted"}`}>
+                    <span className={`rounded-full border px-2 py-px text-[11px] font-bold ${c.status === "watching" ? "border-amber-400/60 text-amber-700" : c.status === "approved" ? "border-emerald-400/60 text-emerald-700" : "border-line text-muted"}`}>
                       {c.status === "watching" ? "达标" : c.status === "approved" ? "已转正" : "观察中"}
                     </span>
                     <span className="font-mono text-xs text-heading">{c.term.slice(0, 24)}{c.term.length > 24 ? "…" : ""}</span>
-                    <span className="text-[10px] text-muted">
+                    <span className="text-[11px] text-muted">
                       {Object.entries(sources).map(([k, v]) => `${k}:${v}`).join(" · ")}
                     </span>
                     {c.status !== "approved" && (
@@ -285,7 +285,7 @@ export default function RadarNarratives() {
                 <tr key={n.id} className="border-t border-line/60">
                   <td className="px-3 py-2">
                     <p className="font-bold text-heading">{n.name_zh}</p>
-                    <p className="font-mono text-[10px] text-muted">{n.slug}</p>
+                    <p className="font-mono text-[11px] text-muted">{n.slug}</p>
                   </td>
                   <td className="px-3 py-2 text-muted">{n.category}</td>
                   <td className="px-3 py-2 text-right tabular-nums font-bold text-heading">
@@ -313,7 +313,7 @@ export default function RadarNarratives() {
                       disabled={summaryBusy === n.id}
                       onClick={() => genSummary(n)}
                       title="重新生成该叙事的中英 AI 摘要"
-                      className="mr-3 text-accent hover:underline disabled:opacity-50"
+                      className="mr-3 text-accent-deep hover:underline disabled:opacity-50"
                     >
                       {summaryBusy === n.id ? "生成中…" : "生成摘要"}
                     </button>
@@ -331,7 +331,7 @@ export default function RadarNarratives() {
                           });
                         }
                       }}
-                      className="text-accent hover:underline"
+                      className="text-accent-deep hover:underline"
                     >
                       {editing === n.id ? "收起" : "编辑"}
                     </button>
@@ -346,7 +346,7 @@ export default function RadarNarratives() {
                           type="button"
                           disabled={busy}
                           onClick={() => submit("update", n.id)}
-                          className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-deep disabled:opacity-50"
+                          className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-50"
                         >
                           保存
                         </button>

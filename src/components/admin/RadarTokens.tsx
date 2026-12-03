@@ -188,7 +188,7 @@ export default function RadarTokens() {
             type="button"
             disabled={adding || ca.trim().length < 20}
             onClick={lookup}
-            className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-deep disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-50"
           >
             {adding ? "查询中…" : "查询"}
           </button>
@@ -208,7 +208,7 @@ export default function RadarTokens() {
                 <label
                   key={n.id}
                   className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs transition-colors ${
-                    picked.includes(n.id) ? "border-accent bg-accent/10 font-bold text-accent" : "border-line text-muted hover:text-heading"
+                    picked.includes(n.id) ? "border-accent bg-accent/10 font-bold text-accent-deep" : "border-line text-muted hover:text-heading"
                   }`}
                 >
                   <input
@@ -227,7 +227,7 @@ export default function RadarTokens() {
               type="button"
               disabled={adding || picked.length === 0}
               onClick={add}
-              className="mt-3 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-deep disabled:opacity-50"
+              className="mt-3 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-50"
             >
               添加到 {picked.length} 个叙事
             </button>
@@ -258,7 +258,7 @@ export default function RadarTokens() {
             onClick={() => setUnassignedOnly((v) => !v)}
             className={`rounded-lg border px-4 py-2 text-xs transition-colors ${
               unassignedOnly
-                ? "border-accent bg-accent/10 font-bold text-accent"
+                ? "border-accent bg-accent/10 font-bold text-accent-deep"
                 : "border-line text-muted hover:text-heading"
             }`}
           >
@@ -284,10 +284,10 @@ export default function RadarTokens() {
                     <p className="truncate text-sm font-bold text-heading">
                       {t.name} <span className="font-mono text-xs text-muted">${t.symbol}</span>
                       {t.banned ? (
-                        <span className="ml-2 rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[10px] text-red-600">已删除</span>
+                        <span className="ml-2 rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] text-red-600">已删除</span>
                       ) : null}
                     </p>
-                    <p className="truncate font-mono text-[10px] text-muted">{t.chain} · {t.address}</p>
+                    <p className="truncate font-mono text-[11px] text-muted">{t.chain} · {t.address}</p>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">

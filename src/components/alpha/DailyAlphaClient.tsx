@@ -254,7 +254,7 @@ export default function DailyAlphaClient({
               </span>
             </div>
 
-            <p className="text-[10px] tracking-[0.35em] text-[#9298A5]">
+            <p className="text-[11px] tracking-[0.35em] text-[#9298A5]">
               DAILY ALPHA · 好运签
             </p>
             <p className="mt-1.5 font-mono text-xs tabular-nums text-[#9298A5]/70">

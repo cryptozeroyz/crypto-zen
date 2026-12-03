@@ -97,7 +97,7 @@ function StatCard({
 }) {
   return (
     <div className="rounded-[12px_16px_10px_18px] border-[1.5px] border-dashed border-[#2a2230] bg-white px-4 py-3">
-      <div className="text-[10px] tracking-wide text-muted">{label}</div>
+      <div className="text-[11px] tracking-wide text-muted">{label}</div>
       <div
         className={`mt-1 text-lg font-bold tabular-nums ${
           tone === "up"

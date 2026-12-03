@@ -99,7 +99,7 @@ export default function RadarCompliance() {
                   {s.enabled ? "运行中" : "已停用"}
                 </button>
               </div>
-              <p className="mt-1.5 text-[10.5px] text-muted">
+              <p className="mt-1.5 text-[11px] text-muted">
                 提及 {s.mentions}
                 {s.lastRun
                   ? ` · 最近一轮 ${s.lastRun.ok ? "✓" : "✗"} ${s.lastRun.items} 条（${new Date(s.lastRun.ran_at + "Z").toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}）`
@@ -134,7 +134,7 @@ export default function RadarCompliance() {
               setFeedUrl("");
               setFeedName("");
             }}
-            className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-deep disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-50"
           >
             + 添加 RSS 源
           </button>
@@ -157,12 +157,12 @@ export default function RadarCompliance() {
                   <td className="max-w-[260px] truncate px-3 py-2 font-mono text-[11px] text-heading" title={c.external_id}>
                     {c.display_name}
                   </td>
-                  <td className="px-3 py-2 text-[10.5px] text-muted">{c.authorized_by ?? "—"}</td>
+                  <td className="px-3 py-2 text-[11px] text-muted">{c.authorized_by ?? "—"}</td>
                   <td className="px-3 py-2">
                     <button
                       type="button"
                       onClick={() => post({ action: "toggle-community", id: c.id, enabled: !c.enabled })}
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${c.enabled ? "bg-emerald-100 text-emerald-700" : "bg-black/10 text-muted"}`}
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${c.enabled ? "bg-emerald-100 text-emerald-700" : "bg-black/10 text-muted"}`}
                     >
                       {c.enabled ? "启用" : "停用"}
                     </button>

@@ -137,7 +137,7 @@ export default async function TopicPage({
               </span>
             </span>
             <span className="w-[120px] text-xs tabular-nums text-muted">{fmtCalledAt(r.call.calledAt)}</span>
-            <span className={`rounded-full border px-2 py-px text-[10.5px] font-semibold ${STANCE_BADGE[r.call.stance]}`}>
+            <span className={`rounded-full border px-2 py-px text-[11px] font-semibold ${STANCE_BADGE[r.call.stance]}`}>
               {stanceLabel(r.call.stance, tr)}
             </span>
             <span className="font-mono text-[11px] text-[#2a2230]/70 transition-colors group-hover:text-[#ff5b3a]">

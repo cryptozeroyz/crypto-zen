@@ -171,7 +171,7 @@ export default function ResourcesClient({
                           {item.title}
                         </p>
                         {item.author && (
-                          <p className="mt-1 text-[10px] opacity-75">{item.author}</p>
+                          <p className="mt-1 text-[11px] opacity-75">{item.author}</p>
                         )}
                       </div>
                       <p className="text-[8px] tracking-[3px] opacity-60">CRYPTO ZEN</p>

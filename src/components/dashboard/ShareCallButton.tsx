@@ -111,7 +111,7 @@ export default function ShareCallButton({
         className={
           compact
             ? "rounded-[6px_10px_6px_12px] border-[1.5px] border-dashed border-[#2a2230]/60 px-2.5 py-1.5 font-mono text-[11px] text-[#2a2230]/80 transition-all duration-200 hover:border-solid hover:border-[#ff5b3a] hover:text-[#ff5b3a] disabled:opacity-60"
-            : "rounded-full border border-line px-2 py-0.5 font-mono text-[10px] text-muted transition-all duration-200 hover:border-accent hover:text-accent disabled:opacity-60"
+            : "rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-muted transition-all duration-200 hover:border-accent hover:text-accent-deep disabled:opacity-60"
         }
       >
         {loading ? "⏳ 生成中…" : "📤 分享"}
@@ -168,7 +168,7 @@ export default function ShareCallButton({
                     type="button"
                     onClick={() => void copy()}
                     disabled={!!busy || !blob}
-                    className="flex-1 rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+                    className="flex-1 rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-50"
                   >
                     {busy === "copy" ? "复制中…" : copied ? "✓ 已复制" : "📋 复制图片"}
                   </button>

@@ -24,7 +24,7 @@ const config: Config = {
         /** 品牌强调色（手绘风珊瑚橙，与首页一致） */
         accent: {
           DEFAULT: "#ff5b3a",
-          deep: "#d94828",
+          deep: "#c9401d", // HIG：小字强调文本对比度 4.48:1（原 #d94828 仅 4.0）
           mint: "#5c2a52",
         },
       },

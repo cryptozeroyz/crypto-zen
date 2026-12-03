@@ -49,7 +49,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <div className="adm-tools">
             <Link
               href="/admin/new"
-              className="rounded-[6px_10px_6px_12px] bg-accent px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-accent-deep"
+              className="rounded-[6px_10px_6px_12px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-accent-deep"
             >
               + 新建文章
             </Link>

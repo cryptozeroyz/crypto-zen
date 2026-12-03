@@ -270,7 +270,7 @@ export default function PostEditor({
                 setSlug(genSlug(fields.title));
                 setSlugTouched(false);
               }}
-              className="shrink-0 rounded-lg border border-line px-3 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
+              className="shrink-0 rounded-lg border border-line px-3 text-sm text-muted transition-colors hover:border-accent hover:text-accent-deep"
             >
               ↻
             </button>
@@ -509,7 +509,7 @@ export default function PostEditor({
       </div>
 
       {translateMsg && (
-        <p className="text-sm text-accent dark:text-accent-mint">{translateMsg}</p>
+        <p className="text-sm text-accent-deep dark:text-accent-deep-mint">{translateMsg}</p>
       )}
 
       {error && (

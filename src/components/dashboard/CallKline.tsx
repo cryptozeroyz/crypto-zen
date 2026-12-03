@@ -230,9 +230,9 @@ export default function CallKline({
               key={r}
               type="button"
               onClick={() => { setFailed(false); setRange(r); }}
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] transition-colors ${
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
                 range === r
-                  ? "border-accent font-bold text-accent dark:text-accent-mint"
+                  ? "border-accent font-bold text-accent-deep dark:text-accent-deep-mint"
                   : "border-line text-muted hover:text-heading"
               }`}
             >
@@ -240,7 +240,7 @@ export default function CallKline({
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-3 text-[10px] text-muted">
+        <div className="flex items-center gap-3 text-[11px] text-muted">
           <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-0.5 bg-[#ff5b3a]" /> 判断</span>
           <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#059669]" /> 加</span>
           <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#d97706]" /> 减/修</span>
@@ -258,12 +258,12 @@ export default function CallKline({
             className="h-[340px] w-full rounded-lg border border-line"
             loading="lazy"
           />
-          <p className="mt-2 text-[10px] text-muted">该链暂不支持站内 K 线，已加载 DexScreener 图表（判断标记不可用）</p>
+          <p className="mt-2 text-[11px] text-muted">该链暂不支持站内 K 线，已加载 DexScreener 图表（判断标记不可用）</p>
         </div>
       ) : (
         <div key="chart">
           <div ref={containerRef} className="w-full" style={{ height: 320 }} aria-label="K 线走势图（标记为判断与更新时间点）" role="img" />
-          <p className="mt-2 text-[10px] text-muted">K 线数据来自 GeckoTerminal · 标记已对齐到最近时间粒度（UTC+8）</p>
+          <p className="mt-2 text-[11px] text-muted">K 线数据来自 GeckoTerminal · 标记已对齐到最近时间粒度（UTC+8）</p>
         </div>
       )}
     </div>

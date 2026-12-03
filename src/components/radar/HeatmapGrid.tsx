@@ -46,7 +46,7 @@ export default function HeatmapGrid({
               <span className="line-clamp-2 text-[11px] font-medium leading-tight">
                 {locale === "en" ? row.name_en : row.name_zh}
               </span>
-              <span className={`mt-2 text-right font-mono text-sm font-bold tabular-nums ${dark ? "" : "text-accent"}`}>
+              <span className={`mt-2 text-right font-mono text-sm font-bold tabular-nums ${dark ? "" : "text-accent-deep"}`}>
                 {row.heat.toFixed(0)}
               </span>
             </Link>

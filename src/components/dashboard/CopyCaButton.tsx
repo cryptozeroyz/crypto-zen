@@ -28,10 +28,10 @@ export default function CopyCaButton({ address }: { address: string }) {
       onClick={onCopy}
       title="复制合约地址"
       aria-live="polite"
-      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] transition-all duration-200 ${
+      className={`inline-flex min-h-[28px] items-center rounded-full border px-2.5 py-1 font-mono text-[11px] transition-all duration-200 ${
         copied
           ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-          : "border-line text-muted hover:border-accent hover:text-accent"
+          : "border-line text-muted hover:border-accent hover:text-accent-deep"
       }`}
     >
       {copied ? "✓ 已复制 CA" : "📋 CA"}

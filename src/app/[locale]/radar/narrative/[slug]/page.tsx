@@ -129,7 +129,7 @@ export default function NarrativePage({
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-bold tracking-tight text-heading">{name}</h1>
         <LifecycleBadge lifecycle={d.lifecycle} label={r.lifecycle[d.lifecycle]} title={r.lifecycleDesc[d.lifecycle]} size="md" />
-        <span className="rounded-full border border-line px-2.5 py-0.5 text-[10.5px] text-muted">{d.category}</span>
+        <span className="rounded-full border border-line px-2.5 py-0.5 text-[11px] text-muted">{d.category}</span>
       </div>
       <p className="mt-2 text-sm text-muted">{r.lifecycleDesc[d.lifecycle]}</p>
 
@@ -143,7 +143,7 @@ export default function NarrativePage({
           [`${r.detail.tokenCount} · ${r.detail.scored}`, `${d.scoredCount}/${d.tokens.length}`],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl border border-line bg-white/60 p-3.5 dark:bg-white/[0.03]">
-            <p className="text-[10.5px] text-muted">{label}</p>
+            <p className="text-[11px] text-muted">{label}</p>
             <p className="mt-1 text-lg font-bold tabular-nums text-heading">{value}</p>
           </div>
         ))}
@@ -156,7 +156,7 @@ export default function NarrativePage({
           <div className="mt-3">
             <HeatChart series={d.series} ariaLabel={r.detail.heatChartAria} />
           </div>
-          <p className="mt-2 text-[10px] leading-relaxed text-muted">{r.detail.heatRelativeNote}</p>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted">{r.detail.heatRelativeNote}</p>
         </section>
       )}
 
@@ -194,7 +194,7 @@ export default function NarrativePage({
                     {" · "}
                     {locale === "en" ? "null ratio" : "空值率"} {Math.round(d.credibility.nullVolShare * 100)}%
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{r.detail.credibilityHint}</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{r.detail.credibilityHint}</p>
                 </div>
               )}
               {d.concentration && (
@@ -203,12 +203,12 @@ export default function NarrativePage({
                   <p className="mt-1 text-[11px] tabular-nums text-muted">
                     Top1 {Math.round(d.concentration.top1 * 100)}% · Top3 {Math.round(d.concentration.top3 * 100)}%
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{r.detail.concentrationHint}</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{r.detail.concentrationHint}</p>
                 </div>
               )}
             </div>
           )}
-          <p className="mt-3 text-[10.5px] leading-relaxed text-muted">{r.detail.whyNote}</p>
+          <p className="mt-3 text-[11px] leading-relaxed text-muted">{r.detail.whyNote}</p>
         </section>
       )}
 
@@ -217,7 +217,7 @@ export default function NarrativePage({
         <div className="flex flex-wrap items-baseline gap-2">
           <h2 className="text-sm font-bold text-heading">{r.detail.summaryTitle}</h2>
           {summary && (
-            <span className="text-[10px] text-muted">
+            <span className="text-[11px] text-muted">
               {r.detail.aiGenerated}
               {d.summary_asof ? ` · ${r.detail.dataAsof} ${d.summary_asof}` : ""}
             </span>
@@ -263,7 +263,7 @@ export default function NarrativePage({
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={tk.image_url} alt={`${tk.symbol} logo`} className="h-6 w-6 rounded-full object-cover" loading="lazy" />
                         ) : (
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/5 text-[10px] text-muted dark:bg-white/10">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/5 text-[11px] text-muted dark:bg-white/10">
                             {tk.symbol.slice(0, 1)}
                           </span>
                         )}
@@ -272,7 +272,7 @@ export default function NarrativePage({
                             {tk.symbol}
                             <CopyCaButton address={tk.address} />
                           </span>
-                          <span className="block max-w-[160px] truncate text-[10px] text-muted">{tk.name}</span>
+                          <span className="block max-w-[160px] truncate text-[11px] text-muted">{tk.name}</span>
                         </span>
                       </span>
                     </td>
@@ -286,7 +286,7 @@ export default function NarrativePage({
                       {tk.chain}
                       {tk.stale && (
                         <span
-                          className="ml-1.5 rounded-full border border-amber-400/50 bg-amber-50 px-1.5 py-px text-[9.5px] text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
+                          className="ml-1.5 rounded-full border border-amber-400/50 bg-amber-50 px-1.5 py-px text-[11px] text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
                           title={locale === "en" ? "Snapshot older than 1h — excluded from the current score" : "快照超过 1 小时未更新，暂不计入评分"}
                         >
                           {r.detail.stale}

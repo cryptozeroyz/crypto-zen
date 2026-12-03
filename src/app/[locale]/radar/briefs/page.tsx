@@ -55,7 +55,7 @@ export default function BriefsPage({ params }: { params: { locale: string } }) {
             >
               <header className="flex flex-wrap items-baseline gap-2">
                 <h2 className="text-base font-bold text-heading group-hover:text-accent">{b.brief_date}</h2>
-                <span className="text-[10px] text-muted">
+                <span className="text-[11px] text-muted">
                   {r.detail.aiGenerated} · {r.detail.dataAsof} {b.data_asof}
                 </span>
               </header>

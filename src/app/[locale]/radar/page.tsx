@@ -108,7 +108,7 @@ export default function RadarPage({
       <div className="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="category filter">
         <Link
           href={qs({ cat: null })}
-          className={`rounded-full border px-3 py-1 text-xs transition-colors ${!cat ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
+          className={`inline-flex min-h-[28px] items-center rounded-full border px-3.5 py-1.5 text-xs transition-colors ${!cat ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
         >
           {r.filterAll}
         </Link>
@@ -116,7 +116,7 @@ export default function RadarPage({
           <Link
             key={c}
             href={qs({ cat: c })}
-            className={`rounded-full border px-3 py-1 text-xs transition-colors ${cat === c ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
+            className={`inline-flex min-h-[28px] items-center rounded-full border px-3.5 py-1.5 text-xs transition-colors ${cat === c ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
           >
             {c}
           </Link>
@@ -125,7 +125,7 @@ export default function RadarPage({
       <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="chain filter">
         <Link
           href={qs({ chain: null })}
-          className={`rounded-full border px-3 py-1 font-mono text-xs transition-colors ${!chain ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
+          className={`inline-flex min-h-[28px] items-center rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors ${!chain ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
         >
           {r.chainAll}
         </Link>
@@ -133,12 +133,12 @@ export default function RadarPage({
           <Link
             key={c}
             href={qs({ chain: c })}
-            className={`rounded-full border px-3 py-1 font-mono text-xs transition-colors ${chain === c ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
+            className={`inline-flex min-h-[28px] items-center rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors ${chain === c ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
           >
             {c}
           </Link>
         ))}
-        {chain && <span className="ml-1 text-[10.5px] text-muted">{r.chainNote}</span>}
+        {chain && <span className="ml-1 text-[11px] text-muted">{r.chainNote}</span>}
       </div>
 
       {!cat && !chain && <HeatmapGrid rows={rows} locale={locale} t={t} />}
@@ -218,7 +218,7 @@ export default function RadarPage({
                 <span className="w-14 shrink-0 text-right">
                   <span className="block text-base font-bold tabular-nums text-heading">{row.heat.toFixed(1)}</span>
                   {row.heatDelta24h !== null && (
-                    <span className={`block text-[10px] tabular-nums ${row.heatDelta24h >= 0 ? "text-emerald-600" : "text-red-500"}`}>
+                    <span className={`block text-[11px] tabular-nums ${row.heatDelta24h >= 0 ? "text-emerald-600" : "text-red-500"}`}>
                       {row.heatDelta24h >= 0 ? "+" : ""}
                       {row.heatDelta24h.toFixed(1)}
                     </span>

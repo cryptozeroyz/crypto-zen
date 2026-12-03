@@ -292,7 +292,7 @@ export default function LinksManager({ links }: { links: LinkItem[] }) {
                   )}
                 </td>
                 <td className="px-4 py-3">
-                  <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent dark:text-accent-mint">
+                  <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent-deep dark:text-accent-deep-mint">
                     {TYPE_LABEL[l.type]}
                   </span>
                 </td>

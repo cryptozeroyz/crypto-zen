@@ -179,7 +179,7 @@ export default function RadarReview() {
                 <p className="truncate text-sm font-bold text-heading">
                   {row.token_name} <span className="font-mono text-xs text-muted">${row.symbol}</span>
                 </p>
-                <p className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-muted">
+                <p className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted">
                   <span>{row.chain}</span>
                   <span className="break-all">{row.address}</span>
                   <CopyCaButton address={row.address} />
@@ -187,7 +187,7 @@ export default function RadarReview() {
                     href={`https://dexscreener.com/${row.chain}/${row.address}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-accent hover:underline"
+                    className="text-accent-deep hover:underline"
                   >
                     K线 ↗
                   </a>
@@ -197,7 +197,7 @@ export default function RadarReview() {
                 <p className="text-sm text-heading">
                   → <span className="font-bold">{row.narrative_name}</span>
                 </p>
-                <p className="text-[10px] text-muted">置信度 {Math.round(row.relevance * 100)}%</p>
+                <p className="text-[11px] text-muted">置信度 {Math.round(row.relevance * 100)}%</p>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">

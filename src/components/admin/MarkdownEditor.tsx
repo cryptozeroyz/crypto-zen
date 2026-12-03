@@ -223,7 +223,7 @@ export default function MarkdownEditor({
       />
       <div ref={hostRef} />
       {importing && (
-        <p className="mt-2 text-xs text-accent dark:text-accent-mint">
+        <p className="mt-2 text-xs text-accent-deep dark:text-accent-deep-mint">
           正在解析 Word 文档（内嵌图片会自动上传）…
         </p>
       )}

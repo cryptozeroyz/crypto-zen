@@ -252,7 +252,7 @@ export default function DashboardClient({ locale, t }: { locale: Locale; t: Dict
   return (
     <div>
       {/* 页头 */}
-      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent dark:text-accent-mint">{d.eyebrow}</div>
+      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-deep dark:text-accent-deep-mint">{d.eyebrow}</div>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-heading sm:text-4xl">{d.title}</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted">{d.sub}</p>
 
@@ -401,7 +401,7 @@ export default function DashboardClient({ locale, t }: { locale: Locale; t: Dict
               type="button"
               onClick={() => setTab(k)}
               className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm transition-colors ${
-                tab === k ? "border-accent font-semibold text-accent dark:border-accent-mint dark:text-accent-mint" : "border-transparent text-muted hover:text-heading"
+                tab === k ? "border-accent font-semibold text-accent-deep dark:border-accent-mint dark:text-accent-deep-mint" : "border-transparent text-muted hover:text-heading"
               }`}
             >
               {label}
@@ -457,7 +457,7 @@ export default function DashboardClient({ locale, t }: { locale: Locale; t: Dict
                             </span>
                       <button type="button"
                         onClick={(e) => { e.stopPropagation(); void copyCa(c.address); }}
-                        className="ml-1 rounded border border-line px-1.5 py-px text-[10px] text-muted transition-colors hover:border-accent hover:text-accent">
+                        className="ml-1 rounded border border-line px-1.5 py-px text-[11px] text-muted transition-colors hover:border-accent hover:text-accent-deep">
                         {copied === c.address ? "✓" : "CA"}
                       </button>
                           </span>
@@ -473,7 +473,7 @@ export default function DashboardClient({ locale, t }: { locale: Locale; t: Dict
                         {since === null ? "—" : (
                           <span className={`font-bold ${upCls(since)}`}>
                             {fmtPct(since)}
-                            <span className="block text-[10px] font-normal text-muted">{d.colSince}</span>
+                            <span className="block text-[11px] font-normal text-muted">{d.colSince}</span>
                           </span>
                         )}
                       </td>
@@ -605,7 +605,7 @@ function MdFold({ body, locale }: { body: string; locale: Locale }) {
         dangerouslySetInnerHTML={{ __html: html }}
       />
       {long && (
-        <button type="button" onClick={() => setOpen(!open)} className="mt-1 text-xs font-medium text-accent hover:underline dark:text-accent-mint">
+        <button type="button" onClick={() => setOpen(!open)} className="mt-1 text-xs font-medium text-accent-deep hover:underline dark:text-accent-deep-mint">
           {open ? (locale === "zh" ? "收起 ↑" : "Collapse") : (locale === "zh" ? "展开全文 ↓" : "Read more")}
         </button>
       )}
@@ -736,7 +736,7 @@ export function ResearchDrawer({
                           {item.journal.tags.includes("AI") && <span className="rounded bg-accent px-1.5 py-px text-[9px] font-bold text-white">AI</span>}
                           <span className="text-[11.5px] tabular-nums text-muted">{item.journal.date}</span>
                           {item.journal.tags.map((tg) => (
-                            <span key={tg} className="rounded-full bg-codebg px-1.5 py-px text-[10px] text-muted">{tg}</span>
+                            <span key={tg} className="rounded-full bg-codebg px-1.5 py-px text-[11px] text-muted">{tg}</span>
                           ))}
                         </div>
                         {item.journal.title && <p className="mt-1 text-[13px] font-medium text-heading">{item.journal.title}</p>}
@@ -752,7 +752,7 @@ export function ResearchDrawer({
                         className="block rounded-xl border border-accent/30 bg-accent/5 px-3.5 py-2.5 transition-colors hover:border-accent/60"
                       >
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px]">
-                          <span className="font-semibold text-accent dark:text-accent-mint">{d.evPost}</span>
+                          <span className="font-semibold text-accent-deep dark:text-accent-deep-mint">{d.evPost}</span>
                           <span className="text-[11.5px] tabular-nums text-muted">{item.post.date}</span>
                           <span aria-hidden="true" className="ml-auto text-xs text-muted">→</span>
                         </div>
@@ -774,7 +774,7 @@ export function ResearchDrawer({
                         {(item.ev.why ?? []).length > 0 && (
                           <div className="mt-1.5 flex flex-wrap gap-1">
                             {item.ev.why!.map((w) => (
-                              <span key={w} className="rounded-full border border-line px-2 py-px text-[10.5px] text-muted">{tagName(w)}</span>
+                              <span key={w} className="rounded-full border border-line px-2 py-px text-[11px] text-muted">{tagName(w)}</span>
                             ))}
                           </div>
                         )}
@@ -834,7 +834,7 @@ export function ResearchDrawer({
                   {copied ? d.copy + " ✓" : d.copy}
                 </button>
                 {coin.data?.url && (
-                  <a href={coin.data.url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-line px-3.5 py-1.5 text-xs font-medium text-heading transition-colors hover:border-accent hover:text-accent">
+                  <a href={coin.data.url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-line px-3.5 py-1.5 text-xs font-medium text-heading transition-colors hover:border-accent hover:text-accent-deep">
                     {d.kline} ↗
                   </a>
                 )}

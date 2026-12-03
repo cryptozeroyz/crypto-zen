@@ -30,7 +30,7 @@ export default function LifecycleBadge({
     <span
       title={title}
       className={`inline-flex items-center rounded-full border font-medium ${STYLES[lifecycle]} ${
-        size === "md" ? "px-3 py-1 text-xs" : "px-2 py-0.5 text-[10.5px]"
+        size === "md" ? "px-3 py-1 text-xs" : "px-2 py-0.5 text-[11px]"
       }`}
     >
       {label}

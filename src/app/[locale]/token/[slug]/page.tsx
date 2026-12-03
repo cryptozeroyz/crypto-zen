@@ -180,13 +180,13 @@ export default async function TokenPage({
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             <span className="font-mono font-semibold uppercase">{call.symbol}</span>
-            <span className="rounded-full border border-line px-1.5 py-px font-mono text-[10px]">{call.chain}</span>
-            <span className={`rounded-full border px-2 py-px text-[10.5px] font-semibold ${STANCE_BADGE[call.stance]}`}>
+            <span className="rounded-full border border-line px-1.5 py-px font-mono text-[11px]">{call.chain}</span>
+            <span className={`rounded-full border px-2 py-px text-[11px] font-semibold ${STANCE_BADGE[call.stance]}`}>
               {stanceLabel(call.stance, tr)}
             </span>
             <span>{tr.calledAt}: <span className="tabular-nums text-heading">{fmtCalledAt(call.calledAt)}</span></span>
             <span>{locale === "en" ? "Last updated" : "最近更新"}: <span className="tabular-nums text-heading">{fmtCalledAt(activityAt(latest))}</span></span>
-            <Link href={`/${locale}/topics/${call.narrativeType}`} className="rounded-full border border-line px-2 py-px text-[10.5px] text-muted transition-colors hover:border-accent hover:text-accent">
+            <Link href={`/${locale}/topics/${call.narrativeType}`} className="rounded-full border border-line px-2 py-px text-[11px] text-muted transition-colors hover:border-accent hover:text-accent">
               {ntLabel(call.narrativeType, tr)}
             </Link>
           </div>
@@ -220,14 +220,14 @@ export default async function TokenPage({
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span className="font-semibold text-heading">◉ {tr.callSnapshot}</span>
                   <span className="tabular-nums">{fmtCalledAt(c.calledAt)}</span>
-                  <span className={`rounded-full border px-2 py-px text-[10px] font-semibold ${STANCE_BADGE[c.stance]}`}>{stanceLabel(c.stance, tr)}</span>
+                  <span className={`rounded-full border px-2 py-px text-[11px] font-semibold ${STANCE_BADGE[c.stance]}`}>{stanceLabel(c.stance, tr)}</span>
                   {o ? (
-                    <span className={`rounded-full border px-2 py-px text-[10px] font-bold ${VERDICT_BADGE[o.verdict]}`}>{verdictLabel(o.verdict, tr)}</span>
+                    <span className={`rounded-full border px-2 py-px text-[11px] font-bold ${VERDICT_BADGE[o.verdict]}`}>{verdictLabel(o.verdict, tr)}</span>
                   ) : (
-                    <span className="rounded-full border border-line px-2 py-px text-[10px] text-muted">{statusOf(record) === "expired" ? tr["status.expired"] : tr["status.open"]}</span>
+                    <span className="rounded-full border border-line px-2 py-px text-[11px] text-muted">{statusOf(record) === "expired" ? tr["status.expired"] : tr["status.open"]}</span>
                   )}
                   {c.isHistorical && <span className="text-amber-600 dark:text-amber-400">⚑ {tr.historical}</span>}
-                  {ri > 0 && <span className="ml-auto font-mono text-[10px]">{c.id}</span>}
+                  {ri > 0 && <span className="ml-auto font-mono text-[11px]">{c.id}</span>}
                 </div>
 
                 {c.thesis !== c.narrative && (
@@ -331,7 +331,7 @@ export default async function TokenPage({
 function KV({ k, v }: { k: string; v: string }) {
   return (
     <div className="rounded-lg bg-codebg px-2.5 py-1.5">
-      <div className="text-[9.5px] tracking-wide text-muted">{k}</div>
+      <div className="text-[11px] tracking-wide text-muted">{k}</div>
       <div className="mt-0.5 font-mono text-[12px] font-semibold tabular-nums text-heading">{v}</div>
     </div>
   );

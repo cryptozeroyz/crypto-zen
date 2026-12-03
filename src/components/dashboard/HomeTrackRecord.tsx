@@ -102,8 +102,8 @@ export default function HomeTrackRecord({
                 </Link>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                   <span className="font-mono font-semibold uppercase">{call.symbol}</span>
-                  <span className="rounded-full border border-line px-1.5 py-px font-mono text-[10px]">{call.chain}</span>
-                  <span className={`rounded-full border px-1.5 py-px text-[10px] font-semibold ${STANCE_BADGE[call.stance]}`}>
+                  <span className="rounded-full border border-line px-1.5 py-px font-mono text-[11px]">{call.chain}</span>
+                  <span className={`rounded-full border px-1.5 py-px text-[11px] font-semibold ${STANCE_BADGE[call.stance]}`}>
                     {stanceLabel(call.stance, tr)}
                   </span>
                 </div>
@@ -113,11 +113,11 @@ export default function HomeTrackRecord({
             {/* 判断时间 + 判断以来表现（最醒目） */}
             <div className="mt-3 flex items-end justify-between gap-2">
               <div>
-                <div className="text-[10px] tracking-wide text-muted">{tr.calledAt}</div>
+                <div className="text-[11px] tracking-wide text-muted">{tr.calledAt}</div>
                 <div className="mt-0.5 text-[13px] font-semibold tabular-nums text-heading">
                   {fmtCalledAt(call.calledAt)}
                 </div>
-                <div className="mt-0.5 text-[10.5px] tabular-nums text-muted">
+                <div className="mt-0.5 text-[11px] tabular-nums text-muted">
                   {formatPrice(call.priceAtCall)}
                   <span aria-hidden="true"> · </span>M{formatMcap(call.mcapAtCall)}
                 </div>
@@ -137,9 +137,9 @@ export default function HomeTrackRecord({
                 ) : (
                   <div className="text-lg font-bold text-muted">—</div>
                 )}
-                <div className="mt-1 text-[10px] tracking-wide text-muted">{tr.performance}</div>
+                <div className="mt-1 text-[11px] tracking-wide text-muted">{tr.performance}</div>
                 {curPrice !== undefined && !outcome && (
-                  <div className="mt-0.5 font-mono text-[10.5px] tabular-nums text-muted">
+                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-muted">
                     现价 {formatPrice(curPrice)}
                   </div>
                 )}
@@ -152,7 +152,7 @@ export default function HomeTrackRecord({
                     const pnl = (curPrice / (call.disclosure.entryPrice as number) - 1) * 100;
                     return (
                       <div
-                        className={`mt-0.5 text-[10.5px] font-semibold tabular-nums ${
+                        className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
                           pnl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
                         }`}
                         title={`${tr.positionPnl} · 成本 ${formatPrice(call.disclosure.entryPrice as number)}`}
@@ -168,17 +168,17 @@ export default function HomeTrackRecord({
             {/* 状态/结论 + 披露标签 */}
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               {outcome ? (
-                <span className={`rounded-full border px-2 py-px text-[10.5px] font-bold ${VERDICT_BADGE[outcome.verdict]}`}>
+                <span className={`rounded-full border px-2 py-px text-[11px] font-bold ${VERDICT_BADGE[outcome.verdict]}`}>
                   {verdictLabel(outcome.verdict, tr)}
                 </span>
               ) : (
-                <span className="rounded-full border border-line px-2 py-px text-[10.5px] font-semibold text-muted">
+                <span className="rounded-full border border-line px-2 py-px text-[11px] font-semibold text-muted">
                   {status === "expired" ? tr["status.expired"] : tr["status.open"]}
                 </span>
               )}
               <DisclosureBadges record={{ call, updates, outcome }} labels={disclosureLabelsOf(tr)} />
               {call.isHistorical && (
-                <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-px text-[10px] text-amber-700 dark:text-amber-400">
+                <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-px text-[11px] text-amber-700 dark:text-amber-400">
                   ⚑ {tr.historical}
                 </span>
               )}
@@ -186,7 +186,7 @@ export default function HomeTrackRecord({
 
             {/* 判断依据（=thesis） */}
             <div className="mt-3 border-t border-dashed border-[#2a2230]/25 pt-3">
-              <div className="text-[10px] tracking-wide text-muted">✦ {tr.source}</div>
+              <div className="text-[11px] tracking-wide text-muted">✦ {tr.source}</div>
               <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#2a2230]/85">
                 {call.thesis}
               </p>
@@ -196,7 +196,7 @@ export default function HomeTrackRecord({
             <div className="mt-3 border-t border-dashed border-[#2a2230]/25 pt-3">
               {lastUpdate ? (
                 <>
-                  <div className="text-[10px] tracking-wide text-muted">
+                  <div className="text-[11px] tracking-wide text-muted">
                     ✎ {tr.updates} · {fmtCalledAt(lastUpdate.at)}
                   </div>
                   <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#2a2230]/85">
@@ -206,7 +206,7 @@ export default function HomeTrackRecord({
                 </>
               ) : (
                 <>
-                  <div className="text-[10px] tracking-wide text-muted">✎ {tr.updates} · —</div>
+                  <div className="text-[11px] tracking-wide text-muted">✎ {tr.updates} · —</div>
                   <p className="mt-1 font-serif text-[12.5px] italic text-muted/80">
                     {tr.noUpdates}
                   </p>

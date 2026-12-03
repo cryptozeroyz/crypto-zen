@@ -57,7 +57,7 @@ export default function FeedbackWidget({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-4 text-[11px] text-muted underline decoration-dotted underline-offset-2 transition-colors hover:text-accent"
+        className="mt-4 text-[11px] text-muted underline decoration-dotted underline-offset-2 transition-colors hover:text-accent-deep"
       >
         {labels.entry}
       </button>
@@ -83,7 +83,7 @@ export default function FeedbackWidget({
                 type="button"
                 onClick={() => setKind(k)}
                 className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
-                  kind === k ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"
+                  kind === k ? "border-accent font-bold text-accent-deep" : "border-line text-muted hover:text-heading"
                 }`}
               >
                 {label}
@@ -110,7 +110,7 @@ export default function FeedbackWidget({
               type="button"
               disabled={state === "sending" || message.trim().length < 5}
               onClick={submit}
-              className="rounded-lg bg-accent px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-deep disabled:opacity-50"
+              className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-50"
             >
               {state === "sending" ? labels.sending : labels.submit}
             </button>

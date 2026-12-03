@@ -11,7 +11,7 @@
   --card: #ffffff;
   --text: #453c4e;
   --heading: #2a2230;
-  --muted: #857a8a;
+  --muted: #746977; /* HIG 对比度修正：3.69→4.71:1（同色相加深，仅浅色模式） */
   --line: rgba(42, 34, 48, 0.16);
   --code-bg: #efe9e1;
 }

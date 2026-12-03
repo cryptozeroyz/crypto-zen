@@ -46,7 +46,7 @@ export default function ArticleCard({ post, locale, t }: ArticleCardProps) {
       <div className="flex flex-1 flex-col p-4">
         <time
           dateTime={post.date}
-          className="text-[10px] tracking-[.2em] tabular-nums text-[#ff5b3a] font-bold"
+          className="text-[11px] tracking-[.2em] tabular-nums text-[#ff5b3a] font-bold"
         >
           {formatDate(post.date, locale)}
         </time>

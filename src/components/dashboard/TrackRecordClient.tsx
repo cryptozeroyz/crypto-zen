@@ -142,7 +142,7 @@ export default function TrackRecordClient({
           <button
             type="button"
             onClick={() => { setStatus("all"); setVerdict("all"); setNarrative("all"); setChain("all"); }}
-            className="text-accent underline-offset-2 hover:underline dark:text-accent-mint"
+            className="text-accent-deep underline-offset-2 hover:underline dark:text-accent-deep-mint"
           >
             {tr.clear}
           </button>
@@ -167,7 +167,7 @@ export default function TrackRecordClient({
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
-            className="rounded-full border border-line bg-card px-4 py-1.5 text-muted transition-colors hover:border-accent hover:text-accent disabled:opacity-40 dark:hover:text-accent-mint"
+            className="rounded-full border border-line bg-card px-4 py-1.5 text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-40 dark:hover:text-accent-deep-mint"
           >
             {tr.prev}
           </button>
@@ -176,7 +176,7 @@ export default function TrackRecordClient({
             type="button"
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded-full border border-line bg-card px-4 py-1.5 text-muted transition-colors hover:border-accent hover:text-accent disabled:opacity-40 dark:hover:text-accent-mint"
+            className="rounded-full border border-line bg-card px-4 py-1.5 text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-40 dark:hover:text-accent-deep-mint"
           >
             {tr.next}
           </button>
@@ -250,23 +250,23 @@ function CallRow({
             <div className="truncate text-xs text-muted">
               <span className="font-mono uppercase">{call.symbol}</span>
               <span aria-hidden="true"> · </span>
-              <span className="rounded-full border border-line px-1.5 py-px font-mono text-[10px]">{call.chain}</span>
+              <span className="rounded-full border border-line px-1.5 py-px font-mono text-[11px]">{call.chain}</span>
             </div>
           </div>
         </div>
 
         {/* 判断时间 + stance */}
         <div className="w-[130px]">
-          <div className="text-[10px] tracking-wide text-muted">{tr.calledAt}</div>
+          <div className="text-[11px] tracking-wide text-muted">{tr.calledAt}</div>
           <div className="mt-0.5 text-xs tabular-nums text-heading">{fmtCalledAt(call.calledAt)}</div>
-          <span className={`mt-1 inline-block rounded-full border px-2 py-px text-[10.5px] font-semibold ${STANCE_BADGE[call.stance]}`}>
+          <span className={`mt-1 inline-block rounded-full border px-2 py-px text-[11px] font-semibold ${STANCE_BADGE[call.stance]}`}>
             {stanceLabel(call.stance, tr)}
           </span>
         </div>
 
         {/* 市值变化 + 表现 */}
         <div className="w-[170px]">
-          <div className="text-[10px] tracking-wide text-muted">{tr.mcapJourney}</div>
+          <div className="text-[11px] tracking-wide text-muted">{tr.mcapJourney}</div>
           <div className="mt-0.5 text-xs tabular-nums text-heading">
             {formatMcap(call.mcapAtCall)}<span aria-hidden="true"> → </span>
             {curMcap ? formatMcap(curMcap) : "—"}
@@ -306,7 +306,7 @@ function CallRow({
             </span>
           )}
           {record.call.isHistorical && (
-            <span className="mt-1 block text-[10px] text-muted">⚑ {tr.historical}</span>
+            <span className="mt-1 block text-[11px] text-muted">⚑ {tr.historical}</span>
           )}
         </div>
 
@@ -321,7 +321,7 @@ function CallRow({
 
 export function DisclosureBadges({ record, labels }: { record: CallRecord; labels: DisclosureLabels }) {
   const d = record.call.disclosure;
-  const base = "rounded-full border px-2 py-px text-[10px] font-medium ";
+  const base = "rounded-full border px-2 py-px text-[11px] font-medium ";
   const posText =
     d.position === "holding"
       ? labels.holding

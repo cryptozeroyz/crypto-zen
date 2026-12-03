@@ -221,7 +221,7 @@ export default function NewsBoard({
                         {it.coins.slice(0, 4).map((c) => (
                           <span
                             key={c}
-                            className="rounded-full border border-line px-1.5 py-px font-mono text-[10px]"
+                            className="rounded-full border border-line px-1.5 py-px font-mono text-[11px]"
                           >
                             {c}
                           </span>

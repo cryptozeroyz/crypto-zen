@@ -169,7 +169,7 @@ export default function ResearchHub({
           <div className="flex flex-wrap gap-1.5 border-b border-line px-3 py-2">
             {(["all", "open", "expired", "closed"] as const).map((f) => (
               <button key={f} type="button" onClick={() => setFilter(f)}
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${filter === f ? "border-accent font-semibold text-accent dark:text-accent-mint" : "border-line text-muted hover:text-heading"}`}>
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${filter === f ? "border-accent font-semibold text-accent-deep dark:text-accent-deep-mint" : "border-line text-muted hover:text-heading"}`}>
                 {f === "all" ? "全部" : STATUS_ZH[f]} {filterCount(f)}
               </button>
             ))}
@@ -189,7 +189,7 @@ export default function ResearchHub({
                   <CoinLogo record={r} imageUrl={p?.imageUrl} size={32} />
                   <span className="min-w-0 flex-1">
                     <b className="block truncate text-[13px] text-heading">{r.call.tokenName}</b>
-                    <span className="text-[10.5px] text-muted">
+                    <span className="text-[11px] text-muted">
                       {r.call.calledAt.slice(5, 10)} · {STATUS_ZH[st]}
                       {r.updates.length > 0 && ` · ${r.updates.length}更新`}
                     </span>
@@ -208,7 +208,7 @@ export default function ResearchHub({
               className={`flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs ${selectedId === "orphans" ? "bg-accent/5 shadow-[inset_3px_0_0_var(--color-accent)]" : "hover:bg-line/30"}`}>
               <span className="text-base">📝</span>
               <span className="flex-1 text-muted">未关联日志</span>
-              <span className="rounded-full bg-codebg px-2 py-px font-mono text-[10px] text-muted">{orphans.length}</span>
+              <span className="rounded-full bg-codebg px-2 py-px font-mono text-[11px] text-muted">{orphans.length}</span>
             </button>
           </div>
         </aside>
@@ -279,7 +279,7 @@ function QuickBar({
         className={`${input} font-mono`}
       />
       <button type="button" onClick={() => void go()} disabled={busy}
-        className="shrink-0 rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent disabled:opacity-50">
+        className="shrink-0 rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-50">
         ⚡ 抓取并定位
       </button>
       <button type="button" onClick={() => onNew(ca.trim())}
@@ -316,14 +316,14 @@ function CoinWorkspace({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="font-serif text-[22px] font-bold text-[#5c2a52]">{call.tokenName}</h2>
-            <span className="rounded-full border border-line px-2 py-px text-[10.5px] font-semibold text-muted">{STANCE_ZH[call.stance]}</span>
+            <span className="rounded-full border border-line px-2 py-px text-[11px] font-semibold text-muted">{STANCE_ZH[call.stance]}</span>
             {outcome && (
-              <span className={`rounded-full border px-2 py-px text-[10.5px] font-bold ${outcome.verdict === "correct" ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-400" : outcome.verdict === "wrong" ? "border-red-500/40 text-red-700 dark:text-red-400" : "border-amber-500/40 text-amber-700 dark:text-amber-400"}`}>
+              <span className={`rounded-full border px-2 py-px text-[11px] font-bold ${outcome.verdict === "correct" ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-400" : outcome.verdict === "wrong" ? "border-red-500/40 text-red-700 dark:text-red-400" : "border-amber-500/40 text-amber-700 dark:text-amber-400"}`}>
                 {VERDICT_ZH[outcome.verdict]}
               </span>
             )}
             {!outcome && (
-              <span className="rounded-full border border-line px-2 py-px text-[10.5px] text-muted">{STATUS_ZH[status]}</span>
+              <span className="rounded-full border border-line px-2 py-px text-[11px] text-muted">{STATUS_ZH[status]}</span>
             )}
           </div>
           <p className="mt-0.5 text-[11px] text-muted">
@@ -336,7 +336,7 @@ function CoinWorkspace({
             <div className={`font-mono text-[24px] font-bold leading-none tabular-nums ${perf >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
               {perf >= 0 ? "+" : ""}{perf.toFixed(1)}%
             </div>
-            <div className="mt-1 text-[10px] text-muted">判断以来{price && !outcome ? ` · 现价 $${price.priceUsd}` : ""}</div>
+            <div className="mt-1 text-[11px] text-muted">判断以来{price && !outcome ? ` · 现价 $${price.priceUsd}` : ""}</div>
           </div>
         )}
       </div>
@@ -345,7 +345,7 @@ function CoinWorkspace({
       <div className="mt-4 flex gap-1 border-b border-line">
         {([["call", "判断 · Call"], ["journal", `快记 · ${journals.length}`], ["position", "持仓 · Position"]] as const).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setSub(k)}
-            className={`-mb-px border-b-2 px-4 py-2 text-[13px] transition-colors ${sub === k ? "border-accent font-bold text-accent dark:text-accent-mint" : "border-transparent text-muted hover:text-heading"}`}>
+            className={`-mb-px border-b-2 px-4 py-2 text-[13px] transition-colors ${sub === k ? "border-accent font-bold text-accent-deep dark:text-accent-deep-mint" : "border-transparent text-muted hover:text-heading"}`}>
             {l}
           </button>
         ))}
@@ -515,7 +515,7 @@ function CallPane({ record, related, onChanged, onError }: { record: CallRecord;
             {related.map((r) => (
               <li key={r.slug}>
                 <a href={`/zh/writing/${r.slug}`} target="_blank" rel="noopener noreferrer"
-                  className="text-accent underline-offset-2 hover:underline dark:text-accent-mint">
+                  className="text-accent-deep underline-offset-2 hover:underline dark:text-accent-deep-mint">
                   {r.title}
                 </a>
               </li>
@@ -562,7 +562,7 @@ function CallPane({ record, related, onChanged, onError }: { record: CallRecord;
           </>
         )}
         <button type="button" onClick={() => void genAi()} disabled={aiBusy}
-          className="rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent disabled:opacity-50">
+          className="rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-50">
           {aiBusy ? "⏳ 生成中（约 30 秒）…" : "⚡ AI 快速研报"}
         </button>
         {!outcome && <span className="ml-auto text-[11px] text-muted">改错只能追加「论点修正」，不能改写原判断</span>}
@@ -585,7 +585,7 @@ function CallPane({ record, related, onChanged, onError }: { record: CallRecord;
                   {aiSaving ? "保存中…" : "💾 存为快记 + 文章草稿"}
                 </button>
                 <button type="button" onClick={() => void genAi()} disabled={aiBusy}
-                  className="rounded-lg border border-line px-4 py-1.5 text-xs text-muted hover:border-accent hover:text-accent">
+                  className="rounded-lg border border-line px-4 py-1.5 text-xs text-muted hover:border-accent hover:text-accent-deep">
                   ↻ 重新生成
                 </button>
               </div>
@@ -632,7 +632,7 @@ function CallPane({ record, related, onChanged, onError }: { record: CallRecord;
 function KV({ k, v }: { k: string; v: string }) {
   return (
     <div className="rounded-lg bg-codebg px-2.5 py-1.5">
-      <small className="block text-[9.5px] text-muted">{k}</small>
+      <small className="block text-[11px] text-muted">{k}</small>
       <b className="font-mono text-[12px] text-heading">{v}</b>
     </div>
   );
@@ -644,7 +644,7 @@ function TlEvent({ kind, at, price, children }: { kind: string; at: string; pric
     <div className="relative">
       <span className="absolute -left-5 top-1.5 h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true" />
       <div className="rounded-lg border border-line px-3 py-2">
-        <div className="text-[10.5px] text-muted">
+        <div className="text-[11px] text-muted">
           <b className="text-heading">{kind}</b> · {at.slice(0, 16)}
           {price !== undefined && <span className="ml-1.5 font-mono">@${price}</span>}
         </div>
@@ -712,9 +712,9 @@ function JournalPane({ record, journals, onChanged, onError }: { record: CallRec
         <div className="space-y-2.5">
           {journals.map((j) => (
             <div key={j.id} className="rounded-xl border border-line bg-white px-4 py-3">
-              <div className="flex items-center gap-2 text-[10.5px] text-muted">
+              <div className="flex items-center gap-2 text-[11px] text-muted">
                 <b className="text-heading">{j.date}</b>
-                {j.tags.map((t) => <span key={t} className="rounded-full bg-codebg px-1.5 py-px text-[10px]">{t}</span>)}
+                {j.tags.map((t) => <span key={t} className="rounded-full bg-codebg px-1.5 py-px text-[11px]">{t}</span>)}
                 <button type="button" onClick={() => void del(j.id)} className="ml-auto text-red-600 hover:underline dark:text-red-400">删除</button>
               </div>
               {j.title && <p className="mt-1 text-[13px] font-semibold text-heading">{j.title}</p>}
@@ -885,10 +885,10 @@ function OrphanPanel({
         <div className="mt-4 space-y-2.5">
           {orphans.map((j) => (
             <div key={j.id} className="rounded-xl border border-line bg-white px-4 py-3">
-              <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-muted">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted">
                 <b className="text-heading">{j.date}</b>
                 <span className="font-mono">[{j.tokens.join(", ") || "无tokens"}]</span>
-                {j.tags.map((t) => <span key={t} className="rounded-full bg-codebg px-1.5 py-px text-[10px]">{t}</span>)}
+                {j.tags.map((t) => <span key={t} className="rounded-full bg-codebg px-1.5 py-px text-[11px]">{t}</span>)}
               </div>
               {j.title && <p className="mt-1 text-[13px] font-semibold text-heading">{j.title}</p>}
               <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-heading">{j.body}</p>
@@ -897,7 +897,7 @@ function OrphanPanel({
                   <option value="">挂到…</option>
                   {records.map((r) => <option key={r.call.id} value={r.call.id}>{r.call.symbol} · {r.call.tokenName}</option>)}
                 </select>
-                <button type="button" onClick={() => void attach(j)} className="rounded-lg border border-line px-3 py-1.5 text-muted hover:border-accent hover:text-accent">认领</button>
+                <button type="button" onClick={() => void attach(j)} className="rounded-lg border border-line px-3 py-1.5 text-muted hover:border-accent hover:text-accent-deep">认领</button>
                 <button type="button" onClick={() => void del(j.id)} className="ml-auto text-red-600 hover:underline dark:text-red-400">删除</button>
               </div>
             </div>
@@ -1083,7 +1083,7 @@ function NewCallForm({ initialCa = "", onDone, onError }: { initialCa?: string; 
         <div><label className={label}>判断时市值 *</label>
           <input value={f.mcapAtCall} onChange={(e) => set("mcapAtCall", e.target.value)} className={`${input} font-mono`} required /></div>
         <div className="flex items-end gap-2 pb-0.5">
-          <button type="button" onClick={() => void fetchInfo()} className="rounded-lg border border-line px-3 py-2 text-xs text-muted hover:border-accent hover:text-accent">⚡ 重新识别</button>
+          <button type="button" onClick={() => void fetchInfo()} className="rounded-lg border border-line px-3 py-2 text-xs text-muted hover:border-accent hover:text-accent-deep">⚡ 重新识别</button>
           <label className="flex items-center gap-1 text-xs text-muted">
             <input type="checkbox" checked={f.manualPrice} onChange={(e) => set("manualPrice", e.target.checked)} /> 价格手填
           </label>
@@ -1191,7 +1191,7 @@ function UpdateForm({ callId, onDone, onError }: { callId: string; onDone: () =>
         )}
       </div>
       <textarea value={content} rows={2} onChange={(e) => setContent(e.target.value)} className={input} required placeholder="内容" />
-      <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-1.5 text-xs font-medium text-white hover:bg-accent-deep disabled:opacity-60">
+      <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-60">
         {busy ? "保存中…" : "追加 Update"}
       </button>
     </form>
@@ -1338,7 +1338,7 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: ()
         </select>
         <input type="datetime-local" value={closedAt} onChange={(e) => setClosedAt(e.target.value)} className={`${input} w-auto`} required />
         <input value={priceAtClose} onChange={(e) => setPriceAtClose(e.target.value)} placeholder="结束价格 *" className={`${input} w-36 font-mono`} required />
-        <button type="button" onClick={() => void fetchClose()} className="rounded-lg border border-line px-3 py-2 text-xs text-muted hover:border-accent hover:text-accent">⚡ 现价</button>
+        <button type="button" onClick={() => void fetchClose()} className="rounded-lg border border-line px-3 py-2 text-xs text-muted hover:border-accent hover:text-accent-deep">⚡ 现价</button>
         <label className="flex items-center gap-1 text-xs text-muted">
           <input type="checkbox" checked={manual} onChange={(e) => setManual(e.target.checked)} /> 手填
         </label>
@@ -1346,7 +1346,7 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: ()
       <div className="flex flex-wrap items-center gap-2">
         <input value={maxMcap} onChange={(e) => setMaxMcap(e.target.value)} placeholder="判断后最高市值 *" className={`${input} w-44 font-mono`} required />
         <input value={minMcap} onChange={(e) => setMinMcap(e.target.value)} placeholder="判断后最低市值 *" className={`${input} w-44 font-mono`} required />
-        <button type="button" onClick={() => void fetchMaxMin()} className="rounded-lg border border-line px-3 py-2 text-xs text-muted hover:border-accent hover:text-accent">⚡ 从 K 线计算</button>
+        <button type="button" onClick={() => void fetchMaxMin()} className="rounded-lg border border-line px-3 py-2 text-xs text-muted hover:border-accent hover:text-accent-deep">⚡ 从 K 线计算</button>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
         <label className="flex items-center gap-1">
@@ -1358,7 +1358,7 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: ()
         </select>
       </div>
       <textarea value={lessons} rows={2} onChange={(e) => setLessons(e.target.value)} className={input} required placeholder="经验教训 *" />
-      <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-1.5 text-xs font-medium text-white hover:bg-accent-deep disabled:opacity-60">
+      <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-60">
         {busy ? "保存中…" : "确认复盘（记录冻结）"}
       </button>
     </form>

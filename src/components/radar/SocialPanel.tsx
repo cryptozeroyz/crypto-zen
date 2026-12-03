@@ -31,8 +31,8 @@ export default function SocialPanel({
     <section className="mt-6 rounded-xl border border-line bg-white/60 p-5 dark:bg-white/[0.03]" aria-label={sx.title}>
       <div className="flex flex-wrap items-baseline gap-2">
         <h2 className="text-sm font-bold text-heading">{sx.title}</h2>
-        {social.algo && <span className="font-mono text-[10px] text-muted">{social.algo}</span>}
-        <span className="ml-auto text-[10px] text-muted">
+        {social.algo && <span className="font-mono text-[11px] text-muted">{social.algo}</span>}
+        <span className="ml-auto text-[11px] text-muted">
           {updatedMin < 1 ? sx.justNow : `${updatedMin} ${sx.minAgo}`}
         </span>
       </div>
@@ -47,35 +47,35 @@ export default function SocialPanel({
         <>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
             <div className="rounded-lg border border-line/60 p-3">
-              <p className="text-[10px] text-muted">{sx.score}</p>
+              <p className="text-[11px] text-muted">{sx.score}</p>
               <p className="mt-0.5 text-xl font-bold tabular-nums text-heading">{social.score.toFixed(1)}</p>
             </div>
             <div className="rounded-lg border border-line/60 p-3">
-              <p className="text-[10px] text-muted">{sx.m1} / {sx.m24} / {sx.m7d}</p>
+              <p className="text-[11px] text-muted">{sx.m1} / {sx.m24} / {sx.m7d}</p>
               <p className="mt-0.5 text-sm font-bold tabular-nums text-heading">
                 {social.mentions1h} / {social.mentions24h} / {social.mentions7d}
               </p>
             </div>
             <div className="rounded-lg border border-line/60 p-3">
-              <p className="text-[10px] text-muted">{sx.momentum}</p>
+              <p className="text-[11px] text-muted">{sx.momentum}</p>
               <p className={`mt-0.5 text-sm font-bold tabular-nums ${(social.momentum24h ?? 0) >= 0 ? "text-emerald-600" : "text-red-500"}`}>
                 {social.momentum24h === null ? "—" : `${social.momentum24h >= 0 ? "+" : ""}${Math.round(social.momentum24h * 100)}%`}
               </p>
             </div>
             <div className="rounded-lg border border-line/60 p-3">
-              <p className="text-[10px] text-muted">{sx.breadth}</p>
+              <p className="text-[11px] text-muted">{sx.breadth}</p>
               <p className="mt-0.5 text-sm font-bold tabular-nums text-heading">
                 {social.communities} {sx.communitiesUnit} · {social.platforms} {sx.platformsUnit}
               </p>
             </div>
             <div className="col-span-2 rounded-lg border border-line/60 p-3 sm:col-span-1">
-              <p className="text-[10px] text-muted">{sx.trend}</p>
+              <p className="text-[11px] text-muted">{sx.trend}</p>
               <div className="mt-1"><Sparkline points={social.series} width={90} height={24} /></div>
             </div>
           </div>
           {/* 来源覆盖率 */}
           {social.coverage.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[10.5px] text-muted">
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted">
               <span>{sx.coverage}:</span>
               {social.coverage.map((c) => (
                 <span key={c.platform} className="flex items-center gap-1">
