@@ -372,12 +372,14 @@ export interface RotationRow {
   name_zh: string;
   heat: number;
   lifecycle: Lifecycle;
+  /** 24h 成交量（气泡大小） */
+  volume24h: number;
   d1: number | null;
   d3: number | null;
   d7: number | null;
 }
 
-export function getRotationMatrix(limit = 12): RotationRow[] {
+export function getRotationMatrix(limit = 16): RotationRow[] {
   return memo(
     `rotation:${limit}`,
     () => {
@@ -385,7 +387,7 @@ export function getRotationMatrix(limit = 12): RotationRow[] {
       const now = Math.floor(Date.now() / 1000);
       const rows = db
         .prepare(
-          `SELECT n.slug, n.name_en, n.name_zh, h.heat, h.lifecycle,
+          `SELECT n.slug, n.name_en, n.name_zh, h.heat, h.lifecycle, h.volume_24h,
                   (SELECT h1.heat FROM narrative_heat_snapshots h1 WHERE h1.narrative_id = h.narrative_id AND h1.ts <= ? ORDER BY h1.ts DESC LIMIT 1) AS h1d,
                   (SELECT h3.heat FROM narrative_heat_snapshots h3 WHERE h3.narrative_id = h.narrative_id AND h3.ts <= ? ORDER BY h3.ts DESC LIMIT 1) AS h3d,
                   (SELECT h7.heat FROM narrative_heat_snapshots h7 WHERE h7.narrative_id = h.narrative_id AND h7.ts <= ? ORDER BY h7.ts DESC LIMIT 1) AS h7d
@@ -397,7 +399,7 @@ export function getRotationMatrix(limit = 12): RotationRow[] {
         )
         .all(now - 86400, now - 3 * 86400, now - 7 * 86400, limit) as Array<{
         slug: string; name_en: string; name_zh: string; heat: number; lifecycle: Lifecycle;
-        h1d: number | null; h3d: number | null; h7d: number | null;
+        volume_24h: number | null; h1d: number | null; h3d: number | null; h7d: number | null;
       }>;
       const delta = (cur: number, prev: number | null) =>
         prev === null ? null : Math.round((cur - prev) * 10) / 10;
@@ -407,6 +409,7 @@ export function getRotationMatrix(limit = 12): RotationRow[] {
         name_zh: r.name_zh,
         heat: r.heat,
         lifecycle: r.lifecycle,
+        volume24h: r.volume_24h ?? 0,
         d1: delta(r.heat, r.h1d),
         d3: delta(r.heat, r.h3d),
         d7: delta(r.heat, r.h7d),
