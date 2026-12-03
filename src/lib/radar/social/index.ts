@@ -26,6 +26,9 @@ import {
   makeMockAdapter,
   rssAdapter,
 } from "./adapters";
+import { extractAddresses } from "./match";
+import { computeSocialScores } from "./score";
+import { bumpCandidateSource, refreshCandidates } from "./emerging";
 import type { SocialSourceAdapter } from "./types";
 
 /** TG 平台需要人工白名单（不自动登记社区）；其余公开源自动登记 */
@@ -57,6 +60,8 @@ export interface SocialRunStats {
   sources: Record<string, { ok: boolean; items: number; matched: number; error?: string }>;
   mentionsNew: number;
   durationMs: number;
+  score?: { narratives: number; ok: number; collecting: number; na: number };
+  candidates?: { tracked: number; qualified: number };
 }
 
 export async function runSocialCollect(
@@ -106,6 +111,14 @@ export async function runSocialCollect(
       });
 
       let matched = 0;
+      let burstCapped = 0;
+      const hourTs = now - (now % 3600);
+      /* 爆发截断：单社区单小时总命中 > 200 后停止计数（防灌水顶爆分数） */
+      const communityHourCount = new Map<number, number>();
+      const authorCapStmt = db.prepare(
+        `SELECT COUNT(*) n FROM social_mentions
+         WHERE author_hash = ? AND community_id = ? AND narrative_id = ? AND fetched_at >= ?`
+      );
       db.transaction(() => {
         for (const m of raw) {
           if (!m.text || !m.externalId) continue;
@@ -118,19 +131,38 @@ export async function runSocialCollect(
           );
           if (communityDbId === null) continue; // 未授权社区：丢弃
           const hits = matchNarratives(m.text, rules);
-          if (hits.length === 0) continue;
+          if (hits.length === 0) {
+            /* 未匹配叙事：CA 强信号进入新叙事候选（仅地址本身，不含原文） */
+            for (const ca of extractAddresses(m.text).slice(0, 3)) {
+              bumpCandidateSource(db, ca, name, now);
+            }
+            continue;
+          }
           const day = new Date(now * 1000).toISOString().slice(0, 10);
+          const aHash = authorHash(name, m.authorRaw, day);
           for (const hit of hits) {
+            /* 刷屏抑制：同作者同社区同叙事 1 小时最多计 3 次 */
+            if (aHash) {
+              const c = (authorCapStmt.get(aHash, communityDbId, hit.narrativeId, hourTs) as { n: number }).n;
+              if (c >= 3) continue;
+            }
+            /* 爆发截断 */
+            const cc = communityHourCount.get(communityDbId) ?? 0;
+            if (cc >= 200) {
+              burstCapped++;
+              continue;
+            }
             const inserted = storeMention(db, m, name, communityDbId, hit.narrativeId, hit.term, now);
             if (inserted) {
               matched++;
-              bumpHourly(db, hit.narrativeId, name, m.publishedAt, authorHash(name, m.authorRaw, day), communityDbId);
+              communityHourCount.set(communityDbId, cc + 1);
+              bumpHourly(db, hit.narrativeId, name, m.publishedAt, aHash, communityDbId);
             }
           }
         }
       })();
 
-      stats.sources[name] = { ok: true, items: raw.length, matched };
+      stats.sources[name] = { ok: true, items: raw.length, matched, ...(burstCapped > 0 ? { burstCapped } : {}) } as never;
       stats.mentionsNew += matched;
       logIngest(db, { source: `social-${name}`, items: matched, ok: true, durationMs: Date.now() - t0 });
       await trackSocialFailure(db, name, true);
@@ -140,6 +172,18 @@ export async function runSocialCollect(
       logIngest(db, { source: `social-${name}`, items: 0, ok: false, error: msg, durationMs: Date.now() - t0 });
       await trackSocialFailure(db, name, false, msg);
     }
+  }
+
+  /* Social Score 快照 + 候选刷新（每轮；30 分钟对齐幂等） */
+  try {
+    const t0 = Date.now();
+    const sc = computeSocialScores(db, now);
+    const cand = refreshCandidates(db, now);
+    logIngest(db, { source: "social-score", items: sc.ok, ok: true, durationMs: Date.now() - t0 });
+    stats.score = sc;
+    stats.candidates = cand;
+  } catch (e) {
+    logIngest(db, { source: "social-score", items: 0, ok: false, error: String(e).slice(0, 200) });
   }
 
   /* 保留期清理：每日一次（复用 kv 记时） */

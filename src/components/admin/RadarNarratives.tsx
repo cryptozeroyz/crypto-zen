@@ -29,6 +29,15 @@ const LIFECYCLE_ZH: Record<string, string> = {
 
 const EMPTY_FORM = { slug: "", name_en: "", name_zh: "", category: "other", keywords: "" };
 
+interface CandidateRow {
+  id: number;
+  term: string;
+  kind: string;
+  sources_json: string;
+  communities: number;
+  status: string;
+}
+
 export default function RadarNarratives() {
   const [list, setList] = useState<NarrativeRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,6 +45,7 @@ export default function RadarNarratives() {
   const [editing, setEditing] = useState<number | null>(null);
   const [form, setForm] = useState({ ...EMPTY_FORM, status: "active" });
   const [creating, setCreating] = useState(false);
+  const [candidates, setCandidates] = useState<CandidateRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [summaryBusy, setSummaryBusy] = useState<number | null>(null);
 
@@ -64,6 +74,9 @@ export default function RadarNarratives() {
       if (!j.ok) throw new Error(j.message || "加载失败");
       setList(j.narratives);
       setError("");
+      const cr = await fetch("/api/admin/radar/candidates", { cache: "no-store" });
+      const cj = await cr.json();
+      if (cj.ok) setCandidates(cj.candidates);
     } catch (e) {
       setError(String(e instanceof Error ? e.message : e));
     } finally {
@@ -188,6 +201,68 @@ export default function RadarNarratives() {
           </button>
         )}
       </div>
+
+      {/* Emerging Candidates：跨社区高频出现的未归属合约地址 */}
+      {candidates.filter((c) => c.status !== "rejected").length > 0 && (
+        <div className="rounded-xl border border-line bg-white/60 p-4">
+          <h2 className="text-sm font-bold text-heading">
+            新叙事候选（社交中发现的高频合约地址）
+          </h2>
+          <p className="mt-1 text-[11px] text-muted">
+            跨 ≥2 平台高频出现、但不属于任何现有叙事的 CA。「转正」自动创建叙事并配好匹配规则。
+          </p>
+          <div className="mt-3 space-y-2">
+            {candidates
+              .filter((c) => c.status !== "rejected")
+              .map((c) => {
+                let sources: Record<string, number> = {};
+                try { sources = JSON.parse(c.sources_json); } catch { /* */ }
+                return (
+                  <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line/60 px-3 py-2">
+                    <span className={`rounded-full border px-2 py-px text-[10px] font-bold ${c.status === "watching" ? "border-amber-400/60 text-amber-700" : c.status === "approved" ? "border-emerald-400/60 text-emerald-700" : "border-line text-muted"}`}>
+                      {c.status === "watching" ? "达标" : c.status === "approved" ? "已转正" : "观察中"}
+                    </span>
+                    <span className="font-mono text-xs text-heading">{c.term.slice(0, 24)}{c.term.length > 24 ? "…" : ""}</span>
+                    <span className="text-[10px] text-muted">
+                      {Object.entries(sources).map(([k, v]) => `${k}:${v}`).join(" · ")}
+                    </span>
+                    {c.status !== "approved" && (
+                      <span className="ml-auto flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const r = await fetch("/api/admin/radar/candidates", {
+                              method: "POST", headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action: "approve", id: c.id }),
+                            });
+                            const j = await r.json();
+                            if (j.ok) { alert(`已创建叙事 ${j.slug}`); await load(); } else alert(j.message || "失败");
+                          }}
+                          className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-700"
+                        >
+                          转正
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await fetch("/api/admin/radar/candidates", {
+                              method: "POST", headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ action: "reject", id: c.id }),
+                            });
+                            await load();
+                          }}
+                          className="rounded-lg border border-red-200 px-2.5 py-1 text-[11px] text-red-600 hover:bg-red-50"
+                        >
+                          拒绝
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      )}
 
       {/* 列表 */}
       <div className="overflow-x-auto rounded-xl border border-line">

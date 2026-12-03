@@ -1643,3 +1643,62 @@ export async function radarFeedbackPOST(req: Request) {
   radarDb().prepare("UPDATE feedback SET resolved = 1 WHERE id = ?").run(body.id);
   return NextResponse.json({ ok: true });
 }
+
+
+/* ---------------- V0.3：Emerging Candidates（新叙事候选） ---------------- */
+
+export async function radarCandidatesGET() {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const rows = radarDb()
+      .prepare(
+        "SELECT id, term, kind, sources_json, communities, first_seen, last_seen, status, narrative_id FROM emerging_candidates ORDER BY status = 'watching' DESC, last_seen DESC LIMIT 100"
+      )
+      .all();
+    return NextResponse.json({ ok: true, candidates: rows });
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}
+
+export async function radarCandidatesPOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  const body = (await req.json().catch(() => null)) as { action?: string; id?: number } | null;
+  if (!body?.id || !["approve", "reject"].includes(body.action ?? "")) return badRequest("参数不完整");
+  try {
+    const { radarDb } = await import("@/lib/radar/db");
+    const db = radarDb();
+    const cand = db.prepare("SELECT * FROM emerging_candidates WHERE id = ?").get(body.id) as
+      | { id: number; term: string; kind: string; status: string }
+      | undefined;
+    if (!cand) return badRequest("候选不存在");
+
+    if (body.action === "reject") {
+      db.prepare("UPDATE emerging_candidates SET status = 'rejected' WHERE id = ?").run(body.id);
+      return NextResponse.json({ ok: true });
+    }
+
+    /* 转正：创建叙事（名称=词条，可后台再改）+ 社交匹配规则（CA 进 token_addresses） */
+    const baseSlug =
+      cand.term.toLowerCase().replace(/^0x/, "ca-").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) ||
+      `cand-${cand.id}`;
+    let slug = baseSlug;
+    let n = 1;
+    while (db.prepare("SELECT id FROM narratives WHERE slug = ?").get(slug)) slug = `${baseSlug}-${++n}`;
+    const nid = db.transaction(() => {
+      db.prepare(
+        "INSERT INTO narratives (slug, name_en, name_zh, category, keywords) VALUES (?, ?, ?, 'other', ?)"
+      ).run(slug, cand.term, cand.term, cand.kind === "ca" ? "" : cand.term);
+      const id = (db.prepare("SELECT id FROM narratives WHERE slug = ?").get(slug) as { id: number }).id;
+      db.prepare(
+        "INSERT INTO social_match_rules (narrative_id, keywords, token_addresses) VALUES (?, ?, ?)"
+      ).run(id, cand.kind === "term" ? cand.term : "", cand.kind === "ca" ? cand.term : "");
+      db.prepare("UPDATE emerging_candidates SET status = 'approved', narrative_id = ? WHERE id = ?").run(id, body.id);
+      return id;
+    })();
+    return NextResponse.json({ ok: true, narrativeId: nid, slug });
+  } catch (e) {
+    return NextResponse.json({ ok: false, message: String(e).slice(0, 200) }, { status: 500 });
+  }
+}

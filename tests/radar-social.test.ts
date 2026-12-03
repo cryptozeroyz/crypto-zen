@@ -155,3 +155,123 @@ describe("purgeSocial 保留期", () => {
     expect((db.prepare("SELECT COUNT(*) n FROM social_purge_log").get() as { n: number }).n).toBe(1);
   });
 });
+
+/* ---------------- S3：Social Score 状态机 / 异常过滤 / 候选 ---------------- */
+
+describe("computeSocialScores 状态机", () => {
+  function seedSocial(db: ReturnType<typeof createRadarDb>, mentions7d: number, hoursAgo: number) {
+    seedNarrativesIfEmpty(db);
+    const nid = (db.prepare("SELECT id FROM narratives WHERE slug = 'ai-agents'").get() as { id: number }).id;
+    db.prepare("INSERT INTO social_communities (platform, external_id, display_name) VALUES ('hackernews', 'hn:global', 'HN')").run();
+    const firstTs = NOW - hoursAgo * 3600;
+    db.prepare(
+      "INSERT INTO social_mentions (platform, community_id, narrative_id, external_id, author_hash, matched_term, published_at, fetched_at) VALUES ('hackernews', 1, ?, 'seed1', 'h1', 'AI agent', ?, ?)"
+    ).run(nid, firstTs, firstTs);
+    /* 小时聚合：mentions7d 次分布在最近 24h */
+    db.prepare(
+      "INSERT INTO social_metrics_hourly (narrative_id, platform, hour_ts, mentions, unique_authors, communities) VALUES (?, 'hackernews', ?, ?, ?, 1)"
+    ).run(nid, NOW - (NOW % 3600), mentions7d, Math.min(mentions7d, 10));
+    /* 平台健康记录 */
+    db.prepare("INSERT INTO ingest_log (source, items, ok) VALUES ('social-hackernews', 10, 1)").run();
+    return nid;
+  }
+
+  it("7d 提及 <20 → collecting 且 score 为 NULL（N/A 不用 0 冒充）", async () => {
+    const { computeSocialScores } = await import("@/lib/radar/social/score");
+    const db = createRadarDb(":memory:");
+    seedSocial(db, 5, 72);
+    const r = computeSocialScores(db, NOW);
+    expect(r.collecting).toBeGreaterThanOrEqual(1);
+    const row = db.prepare("SELECT score, state FROM social_score_snapshots WHERE narrative_id = (SELECT id FROM narratives WHERE slug='ai-agents') ORDER BY ts DESC LIMIT 1").get() as any;
+    expect(row.state).toBe("collecting");
+    expect(row.score).toBeNull();
+  });
+
+  it("历史 <48h → collecting", async () => {
+    const { computeSocialScores } = await import("@/lib/radar/social/score");
+    const db = createRadarDb(":memory:");
+    seedSocial(db, 50, 10); // 首个提及仅 10 小时前
+    const r = computeSocialScores(db, NOW);
+    expect(r.collecting).toBeGreaterThanOrEqual(1);
+  });
+
+  it("样本充足 → ok 且 0-100 分 + factors 带 algo 版本；30 分钟对齐幂等", async () => {
+    const { computeSocialScores } = await import("@/lib/radar/social/score");
+    const db = createRadarDb(":memory:");
+    const nid = seedSocial(db, 80, 96);
+    const r1 = computeSocialScores(db, NOW);
+    expect(r1.ok).toBe(1);
+    const row = db.prepare("SELECT score, state, factors_json FROM social_score_snapshots WHERE narrative_id = ? ORDER BY ts DESC LIMIT 1").get(nid) as any;
+    expect(row.state).toBe("ok");
+    expect(row.score).toBeGreaterThanOrEqual(0);
+    expect(row.score).toBeLessThanOrEqual(100);
+    expect(JSON.parse(row.factors_json).algo).toBe("social-v0.1");
+    computeSocialScores(db, NOW + 60); // 同一 30 分钟窗口
+    const cnt = (db.prepare("SELECT COUNT(*) n FROM social_score_snapshots WHERE narrative_id = ?").get(nid) as any).n;
+    expect(cnt).toBe(1); // INSERT OR REPLACE 幂等
+  });
+
+  it("全部源故障 → n/a", async () => {
+    const { computeSocialScores } = await import("@/lib/radar/social/score");
+    const db = createRadarDb(":memory:");
+    seedSocial(db, 80, 96);
+    db.prepare("UPDATE ingest_log SET ok = 0 WHERE source = 'social-hackernews'").run();
+    const r = computeSocialScores(db, NOW);
+    expect(r.na).toBeGreaterThanOrEqual(1);
+    const row = db.prepare("SELECT score, state FROM social_score_snapshots ORDER BY ts DESC LIMIT 1").get() as any;
+    expect(row.score).toBeNull();
+  });
+});
+
+describe("S3：刷屏抑制（同作者同社区同叙事 1 小时 ≤3）", () => {
+  afterEach(() => {
+    delete process.env.SOCIAL_MOCK_ENABLED;
+    delete process.env.SOCIAL_HN_ENABLED;
+    delete process.env.SOCIAL_RSS_ENABLED;
+  });
+
+  it("同作者 5 条只计 3 条", async () => {
+    process.env.SOCIAL_MOCK_ENABLED = "true";
+    process.env.SOCIAL_HN_ENABLED = "false";
+    process.env.SOCIAL_RSS_ENABLED = "false";
+    const db = createRadarDb(":memory:");
+    seedNarrativesIfEmpty(db);
+    db.prepare("UPDATE narratives SET keywords = 'AI agent' WHERE slug = 'ai-agents'").run();
+    ensureMatchRules(db);
+    const fixtures: RawMention[] = Array.from({ length: 5 }, (_, i) => ({
+      communityExternalId: "hn:global",
+      externalId: `spam-${i}`,
+      authorRaw: "spammer",
+      text: "AI agent to the moon",
+      publishedAt: NOW - i * 10,
+    }));
+    const s = await runSocialCollect(db, [makeMockAdapter(fixtures)]);
+    expect(s.sources.mock.matched).toBe(3);
+  });
+});
+
+describe("S3：Emerging CA 候选", () => {
+  it("未匹配消息中的 CA 进入候选；跨平台累计达标后 status=watching", async () => {
+    const { bumpCandidateSource, refreshCandidates } = await import("@/lib/radar/social/emerging");
+    const db = createRadarDb(":memory:");
+    const CA = "0xfeed1234567890123456789012345678901234";
+    /* 首次出现于 2 小时前（满足候选年龄 ≥1h 的达标条件） */
+    for (let i = 0; i < 16; i++) bumpCandidateSource(db, CA, "bluesky", NOW - 7200 + i);
+    for (let i = 0; i < 15; i++) bumpCandidateSource(db, CA, "hackernews", NOW - 3600 + i);
+    const r = refreshCandidates(db, NOW);
+    expect(r.qualified).toBe(1);
+    const row = db.prepare("SELECT status, sources_json FROM emerging_candidates WHERE term = ?").get(CA) as any;
+    expect(row.status).toBe("watching");
+    const src = JSON.parse(row.sources_json);
+    expect(src.bluesky).toBe(16);
+    expect(src.hackernews).toBe(15);
+  });
+  it("单平台不达标（需 ≥2 平台）", async () => {
+    const { bumpCandidateSource, refreshCandidates } = await import("@/lib/radar/social/emerging");
+    const db = createRadarDb(":memory:");
+    const CA = "0xsolo12345678901234567890123456789012345";
+    for (let i = 0; i < 50; i++) bumpCandidateSource(db, CA, "bluesky", NOW);
+    const r = refreshCandidates(db, NOW);
+    expect(r.qualified).toBe(0);
+  });
+});
