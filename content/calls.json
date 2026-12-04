@@ -1330,7 +1330,15 @@
    "priceSource": "auto",
    "pairAddress": "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw"
   },
-  "updates": [],
+  "updates": [
+   {
+    "callId": "2026-12-03-lean",
+    "at": "2026-12-04T12:16:00",
+    "type": "position-change",
+    "content": "我增加了对 LEAN 的 V2 版本研报，lean 的叙事需要时间来证明其价值。耐心持有\nhttps://x.com/0CryptoZero/status/2128697325803696185",
+    "positionAction": "add"
+   }
+  ],
   "outcome": null
  }
 ]
