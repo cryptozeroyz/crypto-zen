@@ -38,7 +38,7 @@ export default function BookmarksPage({ locale, posts }: { locale: Locale; posts
         <span className="no">★ /</span> Saved
       </div>
       {saved === null ? null : saved.length === 0 ? (
-        <p className="rounded-[14px_18px_12px_20px] border-[1.5px] border-dashed border-[#2a2230] bg-white px-5 py-10 text-center font-mono text-[13px] text-[#2a2230]/70">
+        <p className="rounded-[14px_18px_12px_20px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white px-5 py-10 text-center font-mono text-[13px] text-[var(--cz-text-primary)]/70">
           {locale === "zh" ? "还没有收藏。读文章时点星标即可收进来。" : "No saved articles yet."}
         </p>
       ) : (
@@ -47,9 +47,9 @@ export default function BookmarksPage({ locale, posts }: { locale: Locale; posts
             <li key={s.slug}>
               <Link
                 href={`/${locale}/writing/${s.slug}`}
-                className="block rounded-[14px_18px_12px_20px] border-[1.5px] border-dashed border-[#2a2230] bg-white px-5 py-3.5 font-serif text-[15px] font-bold text-[#5c2a52] transition-all hover:-translate-y-0.5 hover:border-solid hover:border-[#ff5b3a]"
+                className="block rounded-[14px_18px_12px_20px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white px-5 py-3.5 font-serif text-[15px] font-bold text-[var(--cz-text-primary)] transition-all hover:-translate-y-0.5 hover:border-solid hover:border-[var(--cz-brand-primary)]"
               >
-                {s.title} <span className="ml-2 font-mono text-[11px] font-normal text-[#ff5b3a]">→</span>
+                {s.title} <span className="ml-2 font-mono text-[11px] font-normal text-[var(--cz-brand-primary)]">→</span>
               </Link>
             </li>
           ))}

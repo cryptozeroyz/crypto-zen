@@ -154,7 +154,7 @@ export default async function HomePage({
           <div className="mt-5">
             <ArticlesSection posts={posts.slice(0, 2)} locale={locale} t={t} />
           <div className="mt-6 flex justify-center gap-4">
-            <a href={`/${locale}/writing`} className="rounded-full border-2 border-dashed border-[#2a2230] bg-white px-6 py-2.5 font-mono text-[13px] text-[#2a2230] transition-all hover:border-solid hover:border-[#ff5b3a] hover:text-[#ff5b3a]">More writings →</a>
+            <a href={`/${locale}/writing`} className="rounded-full border-2 border-dashed border-[var(--cz-text-primary)] bg-white px-6 py-2.5 font-mono text-[13px] text-[var(--cz-text-primary)] transition-all hover:border-solid hover:border-[var(--cz-brand-primary)] hover:text-[var(--cz-brand-primary)]">More writings →</a>
           </div>
           </div>
         </Container>
@@ -170,7 +170,7 @@ export default async function HomePage({
                 <Link
                   key={l.url}
                   href={`/${locale}/resources`}
-                  className="group flex flex-col overflow-hidden rounded-[4px_18px_4px_22px] border-[1.5px] border-dashed border-[#2a2230] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[#ff5b3a] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
+                  className="group flex flex-col overflow-hidden rounded-[4px_18px_4px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
                 >
                   <div className="flex aspect-[16/9] items-center justify-center bg-codebg px-4">
                     <span className="min-w-0 truncate text-sm font-semibold text-heading transition-colors group-hover:text-accent dark:group-hover:text-accent-mint">
@@ -189,9 +189,9 @@ export default async function HomePage({
               {/* 第 4 张：查看全部（Track Record 3+1 同款入口卡） */}
               <Link
                 href={`/${locale}/resources`}
-                className="group flex min-h-[180px] flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[#5c2a52] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[#ff5b3a] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
+                className="group flex min-h-[180px] flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
               >
-                <div className="font-serif text-[17px] font-bold text-[#5c2a52]">
+                <div className="font-serif text-[17px] font-bold text-[var(--cz-text-primary)]">
                   {locale === "zh" ? "好物推荐" : "Resources"}
                 </div>
                 <p className="mt-2 text-[13px] leading-relaxed text-muted">
@@ -199,8 +199,8 @@ export default async function HomePage({
                     ? "读过的书、用过的工具、踩过的坑。"
                     : "Books, tools and hard-earned lessons."}
                 </p>
-                <div className="mt-auto w-full border-t border-dashed border-[#2a2230]/25 pt-3">
-                  <span className="inline-block font-mono text-[12px] text-[#ff5b3a] transition-transform duration-200 group-hover:translate-x-1">
+                <div className="mt-auto w-full border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
+                  <span className="inline-block font-mono text-[12px] text-[var(--cz-brand-primary)] transition-transform duration-200 group-hover:translate-x-1">
                     {locale === "zh" ? "查看全部" : "View all"} →
                   </span>
                 </div>
@@ -212,7 +212,7 @@ export default async function HomePage({
 
       {/* ============ 关于我 ============ */}
 
-      <section className="home-philo"><div className="mx-auto max-w-[860px] px-6 py-20 text-center"><div className="font-serif text-[clamp(30px,5vw,48px)] font-bold leading-[1.3] text-[#5c2a52]">Stay curious.<br/>Stay skeptical.</div><p className="mt-5 text-[13px] tracking-[.1em] text-[#2a2230]/70">保持好奇 · 保持怀疑 · An Operator. A Trader. An Observer.</p></div></section>
+      <section className="home-philo"><div className="mx-auto max-w-[860px] px-6 py-20 text-center"><div className="font-serif text-[clamp(30px,5vw,48px)] font-bold leading-[1.3] text-[var(--cz-text-primary)]">Stay curious.<br/>Stay skeptical.</div><p className="mt-5 text-[13px] tracking-[.1em] text-[var(--cz-text-primary)]/70">保持好奇 · 保持怀疑 · An Operator. A Trader. An Observer.</p></div></section>
     </div>
   );
 }

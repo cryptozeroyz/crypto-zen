@@ -69,7 +69,7 @@ export default function HomeTrackRecord({
         const detailHref = `/${locale}/token/${safeTokenSlug(call.symbol)}`;
 
         const card =
-          "group relative flex flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[#2a2230] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[#ff5b3a] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]";
+          "group relative flex flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]";
 
         return (
           <article
@@ -96,7 +96,7 @@ export default function HomeTrackRecord({
               <div className="min-w-0 flex-1">
                 <Link
                   href={detailHref}
-                  className="block truncate text-[15px] font-semibold text-heading underline-offset-4 transition-colors hover:text-[#ff5b3a] hover:underline"
+                  className="block truncate text-[15px] font-semibold text-heading underline-offset-4 transition-colors hover:text-[var(--cz-brand-primary)] hover:underline"
                 >
                   {call.tokenName}
                 </Link>
@@ -185,21 +185,21 @@ export default function HomeTrackRecord({
             </div>
 
             {/* 判断依据（=thesis） */}
-            <div className="mt-3 border-t border-dashed border-[#2a2230]/25 pt-3">
+            <div className="mt-3 border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
               <div className="text-[11px] tracking-wide text-muted">✦ {tr.source}</div>
-              <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#2a2230]/85">
+              <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--cz-text-primary)]/85">
                 {call.thesis}
               </p>
             </div>
 
             {/* 最新 Update（无则占位，保持结构统一） */}
-            <div className="mt-3 border-t border-dashed border-[#2a2230]/25 pt-3">
+            <div className="mt-3 border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
               {lastUpdate ? (
                 <>
                   <div className="text-[11px] tracking-wide text-muted">
                     ✎ {tr.updates} · {fmtCalledAt(lastUpdate.at)}
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#2a2230]/85">
+                  <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--cz-text-primary)]/85">
                     {lastUpdate.type === "thesis-change" ? `↺ ${tr.thesisChanged}：` : ""}
                     {plainSnippet(lastUpdate.content)}
                   </p>
@@ -216,7 +216,7 @@ export default function HomeTrackRecord({
 
             {/* 弹性占位 + 底部操作 */}
             <div className="min-h-4 flex-1" aria-hidden="true" />
-            <div className="flex items-center justify-between gap-2 border-t border-dashed border-[#2a2230]/25 pt-3">
+            <div className="flex items-center justify-between gap-2 border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
               {/* 按钮组：长代币名也不许挤压变形（shrink-0 + nowrap） */}
               <span className="flex shrink-0 items-center gap-2">
                 <CopyCa address={call.contractAddress} />
@@ -225,7 +225,7 @@ export default function HomeTrackRecord({
               <Link
                 href={detailHref}
                 title={locale === "en" ? `View ${call.symbol} calls` : `查看 ${call.symbol} 完整判断`}
-                className="ml-auto min-w-0 truncate font-mono text-[11px] text-[#2a2230]/70 underline-offset-4 transition-colors hover:text-[#ff5b3a] hover:underline"
+                className="ml-auto min-w-0 truncate font-mono text-[11px] text-[var(--cz-text-primary)]/70 underline-offset-4 transition-colors hover:text-[var(--cz-brand-primary)] hover:underline"
               >
                 {locale === "en" ? `View ${call.symbol} calls` : `查看 ${call.symbol} 完整判断`} →
               </Link>
@@ -237,10 +237,10 @@ export default function HomeTrackRecord({
       {/* 看板入口卡片 */}
       <Link
         href={viewAllHref}
-        className="group flex min-h-[220px] flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[#5c2a52] bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[#ff5b3a] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
+        className="group flex min-h-[220px] flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
       >
         <div>
-          <div className="font-serif text-[17px] font-bold text-[#5c2a52]">{boardTitle}</div>
+          <div className="font-serif text-[17px] font-bold text-[var(--cz-text-primary)]">{boardTitle}</div>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             {locale === "en"
               ? "Every call, update and outcome — the full log."
@@ -250,8 +250,8 @@ export default function HomeTrackRecord({
         <div className="flex flex-1 items-center">
           <RisingTrend />
         </div>
-        <div className="w-full border-t border-dashed border-[#2a2230]/25 pt-3">
-          <span className="inline-block font-mono text-[12px] text-[#ff5b3a] transition-transform duration-200 group-hover:translate-x-1">
+        <div className="w-full border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
+          <span className="inline-block font-mono text-[12px] text-[var(--cz-brand-primary)] transition-transform duration-200 group-hover:translate-x-1">
             {locale === "en" ? "View all" : "查看完整看板"} →
           </span>
         </div>
@@ -286,7 +286,7 @@ function CopyCa({ address }: { address: string }) {
       className={`whitespace-nowrap rounded-[6px_10px_6px_12px] border-[1.5px] px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ${
         copied
           ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-          : "border-dashed border-[#2a2230]/60 text-[#2a2230]/80 hover:border-solid hover:border-[#ff5b3a] hover:text-[#ff5b3a]"
+          : "border-dashed border-[var(--cz-text-primary)]/60 text-[var(--cz-text-primary)]/80 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:text-[var(--cz-brand-primary)]"
       }`}
       aria-live="polite"
     >
@@ -318,7 +318,7 @@ function RisingTrend() {
       <path
         d="M196 22 L212 10 M212 10 h-8 M212 10 v8"
         fill="none"
-        stroke="#ff5b3a"
+        stroke="var(--cz-brand-primary)"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
