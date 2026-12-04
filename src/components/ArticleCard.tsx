@@ -18,7 +18,7 @@ export default function ArticleCard({ post, locale, t }: ArticleCardProps) {
   return (
     <Link
       href={`/${locale}/writing/${post.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[4px_18px_4px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)] hover:rotate-0 rotate-[-0.4deg]"
+      className="group flex h-full flex-col overflow-hidden rounded-md border border-[var(--cz-text-primary)] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[var(--cz-brand-primary)] hover:border-brand hover:rotate-0 rotate-[-0.4deg]"
     >
       {/* 封面（16:9）；未上传封面时由 /api/cover 按标题自动生成 */}
       <div className="aspect-[16/9] overflow-hidden bg-codebg">

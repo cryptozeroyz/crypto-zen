@@ -12,8 +12,8 @@ export const COVER_SIZE = { width: 1200, height: 675 };
 
 /** 分类 → 渐变配色（手绘风：研究=深紫，随笔=珊瑚橙，运营=墨色） */
 const GRADIENTS: Record<string, [string, string]> = {
-  research: ["#5c2a52", "#3a1a35"],
-  essay: ["#ff5b3a", "#d94828"],
+  research: ["#002fa7", "#3a1a35"],
+  essay: ["#93c5fd", "#d94828"],
   ops: ["#2a2230", "#171219"],
 };
 
