@@ -1168,7 +1168,7 @@
    "horizon": "weeks",
    "invalidation": "无采用",
    "disclosure": {
-    "position": "holding",
+    "position": "sold",
     "entryPrice": 0.00027,
     "sizeTier": "small",
     "sponsored": false,
