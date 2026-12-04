@@ -1,5 +1,5 @@
 ---
-title: "Pois 研究报告"
+title: "Pois 研究报告-极具荒诞感的卡通缝合角色"
 date: "2026-12-04"
 category: "research"
 excerpt: "$Pois（CA: CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump）是一个典型的 Solana 链上“老币复活 + 社区接管（CTO）+ 魔性缝合怪 IP + 轻度游戏化”标的。该代币最初发射于 2025 年 9 月的 Pump.fun，在沉寂一年多后，于 2026 年 11 月中旬由社区正式接管，并于 12 月初借助浏览器小游戏发布及媒体曝光，市值一度冲破 190万美元"
