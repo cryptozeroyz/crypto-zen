@@ -23,13 +23,24 @@ const config: Config = {
         codebg: "var(--code-bg)",
         /** 品牌强调色（手绘风珊瑚橙，与首页一致） */
         accent: {
-          DEFAULT: "#ff5b3a",
-          deep: "#c9401d", // HIG：小字强调文本对比度 4.48:1（原 #d94828 仅 4.0）
-          mint: "#5c2a52",
+          DEFAULT: "var(--cz-brand-primary)",
+          deep: "var(--cz-brand-primary-hover)",
+          /** 旧李子标题色 → 品牌墨色（衬线标题改走 text-primary） */
+          mint: "var(--cz-text-primary)",
         },
+        brand: {
+          DEFAULT: "var(--cz-brand-primary)",
+          hover: "var(--cz-brand-primary-hover)",
+          soft: "var(--cz-brand-primary-soft)",
+          border: "var(--cz-brand-primary-border)",
+        },
+        up: { DEFAULT: "var(--cz-market-up)", text: "var(--cz-market-up-text)", bg: "var(--cz-market-up-bg)" },
+        down: { DEFAULT: "var(--cz-market-down)", bg: "var(--cz-market-down-bg)" },
+        warn: { DEFAULT: "var(--cz-risk-warning)", text: "var(--cz-risk-warning-text)", bg: "var(--cz-risk-warning-bg)" },
       },
       fontFamily: {
         sans: [
+          "var(--font-inter)",
           "ui-sans-serif",
           "-apple-system",
           "BlinkMacSystemFont",
@@ -40,7 +51,10 @@ const config: Config = {
           '"Microsoft YaHei"',
           "sans-serif",
         ],
+        display: ["var(--font-grotesk)", "var(--font-inter)", "-apple-system", "sans-serif"],
+        mono2: ["var(--font-plex)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
         serif: [
+          "var(--font-serif-cn)",
           '"Iowan Old Style"',
           '"Palatino Linotype"',
           "Palatino",

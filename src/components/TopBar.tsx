@@ -80,7 +80,10 @@ export default function TopBar({ locale }: { locale: Locale }) {
               className="tb-ava"
               priority
             />
-            <span className="tb-word">CryptoZen</span>
+            <span className="tb-word font-display tracking-[-0.03em]">
+              <span className="font-semibold text-heading">Crypto</span>
+              <span className="font-medium text-brand">Zen</span>
+            </span>
           </Link>
 
           {/* 中：桌面导航 */}

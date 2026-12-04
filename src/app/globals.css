@@ -6,24 +6,79 @@
    主题变量：亮色优先，.dark class 切换（class 由页面内联脚本写入）
    ============================================================ */
 
+/* ============================================================
+   CryptoZen 2.0 Brand Tokens（docs/brand/BRAND.md 为唯一事实来源）
+   ============================================================ */
 :root {
-  --bg: #f6f3ee;
-  --card: #ffffff;
-  --text: #453c4e;
-  --heading: #2a2230;
-  --muted: #746977; /* HIG 对比度修正：3.69→4.71:1（同色相加深，仅浅色模式） */
-  --line: rgba(42, 34, 48, 0.16);
-  --code-bg: #efe9e1;
+  --cz-brand-primary: #002fa7;
+  --cz-brand-primary-hover: #002380;
+  --cz-brand-primary-soft: #eef2ff;
+  --cz-brand-primary-border: #c7d2fe;
+
+  --cz-bg-canvas: #f7f8fa;
+  --cz-bg-surface: #ffffff;
+  --cz-bg-subtle: #f1f5f9;
+  --cz-text-primary: #111827;
+  --cz-text-secondary: #64748b;
+  --cz-text-secondary-aa: #475569;
+  --cz-border-default: #e2e8f0;
+  --cz-border-strong: #cbd5e1;
+
+  --cz-market-up: #16a34a;
+  --cz-market-up-text: #15803d;
+  --cz-market-up-bg: #f0fdf4;
+  --cz-market-down: #dc2626;
+  --cz-market-down-bg: #fef2f2;
+  --cz-risk-warning: #d97706;
+  --cz-risk-warning-text: #b45309;
+  --cz-risk-warning-bg: #fffbeb;
+
+  --cz-radius-xs: 4px;
+  --cz-radius-sm: 6px;
+  --cz-radius-md: 8px;
+  --cz-radius-lg: 12px;
+  --cz-shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04);
+
+  /* —— 旧变量别名（一个版本周期后移除；新代码禁止引用） —— */
+  --bg: var(--cz-bg-canvas);
+  --card: var(--cz-bg-surface);
+  --text: var(--cz-text-secondary-aa);
+  --heading: var(--cz-text-primary);
+  --muted: var(--cz-text-secondary-aa);
+  --line: var(--cz-border-default);
+  --code-bg: var(--cz-bg-subtle);
 }
 
 .dark {
-  --bg: #181419;
-  --card: #221c26;
-  --text: #e8e2ea;
-  --heading: #f2ecf4;
-  --muted: #a89fb0;
-  --line: rgba(232, 226, 234, 0.14);
-  --code-bg: #221c26;
+  --cz-brand-primary: #60a5fa;
+  --cz-brand-primary-hover: #93c5fd;
+  --cz-brand-primary-soft: rgba(96, 165, 250, 0.12);
+  --cz-brand-primary-border: rgba(96, 165, 250, 0.35);
+
+  --cz-bg-canvas: #0b1120;
+  --cz-bg-surface: #111827;
+  --cz-bg-subtle: #1e293b;
+  --cz-text-primary: #f8fafc;
+  --cz-text-secondary: #94a3b8;
+  --cz-text-secondary-aa: #cbd5e1;
+  --cz-border-default: #1e293b;
+  --cz-border-strong: #334155;
+
+  --cz-market-up: #4ade80;
+  --cz-market-up-text: #4ade80;
+  --cz-market-up-bg: rgba(74, 222, 128, 0.1);
+  --cz-market-down: #f87171;
+  --cz-market-down-bg: rgba(248, 113, 113, 0.1);
+  --cz-risk-warning: #fbbf24;
+  --cz-risk-warning-text: #fbbf24;
+  --cz-risk-warning-bg: rgba(251, 191, 36, 0.1);
+
+  --cz-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.cz-numeric {
+  font-family: var(--font-plex), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ============================================================
@@ -41,16 +96,16 @@
   }
 
   ::selection {
-    background: rgba(255, 91, 58, 0.18);
+    background: rgba(0, 47, 167, 0.14);
   }
 
   .dark ::selection {
-    background: rgba(255, 91, 58, 0.28);
+    background: rgba(96, 165, 250, 0.25);
   }
 
   /* 焦点态可见：珊瑚橙描边 */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #ff5b3a;
+    outline: 2px solid var(--cz-brand-primary);
     outline-offset: 2px;
     border-radius: 4px;
   }
