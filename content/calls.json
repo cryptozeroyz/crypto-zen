@@ -219,8 +219,8 @@
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
    "disclosure": {
-    "position": "holding",
-    "entryPrice": 0.04,
+    "position": "sold",
+    "entryPrice": 0.00027,
     "sizeTier": "small",
     "sponsored": false,
     "referral": false
