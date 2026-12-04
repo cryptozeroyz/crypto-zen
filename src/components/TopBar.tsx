@@ -8,7 +8,6 @@
  */
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
@@ -72,17 +71,14 @@ export default function TopBar({ locale }: { locale: Locale }) {
         <div className="tb-in">
           {/* 左：Logo */}
           <Link href={`/${locale}`} className="tb-brand" aria-label="CryptoZen home">
-            <Image
-              src="/avatar.png"
-              alt="CryptoZen"
-              width={34}
-              height={34}
-              className="tb-ava"
-              priority
-            />
-            <span className="tb-word font-display tracking-[-0.03em]">
-              <span className="font-semibold text-heading">Crypto</span>
-              <span className="font-medium text-brand">Zen</span>
+            <span
+              aria-hidden
+              className="mr-2 inline-grid h-[26px] w-[26px] place-items-center rounded-[6px] bg-brand font-display text-[15px] font-bold text-white"
+            >
+              Z
+            </span>
+            <span className="tb-word font-display font-extrabold tracking-[-0.04em] text-heading">
+              CryptoZen<span className="text-brand">.</span>
             </span>
           </Link>
 

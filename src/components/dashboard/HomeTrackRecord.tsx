@@ -69,7 +69,7 @@ export default function HomeTrackRecord({
         const detailHref = `/${locale}/token/${safeTokenSlug(call.symbol)}`;
 
         const card =
-          "group relative flex flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]";
+          "group relative flex flex-col rounded-md border border-[var(--cz-text-primary)] bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--cz-brand-primary)] hover:border-brand";
 
         return (
           <article
@@ -185,7 +185,7 @@ export default function HomeTrackRecord({
             </div>
 
             {/* 判断依据（=thesis） */}
-            <div className="mt-3 border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
+            <div className="mt-3 border-t border-[var(--cz-text-primary)]/25 pt-3">
               <div className="text-[11px] tracking-wide text-muted">✦ {tr.source}</div>
               <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--cz-text-primary)]/85">
                 {call.thesis}
@@ -193,7 +193,7 @@ export default function HomeTrackRecord({
             </div>
 
             {/* 最新 Update（无则占位，保持结构统一） */}
-            <div className="mt-3 border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
+            <div className="mt-3 border-t border-[var(--cz-text-primary)]/25 pt-3">
               {lastUpdate ? (
                 <>
                   <div className="text-[11px] tracking-wide text-muted">
@@ -216,7 +216,7 @@ export default function HomeTrackRecord({
 
             {/* 弹性占位 + 底部操作 */}
             <div className="min-h-4 flex-1" aria-hidden="true" />
-            <div className="flex items-center justify-between gap-2 border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
+            <div className="flex items-center justify-between gap-2 border-t border-[var(--cz-text-primary)]/25 pt-3">
               {/* 按钮组：长代币名也不许挤压变形（shrink-0 + nowrap） */}
               <span className="flex shrink-0 items-center gap-2">
                 <CopyCa address={call.contractAddress} />
@@ -237,7 +237,7 @@ export default function HomeTrackRecord({
       {/* 看板入口卡片 */}
       <Link
         href={viewAllHref}
-        className="group flex min-h-[220px] flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
+        className="group flex min-h-[220px] flex-col rounded-md border border-[var(--cz-text-primary)] bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--cz-brand-primary)] hover:border-brand"
       >
         <div>
           <div className="font-serif text-[17px] font-bold text-[var(--cz-text-primary)]">{boardTitle}</div>
@@ -250,7 +250,7 @@ export default function HomeTrackRecord({
         <div className="flex flex-1 items-center">
           <RisingTrend />
         </div>
-        <div className="w-full border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
+        <div className="w-full border-t border-[var(--cz-text-primary)]/25 pt-3">
           <span className="inline-block font-mono text-[12px] text-[var(--cz-brand-primary)] transition-transform duration-200 group-hover:translate-x-1">
             {locale === "en" ? "View all" : "查看完整看板"} →
           </span>
@@ -283,10 +283,10 @@ function CopyCa({ address }: { address: string }) {
     <button
       type="button"
       onClick={onCopy}
-      className={`whitespace-nowrap rounded-[6px_10px_6px_12px] border-[1.5px] px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ${
+      className={`whitespace-nowrap rounded-md border px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ${
         copied
           ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-          : "border-dashed border-[var(--cz-text-primary)]/60 text-[var(--cz-text-primary)]/80 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:text-[var(--cz-brand-primary)]"
+          : "border-dashed border-[var(--cz-text-primary)]/60 text-[var(--cz-text-primary)]/80 hover:border-[var(--cz-brand-primary)] hover:text-[var(--cz-brand-primary)]"
       }`}
       aria-live="polite"
     >

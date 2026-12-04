@@ -110,7 +110,7 @@ export default function ShareCallButton({
         aria-label="生成分享图"
         className={
           compact
-            ? "whitespace-nowrap rounded-[6px_10px_6px_12px] border-[1.5px] border-dashed border-[var(--cz-text-primary)]/60 px-2.5 py-1.5 font-mono text-[11px] text-[var(--cz-text-primary)]/80 transition-all duration-200 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:text-[var(--cz-brand-primary)] disabled:opacity-60"
+            ? "whitespace-nowrap rounded-md border border-[var(--cz-text-primary)]/60 px-2.5 py-1.5 font-mono text-[11px] text-[var(--cz-text-primary)]/80 transition-all duration-200 hover:border-[var(--cz-brand-primary)] hover:text-[var(--cz-brand-primary)] disabled:opacity-60"
             : "rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-muted transition-all duration-200 hover:border-accent hover:text-accent-deep disabled:opacity-60"
         }
       >

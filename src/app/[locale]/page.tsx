@@ -10,9 +10,7 @@ import Container from "@/components/Container";
 import NewsMarquee from "@/components/NewsMarquee";
 import HomeTrackRecord from "@/components/dashboard/HomeTrackRecord";
 import ArticlesSection from "@/components/ArticlesSection";
-import TypewriterHero from "@/components/TypewriterHero";
 import { getAllPosts } from "@/lib/posts";
-import { getLinks } from "@/lib/links";
 import { readCallRecords } from "@/lib/calls-store";
 import { activityAt } from "@/lib/calls-stats";
 import { fetchCoinData } from "@/lib/watchlist";
@@ -20,6 +18,7 @@ import { fetchEqnNews } from "@/lib/eqn";
 import { HERO_LOGOS } from "@/lib/coin-images";
 import { siteConfig } from "@/lib/siteConfig";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
+import { getLeaderboard } from "@/lib/radar/queries";
 
 export const revalidate = 300;
 
@@ -47,7 +46,6 @@ export default async function HomePage({
   const t = getDictionary(locale);
 
   const posts = getAllPosts(locale);
-  const links = getLinks();
   const [callRecords, news] = await Promise.all([
     readCallRecords(),
     fetchEqnNews(3),
@@ -116,23 +114,79 @@ export default async function HomePage({
     ],
   };
 
+  /* CZ2.0 首页：MemeRadar 精选（构建机无库时为空数组，VPS 再生时填充） */
+  const radarRows = getLeaderboard().slice(0, 5);
+
   return (
     <div className="home-paper">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <TypewriterHero locale={locale} />
-        {/* 快讯跑马灯（点击进入 /news） */}
-        <Container>
-          <NewsMarquee items={news} href={`/${locale}/news`} />
-        </Container>
+      {/* ============ Hero（CZ2.0 原型：品牌宣言 + Open Record 蓝块） ============ */}
+      <Container>
+        <div className="grid gap-8 border-b border-line py-10 sm:py-14 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-brand">
+              Independent Crypto Research &amp; Intelligence
+            </p>
+            <h1 className="mt-4 font-display text-[clamp(34px,5vw,60px)] font-bold leading-[1.08] tracking-[-0.03em] text-heading">
+              Stay curious.<br />Stay skeptical.
+            </h1>
+            <p className="mt-5 max-w-[560px] text-[16px] leading-relaxed text-muted">
+              {locale === "zh"
+                ? "独立思考，持续研究，公开记录。一个人的加密研究与市场情报工作台。"
+                : "Independent thinking, continuous research and an open record. A personal crypto research and intelligence workspace."}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <Link
+                href={`/${locale}/dashboard`}
+                className="rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
+              >
+                {locale === "zh" ? "探索研究" : "Explore research"} →
+              </Link>
+              <Link
+                href={`/${locale}/about`}
+                className="rounded-md border border-line bg-card px-5 py-2.5 text-sm font-medium text-heading transition-colors hover:border-brand"
+              >
+                {locale === "zh" ? "关于 CryptoZen" : "About CryptoZen"}
+              </Link>
+            </div>
+          </div>
+          <div className="flex min-h-[200px] flex-col justify-between rounded-md bg-brand p-7 text-white">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-white/70">
+              The Open Record / 01
+            </p>
+            <p className="mt-6 text-[22px] font-bold leading-snug">
+              {locale === "zh"
+                ? "每一次判断、更新与复盘，都有迹可循。"
+                : "Every call, update and post-mortem is on the record."}
+            </p>
+            <p className="mt-4 text-[13px] text-white/70">
+              {locale === "zh" ? "研究的可问责性 · Track Record 全公开" : "Research with accountability."}
+            </p>
+          </div>
+        </div>
+      </Container>
+
+      {/* 快讯跑马灯（点击进入 /news） */}
+      <Container>
+        <NewsMarquee items={news} href={`/${locale}/news`} />
+      </Container>
 
       {/* ============ Track Record（最近 2 条判断 + 看板入口，完整看板见 /dashboard） ============ */}
       {latestCalls.length > 0 && (
         <section id="watchlist" className="scroll-mt-24">
           <Container className="py-7 sm:py-8">
-            <div className="home-sh"><span className="no">01 / </span>Track Record</div>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-[22px] font-bold tracking-tight text-heading">
+                <span className="mr-2 font-mono text-[13px] font-bold text-brand">01 /</span>
+                {locale === "zh" ? "公开研究记录" : "Research track record"}
+              </h2>
+              <Link href={`/${locale}/dashboard`} className="text-[13px] text-brand hover:underline">
+                {locale === "zh" ? "查看全部" : "View all"} →
+              </Link>
+            </div>
             <div className="mt-5">
               <HomeTrackRecord
                 records={latestCalls}
@@ -147,72 +201,110 @@ export default async function HomePage({
       )}
 
 
-      {/* ============ 文章 ============ */}
-      <section id="articles" className="scroll-mt-24">
-        <Container className="py-7 sm:py-8">
-          <div className="home-sh"><span className="no">02 / </span>Writing</div>
-          <div className="mt-5">
-            <ArticlesSection posts={posts.slice(0, 2)} locale={locale} t={t} />
-          <div className="mt-6 flex justify-center gap-4">
-            <a href={`/${locale}/writing`} className="rounded-full border-2 border-dashed border-[var(--cz-text-primary)] bg-white px-6 py-2.5 font-mono text-[13px] text-[var(--cz-text-primary)] transition-all hover:border-solid hover:border-[var(--cz-brand-primary)] hover:text-[var(--cz-brand-primary)]">More writings →</a>
-          </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* ============ 好物精选（首页 3+1，全集见 /resources） ============ */}
-      {links.length > 0 && (
-        <section id="links" className="scroll-mt-24">
+      {/* ============ 02 / MemeRadar 精选 ============ */}
+      {radarRows.length > 0 && (
+        <section id="radar" className="scroll-mt-24">
           <Container className="py-7 sm:py-8">
-            <div className="home-sh"><span className="no">03 / </span>Resources</div>
-            <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {links.slice(0, 3).map((l) => (
-                <Link
-                  key={l.url}
-                  href={`/${locale}/resources`}
-                  className="group flex flex-col overflow-hidden rounded-[4px_18px_4px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
-                >
-                  <div className="flex aspect-[16/9] items-center justify-center bg-codebg px-4">
-                    <span className="min-w-0 truncate text-sm font-semibold text-heading transition-colors group-hover:text-accent dark:group-hover:text-accent-mint">
-                      {l.type === "file" ? "📄 " : l.type === "book" ? "📖 " : l.type === "goods" ? "🎒 " : "🔧 "}
-                      {l.title}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <p className="line-clamp-2 text-[13px] leading-relaxed text-muted">
-                      {l.comment}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-
-              {/* 第 4 张：查看全部（Track Record 3+1 同款入口卡） */}
-              <Link
-                href={`/${locale}/resources`}
-                className="group flex min-h-[180px] flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[var(--cz-text-primary)] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[var(--cz-brand-primary)] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
-              >
-                <div className="font-serif text-[17px] font-bold text-[var(--cz-text-primary)]">
-                  {locale === "zh" ? "好物推荐" : "Resources"}
-                </div>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                  {locale === "zh"
-                    ? "读过的书、用过的工具、踩过的坑。"
-                    : "Books, tools and hard-earned lessons."}
-                </p>
-                <div className="mt-auto w-full border-t border-dashed border-[var(--cz-text-primary)]/25 pt-3">
-                  <span className="inline-block font-mono text-[12px] text-[var(--cz-brand-primary)] transition-transform duration-200 group-hover:translate-x-1">
-                    {locale === "zh" ? "查看全部" : "View all"} →
-                  </span>
-                </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-[22px] font-bold tracking-tight text-heading">
+                <span className="mr-2 font-mono text-[13px] font-bold text-brand">02 /</span>
+                MemeRadar
+              </h2>
+              <Link href={`/${locale}/radar`} className="text-[13px] text-brand hover:underline">
+                {locale === "zh" ? "进入叙事雷达" : "Open radar"} →
               </Link>
+            </div>
+            <div className="mt-5 overflow-x-auto rounded-md border border-line bg-card">
+              <table className="w-full min-w-[560px] text-left text-[13px]">
+                <thead>
+                  <tr className="border-b border-line text-[12px] text-muted">
+                    <th className="px-4 py-3 font-medium">{locale === "zh" ? "叙事" : "Narrative"}</th>
+                    <th className="px-4 py-3 text-right font-medium">{locale === "zh" ? "热度" : "Heat"}</th>
+                    <th className="px-4 py-3 text-right font-medium">24h</th>
+                    <th className="px-4 py-3 text-right font-medium">{locale === "zh" ? "阶段" : "Stage"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {radarRows.map((row) => (
+                    <tr key={row.slug} className="border-b border-line/60 last:border-0 hover:bg-black/[0.015] dark:hover:bg-white/[0.02]">
+                      <td className="px-4 py-3">
+                        <Link href={`/${locale}/radar/narrative/${row.slug}`} className="font-semibold text-heading hover:text-brand">
+                          {locale === "zh" ? row.name_zh : row.name_en}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-bold tabular-nums text-heading">{row.heat.toFixed(1)}</td>
+                      <td className={`px-4 py-3 text-right font-mono tabular-nums ${(row.heatDelta24h ?? 0) >= 0 ? "text-up-text" : "text-down"}`}>
+                        {row.heatDelta24h === null ? "—" : `${row.heatDelta24h >= 0 ? "+" : ""}${row.heatDelta24h.toFixed(1)}`}
+                      </td>
+                      <td className="px-4 py-3 text-right text-muted">{t.radar.lifecycle[row.lifecycle]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </Container>
         </section>
       )}
 
+      {/* ============ 03 / 最新研究 ============ */}
+      <section id="articles" className="scroll-mt-24">
+        <Container className="py-7 sm:py-8">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-[22px] font-bold tracking-tight text-heading">
+              <span className="mr-2 font-mono text-[13px] font-bold text-brand">03 /</span>
+              {locale === "zh" ? "最新研究" : "Latest research"}
+            </h2>
+            <Link href={`/${locale}/writing`} className="text-[13px] text-brand hover:underline">
+              {locale === "zh" ? "全部文章" : "All writing"} →
+            </Link>
+          </div>
+          <div className="mt-5">
+            <ArticlesSection posts={posts.slice(0, 2)} locale={locale} t={t} />
+          </div>
+        </Container>
+      </section>
+
+      {/* ============ 04 / 更多入口（资源 / 每日一签） ============ */}
+      <section id="links" className="scroll-mt-24">
+        <Container className="py-7 pb-14 sm:py-8">
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <Link
+              href={`/${locale}/resources`}
+              className="group rounded-md border border-line bg-card p-5 transition-colors hover:border-brand"
+            >
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-brand">Resources</p>
+              <h2 className="mt-2 font-display text-[20px] font-bold text-heading">
+                {locale === "zh" ? "研究资源" : "Research resources"}
+              </h2>
+              <p className="mt-1 text-[13px] text-muted">
+                {locale === "zh" ? "读过的书、用过的工具、踩过的坑。" : "Books, tools and hard-earned lessons."}
+              </p>
+              <span className="mt-3 inline-block text-[13px] text-brand transition-transform group-hover:translate-x-0.5">
+                {locale === "zh" ? "查看全部" : "View all"} →
+              </span>
+            </Link>
+            <Link
+              href={`/${locale}/alpha`}
+              className="group rounded-md border border-line bg-card p-5 transition-colors hover:border-brand"
+            >
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-brand">Daily Zen</p>
+              <h2 className="mt-2 font-display text-[20px] font-bold text-heading">
+                {locale === "zh" ? "每日一签" : "Daily Zen"}
+              </h2>
+              <p className="mt-1 text-[13px] text-muted">
+                {locale === "zh" ? "市场之外，保持平静。" : "Find calm beyond the market."}
+              </p>
+              <span className="mt-3 inline-block text-[13px] text-brand transition-transform group-hover:translate-x-0.5">
+                {locale === "zh" ? "抽一签" : "Draw one"} →
+              </span>
+            </Link>
+          </div>
+        </Container>
+      </section>
+
       {/* ============ 关于我 ============ */}
 
-      <section className="home-philo"><div className="mx-auto max-w-[860px] px-6 py-20 text-center"><div className="font-serif text-[clamp(30px,5vw,48px)] font-bold leading-[1.3] text-[var(--cz-text-primary)]">Stay curious.<br/>Stay skeptical.</div><p className="mt-5 text-[13px] tracking-[.1em] text-[var(--cz-text-primary)]/70">保持好奇 · 保持怀疑 · An Operator. A Trader. An Observer.</p></div></section>
+      <section className="border-t border-line"><div className="mx-auto max-w-[860px] px-6 py-14 text-center"><p className="font-display text-[clamp(22px,3.5vw,32px)] font-bold tracking-tight text-heading">Stay curious. Stay skeptical.</p><p className="mt-3 text-[12px] tracking-[0.1em] text-muted">保持好奇 · 保持怀疑 · An Operator. A Trader. An Observer.</p></div></section>
     </div>
   );
 }
