@@ -1320,7 +1320,15 @@
    "priceSource": "auto",
    "pairAddress": "3qCiZdvg6GeU9jr3f57het9FDVuKej4zv5ZeJhmDmpXL"
   },
-  "updates": [],
+  "updates": [
+   {
+    "callId": "2026-12-02-pois",
+    "at": "2026-12-04T15:15:00",
+    "type": "position-change",
+    "content": "X 上到处都是 Pois，文化已经初步形成，1年前发射的风险好像已经没有了",
+    "positionAction": "add"
+   }
+  ],
   "outcome": null
  },
  {
