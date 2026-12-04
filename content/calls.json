@@ -1273,7 +1273,9 @@
    "horizon": "weeks",
    "invalidation": "生态大幅回调，无新增流动性",
    "disclosure": {
-    "position": "none",
+    "position": "holding",
+    "entryPrice": 0.00027,
+    "sizeTier": "small",
     "sponsored": false,
     "referral": false
    },
