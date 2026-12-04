@@ -216,7 +216,7 @@ export default function HomeTrackRecord({
 
             {/* 弹性占位 + 底部操作 */}
             <div className="min-h-4 flex-1" aria-hidden="true" />
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[#2a2230]/25 pt-3">
+            <div className="flex items-center justify-between gap-2 border-t border-dashed border-[#2a2230]/25 pt-3">
               {/* 按钮组：长代币名也不许挤压变形（shrink-0 + nowrap） */}
               <span className="flex shrink-0 items-center gap-2">
                 <CopyCa address={call.contractAddress} />
