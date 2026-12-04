@@ -1220,7 +1220,21 @@
    "pairAddress": "HkPnLFyrPhFWyC1XTuaEEPMY7n4gDtu4zKDNsZc3Gjv7"
   },
   "updates": [],
-  "outcome": null
+  "outcome": {
+   "callId": "2026-12-02-warren",
+   "closedAt": "2026-12-04T12:21:00",
+   "verdict": "wrong",
+   "priceAtClose": 0.01611,
+   "mcapAtClose": 338425,
+   "maxMcapAfterCall": 339010,
+   "minMcapAfterCall": 261874,
+   "returnAtClose": -86.44,
+   "maxDrawdown": 0,
+   "invalidationTriggered": true,
+   "lessons": "风险清单中的新闻周期降温、流动性偏薄、纯事件驱动缺少持续新叙事，在结果上以 -86.44% 的深度回撤体现；证伪条件“热度消退，无持续热度”方向被触发。",
+   "mistakeType": "narrative-fade",
+   "priceSource": "auto"
+  }
  },
  {
   "call": {
