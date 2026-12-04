@@ -219,8 +219,8 @@
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
    "disclosure": {
-    "position": "holding",
-    "entryPrice": 0.04,
+    "position": "sold",
+    "entryPrice": 0.00027,
     "sizeTier": "small",
     "sponsored": false,
     "referral": false
@@ -1140,6 +1140,12 @@
     "type": "position-change",
     "content": "我相信现在的过去新高，是未来的最低点，加点仓！",
     "positionAction": "add"
+   },
+   {
+    "callId": "2026-12-02-claudia",
+    "at": "2026-12-04T21:15:00",
+    "type": "note",
+    "content": "潜在核心催化剂：\n\nAI 电影/重磅短视频发布：手握 3,757+ SOL 的创作者资金库，只要 @anabology 放出高质量的 AI 电影预告片或爆款短视频，极易触发二波主升浪。\n\n马斯克/硅谷顶流二次互动：开源 AI 偶像完美契合马斯克（xAI / Grok 视频生成）的审美与传播偏好，具备“随时可能被再翻牌”的期权价值。\n\n头部 CEX 上币预期：目前持币人数已破 1.8 万、最高市值触及 $22.6M，已进入 Binance Alpha、Bybit、OKX 等主流交易所的常规观察射程。"
    }
   ],
   "outcome": null
@@ -1168,7 +1174,7 @@
    "horizon": "weeks",
    "invalidation": "无采用",
    "disclosure": {
-    "position": "holding",
+    "position": "sold",
     "entryPrice": 0.00027,
     "sizeTier": "small",
     "sponsored": false,
@@ -1181,7 +1187,21 @@
    "pairAddress": "0xc0f1360ab8a3f8067704f6cecd24c73071353cd4eea6a2b1085f8260c553c9e6"
   },
   "updates": [],
-  "outcome": null
+  "outcome": {
+   "callId": "2026-12-02-corpus",
+   "closedAt": "2026-12-04T12:23:00",
+   "verdict": "partly",
+   "priceAtClose": 0.0002099,
+   "mcapAtClose": 209900,
+   "maxMcapAfterCall": 1000000,
+   "minMcapAfterCall": 63000,
+   "returnAtClose": -25.83,
+   "maxDrawdown": 0,
+   "invalidationTriggered": true,
+   "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n判断时价格 $0.000283，当前/结束价格 $0.0002099，判断以来收益率 -25.83%，这是材料中唯一可确认的结果。当时论点是黑客松决赛入围、产品有差异化但处于早期验证，实际没有任何过程更新来证明采用或催化剂兑现。对在把商业化未验证和项目延续不透明列为风险；错在watch/holding仍承受了超过10%的跌幅，且成功标准和止损市值未填写，缺少退出约束。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n催化剂“跨所有者代理协作＋人工审核”在材料中没有过程更新验证，不能判定应验。商业化风险中“免费测试已有，但付费市场、退款和争议处理待验证”仍未被材料证实或推翻；旧代码指向 Velros 的延续关系不透明风险也没有后续说明。证伪条件“无采用”缺少采用数据，无法确认触发；可确认的信号只有价格下跌和0条过程更新。过程记录不足，复盘粒度受限。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n下次同类情况，先在快照里写死成功标准、止损市值和至少两个可验证里程碑（如付费交易、退款/争议处理真实发生），否则不进入 holding。发布后若过程更新少于2条且收益率跌破-10%，按规则降级或退出，不用叙事补位。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "mistakeType": "narrative-fade",
+   "priceSource": "auto"
+  }
  },
  {
   "call": {
@@ -1220,7 +1240,21 @@
    "pairAddress": "HkPnLFyrPhFWyC1XTuaEEPMY7n4gDtu4zKDNsZc3Gjv7"
   },
   "updates": [],
-  "outcome": null
+  "outcome": {
+   "callId": "2026-12-02-warren",
+   "closedAt": "2026-12-04T12:21:00",
+   "verdict": "wrong",
+   "priceAtClose": 0.01611,
+   "mcapAtClose": 338425,
+   "maxMcapAfterCall": 339010,
+   "minMcapAfterCall": 261874,
+   "returnAtClose": -86.44,
+   "maxDrawdown": 0,
+   "invalidationTriggered": true,
+   "lessons": "风险清单中的新闻周期降温、流动性偏薄、纯事件驱动缺少持续新叙事，在结果上以 -86.44% 的深度回撤体现；证伪条件“热度消退，无持续热度”方向被触发。",
+   "mistakeType": "narrative-fade",
+   "priceSource": "auto"
+  }
  },
  {
   "call": {
@@ -1245,7 +1279,9 @@
    "horizon": "weeks",
    "invalidation": "生态大幅回调，无新增流动性",
    "disclosure": {
-    "position": "none",
+    "position": "holding",
+    "entryPrice": 0.00027,
+    "sizeTier": "small",
     "sponsored": false,
     "referral": false
    },
@@ -1282,7 +1318,9 @@
    "horizon": "weeks",
    "invalidation": "大幅回调",
    "disclosure": {
-    "position": "none",
+    "position": "holding",
+    "entryPrice": 0.001,
+    "sizeTier": "medium",
     "sponsored": false,
     "referral": false
    },
@@ -1292,7 +1330,21 @@
    "priceSource": "auto",
    "pairAddress": "3qCiZdvg6GeU9jr3f57het9FDVuKej4zv5ZeJhmDmpXL"
   },
-  "updates": [],
+  "updates": [
+   {
+    "callId": "2026-12-02-pois",
+    "at": "2026-12-04T15:15:00",
+    "type": "position-change",
+    "content": "X 上到处都是 Pois，文化已经初步形成，1年前发射的风险好像已经没有了",
+    "positionAction": "add"
+   },
+   {
+    "callId": "2026-12-02-pois",
+    "at": "2026-12-04T21:17:00",
+    "type": "note",
+    "content": "1、破圈升级\t正式跨入 $2M+ 准中盘区间，当前从高点回撤约 34%\n2、地址数暴增超 3.6 倍，跨过 5,000 人的中盘核心门槛\n3、成交额超过总市值，市场关注度与换手极其充分\n操作建议：\n现在刚从 $3.77M 砸下来，不要在半山腰急着接。耐心等 1H/4H 回踩 $1.6M - $1.9M 区间（且出现缩量止跌或长下影线）再进底仓。"
+   }
+  ],
   "outcome": null
  },
  {
@@ -1330,7 +1382,15 @@
    "priceSource": "auto",
    "pairAddress": "6VxucyJRTbi6WzX3wSZe4bpW5eHHC4EeJrCcsJXhynPw"
   },
-  "updates": [],
+  "updates": [
+   {
+    "callId": "2026-12-03-lean",
+    "at": "2026-12-04T12:16:00",
+    "type": "position-change",
+    "content": "我增加了对 LEAN 的 V2 版本研报，lean 的叙事需要时间来证明其价值。耐心持有\nhttps://x.com/0CryptoZero/status/2128697325803696185",
+    "positionAction": "add"
+   }
+  ],
   "outcome": null
  }
 ]
