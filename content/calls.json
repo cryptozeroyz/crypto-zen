@@ -1310,7 +1310,9 @@
    "horizon": "weeks",
    "invalidation": "大幅回调",
    "disclosure": {
-    "position": "none",
+    "position": "holding",
+    "entryPrice": 0.001,
+    "sizeTier": "medium",
     "sponsored": false,
     "referral": false
    },
