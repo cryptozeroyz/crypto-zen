@@ -216,14 +216,16 @@ export default function HomeTrackRecord({
 
             {/* 弹性占位 + 底部操作 */}
             <div className="min-h-4 flex-1" aria-hidden="true" />
-            <div className="flex items-center justify-between gap-2 border-t border-dashed border-[#2a2230]/25 pt-3">
-              <span className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[#2a2230]/25 pt-3">
+              {/* 按钮组：长代币名也不许挤压变形（shrink-0 + nowrap） */}
+              <span className="flex shrink-0 items-center gap-2">
                 <CopyCa address={call.contractAddress} />
                 <ShareCallButton id={call.id} symbol={call.symbol} compact />
               </span>
               <Link
                 href={detailHref}
-                className="font-mono text-[11px] text-[#2a2230]/70 underline-offset-4 transition-colors hover:text-[#ff5b3a] hover:underline"
+                title={locale === "en" ? `View ${call.symbol} calls` : `查看 ${call.symbol} 完整判断`}
+                className="ml-auto min-w-0 truncate font-mono text-[11px] text-[#2a2230]/70 underline-offset-4 transition-colors hover:text-[#ff5b3a] hover:underline"
               >
                 {locale === "en" ? `View ${call.symbol} calls` : `查看 ${call.symbol} 完整判断`} →
               </Link>
@@ -281,7 +283,7 @@ function CopyCa({ address }: { address: string }) {
     <button
       type="button"
       onClick={onCopy}
-      className={`rounded-[6px_10px_6px_12px] border-[1.5px] px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ${
+      className={`whitespace-nowrap rounded-[6px_10px_6px_12px] border-[1.5px] px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ${
         copied
           ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
           : "border-dashed border-[#2a2230]/60 text-[#2a2230]/80 hover:border-solid hover:border-[#ff5b3a] hover:text-[#ff5b3a]"
