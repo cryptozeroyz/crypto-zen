@@ -83,141 +83,107 @@ export default function HomeTrackRecord({
               if ((e.target as HTMLElement).closest("a,button")) return;
               window.location.href = detailHref;
             }}
-            className={`${card} cursor-pointer !p-4`}
+            className={`${card} cursor-pointer transition-colors hover:border-brand`}
           >
-            {/* 头部：头像 + 名称 + stance */}
-            <div className="flex items-center gap-3">
-              <CoinAvatar
-                imageUrl={cur?.imageUrl}
-                symbol={call.symbol}
-                hue={avatarHue(call.contractAddress)}
-                size={36}
-              />
-              <div className="min-w-0 flex-1">
+            {/* CZ2.0 原型层级：$TICKER + 状态 | 大号涨跌 | 依据 | 更新 | meta | 操作 */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
                 <Link
                   href={detailHref}
-                  className="block truncate text-[15px] font-semibold text-heading underline-offset-4 transition-colors hover:text-[var(--cz-brand-primary)] hover:underline"
+                  className="font-display text-[17px] font-bold tracking-tight text-heading underline-offset-4 transition-colors hover:text-brand hover:underline"
                 >
-                  {call.tokenName}
+                  ${call.symbol}
                 </Link>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                  <span className="font-mono font-semibold uppercase">{call.symbol}</span>
-                  <span className="rounded-full border border-line px-1.5 py-px font-mono text-[11px]">{call.chain}</span>
-                  <span className={`rounded-full border px-1.5 py-px text-[11px] font-semibold ${STANCE_BADGE[call.stance]}`}>
-                    {stanceLabel(call.stance, tr)}
+                <p className="mt-0.5 truncate text-[11px] text-muted">
+                  {call.tokenName} · {call.chain}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                <span className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${STANCE_BADGE[call.stance]}`}>
+                  {stanceLabel(call.stance, tr)}
+                </span>
+                {outcome ? (
+                  <span className={`rounded border px-2 py-0.5 text-[11px] font-bold ${VERDICT_BADGE[outcome.verdict]}`}>
+                    {verdictLabel(outcome.verdict, tr)}
                   </span>
-                </div>
-              </div>
-            </div>
-
-            {/* 判断时间 + 判断以来表现（最醒目） */}
-            <div className="mt-3 flex items-end justify-between gap-2">
-              <div>
-                <div className="text-[11px] tracking-wide text-muted">{tr.calledAt}</div>
-                <div className="mt-0.5 text-[13px] font-semibold tabular-nums text-heading">
-                  {fmtCalledAt(call.calledAt)}
-                </div>
-                <div className="mt-0.5 text-[11px] tabular-nums text-muted">
-                  {formatPrice(call.priceAtCall)}
-                  <span aria-hidden="true"> · </span>M{formatMcap(call.mcapAtCall)}
-                </div>
-              </div>
-              <div className="text-right">
-                {perf !== null ? (
-                  <div
-                    className={`text-[19px] font-bold leading-none tabular-nums ${
-                      perf >= 0
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-red-600 dark:text-red-400"
-                    }`}
-                  >
-                    {perf >= 0 ? "+" : ""}
-                    {perf.toFixed(1)}%
-                  </div>
                 ) : (
-                  <div className="text-lg font-bold text-muted">—</div>
+                  <span className="rounded border border-line px-2 py-0.5 text-[11px] font-semibold text-muted">
+                    {status === "expired" ? tr["status.expired"] : tr["status.open"]}
+                  </span>
                 )}
-                <div className="mt-1 text-[11px] tracking-wide text-muted">{tr.performance}</div>
-                {curPrice !== undefined && !outcome && (
-                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-muted">
-                    现价 {formatPrice(curPrice)}
-                  </div>
-                )}
-                {/* 利益披露：持仓收益（成本价 → 现价），仅真实持仓中显示 */}
-                {!outcome &&
-                  call.disclosure.position === "holding" &&
-                  (call.disclosure.entryPrice ?? 0) > 0 &&
-                  curPrice !== undefined &&
-                  (() => {
-                    const pnl = (curPrice / (call.disclosure.entryPrice as number) - 1) * 100;
-                    return (
-                      <div
-                        className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
-                          pnl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
-                        }`}
-                        title={`${tr.positionPnl} · 成本 ${formatPrice(call.disclosure.entryPrice as number)}`}
-                      >
-                        {tr.positionPnl} {pnl >= 0 ? "+" : ""}
-                        {pnl.toFixed(1)}%
-                      </div>
-                    );
-                  })()}
               </div>
             </div>
 
-            {/* 状态/结论 + 披露标签 */}
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {outcome ? (
-                <span className={`rounded-full border px-2 py-px text-[11px] font-bold ${VERDICT_BADGE[outcome.verdict]}`}>
-                  {verdictLabel(outcome.verdict, tr)}
-                </span>
+            {/* 研究以来价格变化（主指标，原型大数字） */}
+            <div className="mt-4">
+              <p className="text-[11px] text-muted">
+                {locale === "en" ? "Price change since research" : "研究以来价格变化"}
+              </p>
+              {perf !== null ? (
+                <p
+                  className={`mt-0.5 font-mono text-[26px] font-bold leading-tight tabular-nums ${
+                    perf >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                  }`}
+                >
+                  {perf >= 0 ? "+" : ""}
+                  {perf.toFixed(1)}%
+                </p>
               ) : (
-                <span className="rounded-full border border-line px-2 py-px text-[11px] font-semibold text-muted">
-                  {status === "expired" ? tr["status.expired"] : tr["status.open"]}
-                </span>
+                <p className="mt-0.5 font-mono text-[26px] font-bold text-muted">—</p>
               )}
+              {/* 利益披露：持仓收益（成本价 → 现价），仅真实持仓中显示 */}
+              {!outcome &&
+                call.disclosure.position === "holding" &&
+                (call.disclosure.entryPrice ?? 0) > 0 &&
+                curPrice !== undefined &&
+                (() => {
+                  const pnl = (curPrice / (call.disclosure.entryPrice as number) - 1) * 100;
+                  return (
+                    <p
+                      className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
+                        pnl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                      }`}
+                      title={`${tr.positionPnl} · 成本 ${formatPrice(call.disclosure.entryPrice as number)}`}
+                    >
+                      {tr.positionPnl} {pnl >= 0 ? "+" : ""}
+                      {pnl.toFixed(1)}%
+                    </p>
+                  );
+                })()}
+            </div>
+
+            {/* 判断依据 */}
+            <p className="mt-3 line-clamp-2 text-[13px] leading-relaxed text-muted">{call.thesis}</p>
+
+            {/* 最新 Update（一行） */}
+            {lastUpdate ? (
+              <p className="mt-2 line-clamp-1 text-[12px] text-muted">
+                ✎ {fmtCalledAt(lastUpdate.at)} ·{" "}
+                {lastUpdate.type === "thesis-change" ? `↺ ${tr.thesisChanged}：` : ""}
+                {plainSnippet(lastUpdate.content)}
+              </p>
+            ) : (
+              <p className="mt-2 text-[12px] italic text-muted/70">✎ {tr.noUpdates}</p>
+            )}
+
+            {/* meta 数据行：判断时间 · 判断价 · 判断市值 · 现价 */}
+            <p className="mt-3 font-mono text-[11px] tabular-nums text-muted">
+              {fmtCalledAt(call.calledAt)} · {formatPrice(call.priceAtCall)} · M{formatMcap(call.mcapAtCall)}
+              {curPrice !== undefined && !outcome ? ` · ${locale === "en" ? "now" : "现价"} ${formatPrice(curPrice)}` : ""}
+            </p>
+
+            {/* 披露与历史标记（保留全部） */}
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <DisclosureBadges record={{ call, updates, outcome }} labels={disclosureLabelsOf(tr)} />
               {call.isHistorical && (
-                <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-px text-[11px] text-amber-700 dark:text-amber-400">
+                <span className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-700 dark:text-amber-400">
                   ⚑ {tr.historical}
                 </span>
               )}
             </div>
 
-            {/* 判断依据（=thesis） */}
-            <div className="mt-3 border-t border-[var(--cz-text-primary)]/25 pt-3">
-              <div className="text-[11px] tracking-wide text-muted">✦ {tr.source}</div>
-              <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--cz-text-primary)]/85">
-                {call.thesis}
-              </p>
-            </div>
-
-            {/* 最新 Update（无则占位，保持结构统一） */}
-            <div className="mt-3 border-t border-[var(--cz-text-primary)]/25 pt-3">
-              {lastUpdate ? (
-                <>
-                  <div className="text-[11px] tracking-wide text-muted">
-                    ✎ {tr.updates} · {fmtCalledAt(lastUpdate.at)}
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--cz-text-primary)]/85">
-                    {lastUpdate.type === "thesis-change" ? `↺ ${tr.thesisChanged}：` : ""}
-                    {plainSnippet(lastUpdate.content)}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="text-[11px] tracking-wide text-muted">✎ {tr.updates} · —</div>
-                  <p className="mt-1 font-serif text-[12.5px] italic text-muted/80">
-                    {tr.noUpdates}
-                  </p>
-                </>
-              )}
-            </div>
-
-            {/* 弹性占位 + 底部操作 */}
-            <div className="min-h-4 flex-1" aria-hidden="true" />
-            <div className="flex items-center justify-between gap-2 border-t border-[var(--cz-text-primary)]/25 pt-3">
-              {/* 按钮组：长代币名也不许挤压变形（shrink-0 + nowrap） */}
+            {/* 底部操作 */}
+            <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
               <span className="flex shrink-0 items-center gap-2">
                 <CopyCa address={call.contractAddress} />
                 <ShareCallButton id={call.id} symbol={call.symbol} compact />
@@ -225,9 +191,9 @@ export default function HomeTrackRecord({
               <Link
                 href={detailHref}
                 title={locale === "en" ? `View ${call.symbol} calls` : `查看 ${call.symbol} 完整判断`}
-                className="ml-auto min-w-0 truncate font-mono text-[11px] text-[var(--cz-text-primary)]/70 underline-offset-4 transition-colors hover:text-[var(--cz-brand-primary)] hover:underline"
+                className="ml-auto min-w-0 truncate text-[12px] text-brand underline-offset-4 transition-colors hover:underline"
               >
-                {locale === "en" ? `View ${call.symbol} calls` : `查看 ${call.symbol} 完整判断`} →
+                {call.chain.toUpperCase()} · {locale === "en" ? "Full thesis" : "完整判断"} →
               </Link>
             </div>
           </article>
