@@ -30,22 +30,6 @@ CryptoZen 是一个独立研究品牌的个人网站 + 产品集合，不是交�
 | 部署 | 自托管 VPS（Ubuntu · Caddy 反代 · pm2），push main 经 GitHub Actions 构建 + rsync 自动部署 |
 | SEO | 双语 sitemap（动态）· hreflang · OG 图自动生成 · JSON-LD · llms.txt |
 
-## 本地开发
-
-```bash
-git clone https://github.com/cryptozeroyz/crypto-zen.git
-cd crypto-zen
-npm ci
-npm run dev        # http://localhost:3000
-```
-
-需要环境变量时复制 `.env.example` 为 `.env` 并按注释填写（AI Key、TG Bot 等均为可选，缺省自动降级）。
-
-```bash
-npm test           # vitest（138 项）
-npm run build      # 产物 standalone，可 pm2 直接跑
-```
-
 ## 目录速览
 
 ```
