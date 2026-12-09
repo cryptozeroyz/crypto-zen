@@ -25,7 +25,7 @@ CryptoZen 是一个独立研究品牌的个人网站 + 产品集合，不是交�
 |---|---|
 | 框架 | Next.js 14（App Router）· TypeScript · Tailwind CSS（无 UI 库，手写组件） |
 | 数据 | SQLite（better-sqlite3，WAL）+ `content/*.json`；市场数据 DexScreener / GeckoTerminal（署名）|
-| AI | DeepTime 网关统一入口（分类 / 摘要 / 简报 / 复盘草稿） |
+| AI | 分类 / 摘要 / 简报 / 复盘草稿） |
 | 推送 | Telegram Bot（频道简报 + 管理员告警） |
 | 部署 | 自托管 VPS（Ubuntu · Caddy 反代 · pm2），push main 经 GitHub Actions 构建 + rsync 自动部署 |
 | SEO | 双语 sitemap（动态）· hreflang · OG 图自动生成 · JSON-LD · llms.txt |
