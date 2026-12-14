@@ -238,9 +238,11 @@ export async function translatePOST(req: Request) {
   if (!isAuthed()) return unauthorized();
 
   let slug = "";
+  let preview = false;
   try {
     const body = await req.json();
     slug = String(body.slug ?? "").trim();
+    preview = body.preview === true;
   } catch {
     /* 下方统一校验 */
   }
@@ -252,15 +254,31 @@ export async function translatePOST(req: Request) {
     return NextResponse.json({ ok: false, message: "中文原文不存在" }, { status: 404 });
   }
 
+  /* 1. 翻译：失败只影响译文，不写仓库 */
+  let enMarkdown: string;
   try {
-    const enMarkdown = await translateMarkdown(source.content);
+    enMarkdown = await translateMarkdown(source.content);
+  } catch (e) {
+    return NextResponse.json(
+      { ok: false, message: `翻译失败：${e instanceof Error ? e.message : e}` },
+      { status: 500 }
+    );
+  }
+
+  /* 2. 预览模式（preview:true）：只返回译文，不写仓库。用于批量补齐与人工校对 */
+  if (preview) {
+    return NextResponse.json({ ok: true, markdown: enMarkdown });
+  }
+
+  /* 3. 写入英文版：与翻译分开报错，便于区分「AI 失败」和「token/权限导致写不进去」 */
+  try {
     await saveRawPost(POSTS_EN_DIR, slug, enMarkdown);
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json(
       {
         ok: false,
-        message: `翻译失败：${e instanceof Error ? e.message : e}（可稍后重试，或换用付费翻译 API）`,
+        message: `英文版已翻译完成，但写入 ${POSTS_EN_DIR} 失败：${e instanceof Error ? e.message : e}`,
       },
       { status: 500 }
     );

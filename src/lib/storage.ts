@@ -94,6 +94,17 @@ function ghRepo(): string {
   return process.env.GITHUB_REPO as string;
 }
 
+/** 写入失败时给一句人话提示（403=权限不足，401=token 失效/被撤销） */
+function ghWriteHint(status: number): string {
+  if (status === 403) {
+    return "（403：请检查 GITHUB_TOKEN 是否拥有该仓库 Contents: Read and write 权限）";
+  }
+  if (status === 401) {
+    return "（401：GITHUB_TOKEN 已失效或被撤销，请更新服务器 .env 后重试）";
+  }
+  return "";
+}
+
 async function ghGetFile(dir: string, slug: string): Promise<{ sha: string } | null> {
   const res = await fetch(
     `${GH_API}/repos/${ghRepo()}/contents/${dir}/${slug}.md`,
@@ -138,10 +149,7 @@ async function ghSave(dir: string, slug: string, content: string): Promise<void>
   );
   if (!res.ok) {
     const text = await res.text();
-    const hint =
-      res.status === 403
-        ? "（403：请检查 GITHUB_TOKEN 是否拥有该仓库 Contents: Read and write 权限）"
-        : "";
+    const hint = ghWriteHint(res.status);
     throw new Error(`GitHub API 保存失败：${res.status} ${text}${hint}`);
   }
 }
@@ -235,10 +243,7 @@ async function ghSaveText(relPath: string, content: string): Promise<void> {
   });
   if (!res.ok) {
     const text = await res.text();
-    const hint =
-      res.status === 403
-        ? "（403：请检查 GITHUB_TOKEN 是否拥有该仓库 Contents: Read and write 权限）"
-        : "";
+    const hint = ghWriteHint(res.status);
     throw new Error(`GitHub API 保存失败：${res.status} ${text}${hint}`);
   }
 }
