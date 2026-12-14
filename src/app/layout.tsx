@@ -1,6 +1,7 @@
 /**
  * layout.tsx —— 根布局（最简 HTML 外壳）
- * 负责：主题初始化脚本、跳转链接。<html lang> 固定中文，
+ * 负责：主题初始化脚本、统计脚本。<html lang> 固定中文，
+ * 跳转链接已下移到 [locale]/layout.tsx（按语言渲染）与 AdminShell（后台固定中文），
  * 公开站点的 Header/Footer 在 [locale]/layout.tsx 中按语言渲染，后台页面保持精简。
  */
 
@@ -25,14 +26,6 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col">
         {/* 主题初始化：必须在首个可见元素之前执行，避免暗色用户看到白屏闪烁 */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-
-        {/* 无障碍：跳转链接，仅在键盘聚焦时可见 */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-focus focus:px-4 focus:py-2 focus:text-sm focus:text-white"
-        >
-          跳到主要内容
-        </a>
 
         {/* 自托管 Umami 统计（无 Cookie，仅统计 cryptozen.fun；面板 stats.cryptozen.fun） */}
         <script

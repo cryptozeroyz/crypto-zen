@@ -179,7 +179,7 @@ export default function PostPage({
               </Link>
               <a
                 href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                  `【${post.title}】`
+                  locale === "en" ? post.title : `【${post.title}】`
                 )}&url=${encodeURIComponent(
                   `${siteConfig.url}/${locale}/writing/${post.slug}`
                 )}`}
@@ -187,7 +187,7 @@ export default function PostPage({
                 rel="noopener noreferrer"
                 className="text-sm text-muted underline-offset-4 transition-colors hover:text-accent hover:underline dark:hover:text-accent-mint"
               >
-                分享到 X ↗
+                {t.post.shareToX}
               </a>
               <RandomPostButton
                 slugs={getAllPosts(locale).map((p) => p.slug)}

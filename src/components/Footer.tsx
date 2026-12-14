@@ -15,7 +15,7 @@ export default function Footer({ t }: { t: Dictionary }) {
             .replace("{year}", String(new Date().getFullYear()))
             .replace("{name}", siteConfig.footer.copyrightName)}
         </p>
-        <p className="font-serif">{siteConfig.footer.signature}</p>
+        <p className="font-serif">{t.footer.signature}</p>
       </Container>
     </footer>
   );

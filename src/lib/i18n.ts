@@ -30,6 +30,7 @@ const zh = {
     homeAria: "CryptoZen 的首页",
     switchLang: "切换语言",
     menu: "菜单",
+    skipToContent: "跳到主要内容",
   },
   news: {
     title: "方程式新闻",
@@ -104,6 +105,7 @@ const zh = {
     notTranslatedTitle: "本文暂无英文版",
     notTranslatedBody: "这篇文章还没有英文翻译，先看看中文版吧。",
     readZhVersion: "阅读中文版 →",
+    shareToX: "分享到 X ↗",
   },
   disclosure: {
     title: "免责声明",
@@ -557,6 +559,7 @@ const en: typeof zh = {
     homeAria: "CryptoZen home",
     switchLang: "Switch language",
     menu: "Menu",
+    skipToContent: "Skip to main content",
   },
   news: {
     title: "EquationNews",
@@ -631,6 +634,7 @@ const en: typeof zh = {
     notTranslatedTitle: "No English version yet",
     notTranslatedBody: "This post hasn't been translated into English yet. Check out the Chinese version.",
     readZhVersion: "Read the Chinese version →",
+    shareToX: "Share on X ↗",
   },
   disclosure: {
     title: "Disclaimer",

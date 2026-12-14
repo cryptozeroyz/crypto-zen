@@ -2,7 +2,7 @@
  * siteConfig.ts —— 全站基础配置
  *
  * 文案（含中英文）统一在 src/lib/i18n.ts 的多语言字典里维护，
- * 这里只放不随语言变化的信息：站点名、域名、社交链接、页脚签名。
+ * 这里只放不随语言变化的信息：站点名、域名、社交链接、页脚版权名。
  */
 
 export const siteConfig = {
@@ -31,10 +31,9 @@ export const siteConfig = {
     apiKey: "",
   },
 
-  /** 页脚 */
+  /** 页脚（签名文案随语言变化，在 src/lib/i18n.ts 的 footer.signature 维护） */
   footer: {
     copyrightName: "CryptoZen",
-    signature: "以慢为快，以静制动。",
   },
 } as const;
 

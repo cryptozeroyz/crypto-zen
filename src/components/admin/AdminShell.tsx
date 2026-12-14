@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SkipLink from "@/components/SkipLink";
 
 const NAV = [
   { label: "文章", href: "/admin", match: (p: string) => p === "/admin" || p.startsWith("/admin/edit") || p.startsWith("/admin/new") },
@@ -23,11 +24,17 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   if (isLogin) {
     /* 登录页保持极简，不显示后台导航 */
-    return <main id="main-content">{children}</main>;
+    return (
+      <>
+        <SkipLink label="跳到主要内容" />
+        <main id="main-content">{children}</main>
+      </>
+    );
   }
 
   return (
     <>
+      <SkipLink label="跳到主要内容" />
       <header className="adm-bar">
         <div className="adm-in">
           <Link href="/admin" className="adm-brand">

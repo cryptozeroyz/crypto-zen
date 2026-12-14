@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { locales, isLocale, getDictionary } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
 import Footer from "@/components/Footer";
+import SkipLink from "@/components/SkipLink";
 import TopBar from "@/components/TopBar";
 
 export function generateStaticParams() {
@@ -60,6 +61,7 @@ export default function LocaleLayout({
   return (
     <>
       <div className="noise" aria-hidden="true" />
+      <SkipLink label={t.nav.skipToContent} />
       <TopBar locale={locale} />
       {/* pt-[60px] 为固定顶栏预留空间 */}
       <main id="main-content" className="flex-1 pt-[60px]">
