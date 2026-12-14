@@ -255,15 +255,19 @@ export async function translatePOST(req: Request) {
   }
 
   /* 1. 翻译：失败只影响译文，不写仓库 */
+  const t0 = Date.now();
   let enMarkdown: string;
   try {
     enMarkdown = await translateMarkdown(source.content);
   } catch (e) {
-    return NextResponse.json(
-      { ok: false, message: `翻译失败：${e instanceof Error ? e.message : e}` },
-      { status: 500 }
+    const msg = e instanceof Error ? e.message : String(e);
+    /* 落日志：翻译失败此前只在浏览器里可见，服务端无痕，下次排查无从下手 */
+    console.error(
+      `[translate] ${slug} 翻译失败（${((Date.now() - t0) / 1000).toFixed(1)}s）：${msg}`
     );
+    return NextResponse.json({ ok: false, message: `翻译失败：${msg}` }, { status: 500 });
   }
+  console.log(`[translate] ${slug} 翻译完成（${((Date.now() - t0) / 1000).toFixed(1)}s）`);
 
   /* 2. 预览模式（preview:true）：只返回译文，不写仓库。用于批量补齐与人工校对 */
   if (preview) {

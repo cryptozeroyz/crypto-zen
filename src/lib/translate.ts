@@ -7,16 +7,89 @@
  * 翻译策略：
  * - frontmatter：翻译 title / excerpt，其余字段（日期、分类、标签、封面、K线链接）保持不变
  * - 正文：LLM 整段翻译（保留 Markdown/代码块/链接结构）；MyMemory 兜底时逐行翻译并占位保护
+ *
+ * 健壮性（2026-12 整改）：
+ * - 总预算：整篇翻译超过 budgetMs 立即失败，避免 AI 网关卡死时请求挂几十分钟
+ *   （实测网关偶发无响应，原逻辑 90s 超时 × 3 次尝试 × 串行分段，单篇最长拖到 39 分钟）
+ * - 并发：正文分段最多 concurrency 路并行，串行会把网关抖动放大成整篇超时
+ * - 单次调用超时独立可配（默认 45s，短于 ai.ts 的 90s 默认值）
  */
 
 import { parseMarkdown, buildMarkdown, type FrontmatterFields } from "@/lib/frontmatter";
 import { aiConfigured, chatCompletion } from "@/lib/ai";
 
+/* ---------------- 预算与并发 ---------------- */
+
+/** 整篇翻译总预算（毫秒） */
+const DEFAULT_BUDGET_MS = 150_000;
+/** 单次 AI 调用超时（毫秒） */
+const DEFAULT_CALL_TIMEOUT_MS = 45_000;
+/** 正文分段并发数 */
+const DEFAULT_CONCURRENCY = 3;
+/** 单个分段的最大字符数 */
+const MAX_CHUNK_CHARS = 4000;
+
+export interface TranslateOptions {
+  /** 整篇翻译总预算（毫秒），默认 150000 */
+  budgetMs?: number;
+  /** 单次 AI 调用超时（毫秒），默认 45000 */
+  callTimeoutMs?: number;
+  /** 正文分段并发数，默认 3 */
+  concurrency?: number;
+}
+
+/** 翻译超时（总预算耗尽）：与「AI 报错」区分，便于前端提示稍后重试 */
+export class TranslateTimeoutError extends Error {
+  constructor(ms: number) {
+    super(`翻译超时：超过 ${Math.round(ms / 1000)} 秒未完成（AI 网关响应过慢），请稍后重试`);
+    this.name = "TranslateTimeoutError";
+  }
+}
+
+/** 给异步任务套一个硬超时：超时立即 reject，底层任务自行结束（各自带超时，不会泄漏） */
+async function withBudget<T>(work: () => Promise<T>, budgetMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new TranslateTimeoutError(budgetMs)), budgetMs);
+  });
+  try {
+    return await Promise.race([work(), timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/** 有界并发映射：保持输入顺序，任一任务失败立即整体失败 */
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < items.length) {
+      const i = cursor++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker);
+  await Promise.all(workers);
+  return results;
+}
+
 /* ---------------- DeepTime（首选） ---------------- */
 
-async function aiTranslate(text: string): Promise<string> {
+async function aiTranslate(
+  text: string,
+  deadline: number,
+  callTimeoutMs: number
+): Promise<string> {
+  const left = deadline - Date.now();
+  if (left <= 0) throw new TranslateTimeoutError(callTimeoutMs);
   const r = await chatCompletion({
     temperature: 0.2,
+    timeoutMs: Math.min(callTimeoutMs, left),
     messages: [
       {
         role: "system",
@@ -103,33 +176,31 @@ async function mymemoryText(text: string): Promise<string> {
 /* ---------------- 对外接口 ---------------- */
 
 /** 翻译任意文本（自动选择 provider） */
-export async function translateText(text: string): Promise<string> {
-  if (aiConfigured()) return aiTranslate(text);
-  return mymemoryText(text);
+export async function translateText(
+  text: string,
+  opts: TranslateOptions = {}
+): Promise<string> {
+  if (!aiConfigured()) return mymemoryText(text);
+  const budgetMs = opts.budgetMs ?? DEFAULT_BUDGET_MS;
+  const callTimeoutMs = opts.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS;
+  const deadline = Date.now() + budgetMs;
+  return withBudget(() => aiTranslate(text, deadline, callTimeoutMs), budgetMs);
 }
 
 /** 翻译整篇 Markdown（frontmatter + 正文），返回英文版完整文本 */
-export async function translateMarkdown(raw: string): Promise<string> {
+export async function translateMarkdown(
+  raw: string,
+  opts: TranslateOptions = {}
+): Promise<string> {
   const { fields, body } = parseMarkdown(raw);
-  const useAi = aiConfigured();
 
-  const enFields: FrontmatterFields = {
-    ...fields,
-    title: await translateText(fields.title),
-    excerpt: fields.excerpt ? await translateText(fields.excerpt) : "",
-  };
-
-  let enBody: string;
-  if (useAi) {
-    /* LLM：按空行分段（≤4000 字符），保留代码块/表格/链接结构 */
-    const parts = splitByParagraphs(body, 4000);
-    const translated: string[] = [];
-    for (const part of parts) {
-      translated.push(await aiTranslate(part));
-    }
-    enBody = translated.join("\n\n");
-  } else {
+  if (!aiConfigured()) {
     /* MyMemory 兜底：逐行翻译，代码块与表格行原样保留 */
+    const enFields: FrontmatterFields = {
+      ...fields,
+      title: await mymemoryText(fields.title),
+      excerpt: fields.excerpt ? await mymemoryText(fields.excerpt) : "",
+    };
     const outLines: string[] = [];
     let inFence = false;
     for (const line of body.split(/\r?\n/)) {
@@ -145,10 +216,29 @@ export async function translateMarkdown(raw: string): Promise<string> {
       outLines.push(await mymemoryLine(line));
       await sleep(REQUEST_DELAY_MS);
     }
-    enBody = outLines.join("\n");
+    return buildMarkdown(enFields, outLines.join("\n"));
   }
 
-  return buildMarkdown(enFields, enBody);
+  const budgetMs = opts.budgetMs ?? DEFAULT_BUDGET_MS;
+  const callTimeoutMs = opts.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS;
+  const concurrency = opts.concurrency ?? DEFAULT_CONCURRENCY;
+  const deadline = Date.now() + budgetMs;
+
+  return withBudget(async () => {
+    /* 标题与摘要并发翻译 */
+    const [title, excerpt] = await Promise.all([
+      aiTranslate(fields.title, deadline, callTimeoutMs),
+      fields.excerpt ? aiTranslate(fields.excerpt, deadline, callTimeoutMs) : Promise.resolve(""),
+    ]);
+    const enFields: FrontmatterFields = { ...fields, title, excerpt };
+
+    /* 正文按空行分段（≤4000 字符），有界并发翻译，保留代码块/表格/链接结构 */
+    const parts = splitByParagraphs(body, MAX_CHUNK_CHARS);
+    const translated = await mapWithConcurrency(parts, concurrency, (part) =>
+      aiTranslate(part, deadline, callTimeoutMs)
+    );
+    return buildMarkdown(enFields, translated.join("\n\n"));
+  }, budgetMs);
 }
 
 /** MyMemory 行内翻译：占位符保护行内代码 / 链接 / URL */
