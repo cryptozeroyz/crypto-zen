@@ -4,7 +4,7 @@
  */
 
 import { notFound, permanentRedirect } from "next/navigation";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { safeTokenSlug } from "@/lib/coin-format";
 import { isLocale } from "@/lib/i18n";
 
@@ -16,7 +16,7 @@ export default async function LegacyCallPage({
   params: { locale: string; id: string };
 }) {
   if (!isLocale(params.locale)) notFound();
-  const records = await readCallRecords();
+  const records = await readCallRecordsCached();
   const record = records.find((r) => r.call.id === params.id);
   if (!record) notFound();
   permanentRedirect(`/${params.locale}/token/${safeTokenSlug(record.call.symbol)}`);

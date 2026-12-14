@@ -6,7 +6,7 @@
 
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { safeTokenSlug } from "@/lib/coin-format";
 import { siteConfig } from "@/lib/siteConfig";
 import { loadOgFont, type OgFont } from "@/lib/og-fonts";
@@ -40,7 +40,7 @@ export default async function OgImage({
 }: {
   params: { locale: string; slug: string };
 }) {
-  const records = await readCallRecords();
+  const records = await readCallRecordsCached();
   const record = records
     .filter((r) => safeTokenSlug(r.call.symbol) === params.slug)
     .sort((a, b) => b.call.calledAt.localeCompare(a.call.calledAt))[0];

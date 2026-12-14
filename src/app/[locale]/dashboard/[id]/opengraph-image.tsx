@@ -6,7 +6,7 @@
 
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { siteConfig } from "@/lib/siteConfig";
 import { loadOgFont, type OgFont } from "@/lib/og-fonts";
 
@@ -39,7 +39,7 @@ export default async function OgImage({
 }: {
   params: { locale: string; id: string };
 }) {
-  const records = await readCallRecords();
+  const records = await readCallRecordsCached();
   const record = records.find((r) => r.call.id === params.id);
   if (!record) return new Response("Not Found", { status: 404 });
 

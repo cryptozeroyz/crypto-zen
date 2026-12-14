@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import { getTr, ntLabel } from "@/components/dashboard/tr";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
 
 export const revalidate = 300;
@@ -40,7 +40,7 @@ export default async function TopicsPage({
   const locale: Locale = params.locale;
   const tr = getTr(locale);
 
-  const records = await readCallRecords();
+  const records = await readCallRecordsCached();
   const counts = new Map<string, number>();
   for (const r of records) {
     counts.set(r.call.narrativeType, (counts.get(r.call.narrativeType) ?? 0) + 1);

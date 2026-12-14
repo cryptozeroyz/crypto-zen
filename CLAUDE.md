@@ -47,3 +47,4 @@ npx tsx scripts/migrate-calls.ts --execute # 迁移执行（按 call.id 幂等 u
 - 公开 API 限流：`/api/market` 令牌桶 60/min/IP（`src/lib/rate-limit.ts`）。
 - 文章/封面/OG 图中文字体：构建期下载到 `standalone/fonts/`（VPS 访问 Google Fonts 不稳），运行时本地优先、Google 回退（`src/lib/og-fonts.ts`）。
 - 历史迁移数据（isHistorical=true）必须显示「历史记录，非事前判断」，不得伪装成事前判断。
+- **存储红线**（`src/lib/storage.ts`，2026-12 安全整改）：生产环境缺 `GITHUB_TOKEN`/`GITHUB_REPO` 时**拒绝写入**（fail-closed）——服务器本地写入会被下次部署的 `rsync --delete` 覆盖丢失；公开页读 `calls.json` 用 `readCallRecordsCached()`（60s 数据缓存 + GitHub 失败回退本地副本，页面可静态化），后台读用 `readCallRecords()`（实时）；`next/image` 优化已显式关闭（standalone 未装 sharp）。

@@ -20,7 +20,7 @@ import { getJournal } from "@/lib/journal";
 import { fetchGeckoOhlcv, fetchGeckoOhlcvCandles, fetchGeckoOhlcvSeries, fetchGeckoSpark } from "@/lib/gecko";
 import { RateLimiter } from "@/lib/rate-limit";
 import { renderShareSvg, SHARE_SIZE } from "@/lib/share-template";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { getTr } from "@/components/dashboard/tr";
 import { Resvg } from "@resvg/resvg-js";
 
@@ -388,7 +388,7 @@ export async function GET(req: Request) {
     const id = searchParams.get("id") ?? "";
     if (!id) return NextResponse.json({ error: "bad id" }, { status: 400 });
     try {
-      const records = await readCallRecords();
+      const records = await readCallRecordsCached();
       const record = records.find((r) => r.call.id === id);
       if (!record) return NextResponse.json({ error: "not found" }, { status: 404 });
       const { call, outcome } = record;

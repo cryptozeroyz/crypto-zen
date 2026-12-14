@@ -23,7 +23,7 @@ import {
   STANCE_BADGE,
   VERDICT_BADGE,
 } from "@/components/dashboard/tr";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { activityAt, statusOf } from "@/lib/calls-stats";
 import { fetchCoinData } from "@/lib/watchlist";
 import { getAllPosts } from "@/lib/posts";
@@ -94,7 +94,7 @@ export default async function TokenPage({
   const locale: Locale = params.locale;
   const tr = getTr(locale);
 
-  const all = await readCallRecords();
+  const all = await readCallRecordsCached();
   const records = recordsFor(params.slug, all);
   if (records.length === 0) notFound();
 

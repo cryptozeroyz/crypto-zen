@@ -21,7 +21,7 @@ import {
   type CallUpdate,
   type Outcome,
 } from "@/lib/calls";
-import { readTextFile, saveTextFile } from "@/lib/storage";
+import { readTextFile, readTextFileCached, saveTextFile } from "@/lib/storage";
 
 export const CALLS_PATH = "content/calls.json";
 
@@ -174,9 +174,8 @@ export function applyCloseCall(
 
 /* ---------- IO：读取与保存（走 storage 适配器） ---------- */
 
-/** 读取全部记录；文件缺失返回 []；单条损坏跳过并告警（不拖垮整站） */
-export async function readCallRecords(): Promise<CallRecord[]> {
-  const raw = await readTextFile(CALLS_PATH);
+/** 解析记录；文件缺失返回 []；单条损坏跳过并告警（不拖垮整站） */
+function parseCallRecords(raw: string | null): CallRecord[] {
   if (!raw) return [];
   let json: unknown;
   try {
@@ -193,6 +192,19 @@ export async function readCallRecords(): Promise<CallRecord[]> {
     else console.error("[calls] 跳过损坏记录:", parsed.error.issues[0]?.path, parsed.error.issues[0]?.message);
   }
   return records;
+}
+
+/** 读取全部记录（实时）：后台与写后回读用 */
+export async function readCallRecords(): Promise<CallRecord[]> {
+  return parseCallRecords(await readTextFile(CALLS_PATH));
+}
+
+/**
+ * 读取全部记录（60s 缓存 + GitHub 失败回退本地副本）：公开页用。
+ * 可缓存的读取让页面恢复静态/ISR，避免每次请求都打 GitHub API（曾导致 DYNAMIC_SERVER_USAGE 与 403 风暴）。
+ */
+export async function readCallRecordsCached(): Promise<CallRecord[]> {
+  return parseCallRecords(await readTextFileCached(CALLS_PATH));
 }
 
 export async function saveCallRecords(records: CallRecord[]): Promise<void> {

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import { getTr, ntLabel, fmtCalledAt, stanceLabel, STANCE_BADGE } from "@/components/dashboard/tr";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { safeTokenSlug } from "@/lib/coin-format";
 import { activityAt } from "@/lib/calls-stats";
 import { getAllPosts } from "@/lib/posts";
@@ -18,7 +18,7 @@ import { siteConfig } from "@/lib/siteConfig";
 export const revalidate = 300;
 
 function topicCalls(topic: string) {
-  return readCallRecords().then((all) =>
+  return readCallRecordsCached().then((all) =>
     all
       .filter((r) => r.call.narrativeType === topic)
       .sort((a, b) => activityAt(b).localeCompare(activityAt(a)))

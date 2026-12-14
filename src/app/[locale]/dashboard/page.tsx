@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import TrackRecordClient from "@/components/dashboard/TrackRecordClient";
 import { getTr } from "@/components/dashboard/tr";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { computeStats } from "@/lib/calls-stats";
 import { getDictionary, isLocale, locales, type Locale } from "@/lib/i18n";
 
@@ -46,7 +46,7 @@ export default async function DashboardPage({
   const locale: Locale = params.locale;
   const tr = getTr(locale);
 
-  const records = await readCallRecords();
+  const records = await readCallRecordsCached();
   const stats = computeStats(records);
 
   return (

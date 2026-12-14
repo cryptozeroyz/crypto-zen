@@ -1,6 +1,11 @@
 /**
  * storage.ts —— 文章/图片文件的存储适配层（后台管理专用）
  *
+ * 写入红线（2026-12 安全整改）：生产环境缺 GitHub 凭证时拒绝本地写入（assertWritableAdapter）——
+ * 服务器上的本地写入会被下次部署的 rsync --delete 覆盖丢失，必须 fail-closed（可见失败优于静默蒸发）。
+ * 读取分两档：readTextFileFresh（后台，no-store）与 readTextFileCached（公开页，60s 数据缓存，页面可静态化/ISR），
+ * 两者在 GitHub 读取失败（403/5xx/网络）时都回退到部署产物里的本地副本（陈旧优于整页 500）。
+ *
  * 两种模式，按环境变量自动切换：
  * - local（默认）：直接读写仓库目录，适用于本地开发
  * - github：通过 GitHub Contents API 读写仓库文件，
@@ -30,6 +35,22 @@ export type StorageAdapter = "local" | "github";
 /** 当前使用的存储模式 */
 export function getAdapterName(): StorageAdapter {
   return process.env.GITHUB_TOKEN && process.env.GITHUB_REPO ? "github" : "local";
+}
+
+/**
+ * 写入前置校验（fail-closed）：生产环境缺 GitHub 凭证时拒绝本地写入。
+ * 原因：服务器上的本地写入会被下一次部署的 rsync --delete 覆盖/删除，
+ * 静默回退等于「保存成功但下次部署蒸发」，必须变成可见失败。
+ * 仅本地开发（NODE_ENV≠production）保留 local 兜底。
+ */
+export function assertWritableAdapter(): void {
+  if (getAdapterName() === "github") return;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "生产环境未配置 GITHUB_TOKEN / GITHUB_REPO，已拒绝本地写入：" +
+        "服务器本地写入会在下次部署时被 rsync --delete 覆盖丢失。请在服务器 .env 中配置后重试。"
+    );
+  }
 }
 
 /* ---------------- local 模式 ---------------- */
@@ -159,15 +180,38 @@ function localSaveText(relPath: string, content: string): void {
   fs.writeFileSync(abs, content, "utf8");
 }
 
-async function ghReadText(relPath: string): Promise<string | null> {
-  const res = await fetch(
-    `${GH_API}/repos/${ghRepo()}/contents/${relPath}`,
-    { headers: ghHeaders(), cache: "no-store" }
-  );
+/** 公开读取的数据缓存时长（秒）：可缓存的 fetch 让页面恢复静态/ISR，GitHub 调用量随之骤降 */
+const PUBLIC_READ_TTL = 60;
+
+type ReadInit = RequestInit & { next?: { revalidate?: number } };
+
+async function ghReadText(relPath: string, init: ReadInit): Promise<string | null> {
+  const res = await fetch(`${GH_API}/repos/${ghRepo()}/contents/${relPath}`, {
+    headers: ghHeaders(),
+    ...init,
+  });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GitHub API 读取失败：${res.status}`);
   const data = await res.json();
   return Buffer.from(String(data.content), "base64").toString("utf8");
+}
+
+/** GitHub 读取失败（403/5xx/网络）时回退到部署产物里的本地副本；本地也没有才抛 */
+async function withLocalFallback(
+  relPath: string,
+  read: () => Promise<string | null>
+): Promise<string | null> {
+  try {
+    return await read();
+  } catch (e) {
+    const local = localReadText(relPath);
+    if (local === null) throw e;
+    console.warn(
+      `[storage] GitHub 读取失败，回退本地副本：${relPath}`,
+      String(e).slice(0, 120)
+    );
+    return local;
+  }
 }
 
 async function ghSaveText(relPath: string, content: string): Promise<void> {
@@ -199,15 +243,28 @@ async function ghSaveText(relPath: string, content: string): Promise<void> {
   }
 }
 
-/** 读取仓库内的任意文本文件（本地或 GitHub），不存在返回 null */
-export async function readTextFile(relPath: string): Promise<string | null> {
+/** 实时读（后台与写后回读用）：不缓存；GitHub 失败时回退本地副本 */
+export async function readTextFileFresh(relPath: string): Promise<string | null> {
   return getAdapterName() === "github"
-    ? ghReadText(relPath)
+    ? withLocalFallback(relPath, () => ghReadText(relPath, { cache: "no-store" }))
     : localReadText(relPath);
 }
 
-/** 保存仓库内的任意文本文件 */
+/** 缓存读（公开页用）：60s 数据缓存，页面可静态化/ISR；GitHub 失败时回退本地副本 */
+export async function readTextFileCached(relPath: string): Promise<string | null> {
+  return getAdapterName() === "github"
+    ? withLocalFallback(relPath, () =>
+        ghReadText(relPath, { next: { revalidate: PUBLIC_READ_TTL } })
+      )
+    : localReadText(relPath);
+}
+
+/** 读取仓库内的任意文本文件（本地或 GitHub），不存在返回 null。默认实时读（后台语义） */
+export const readTextFile = readTextFileFresh;
+
+/** 保存仓库内的任意文本文件（生产环境缺 GitHub 凭证时拒绝写入） */
 export async function saveTextFile(relPath: string, content: string): Promise<void> {
+  assertWritableAdapter();
   if (getAdapterName() === "github") return ghSaveText(relPath, content);
   localSaveText(relPath, content);
 }
@@ -225,11 +282,13 @@ export async function saveRawPost(
   slug: string,
   content: string
 ): Promise<void> {
+  assertWritableAdapter();
   if (getAdapterName() === "github") return ghSave(dir, slug, content);
   localSave(dir, slug, content);
 }
 
 export async function deleteRawPost(dir: string, slug: string): Promise<void> {
+  assertWritableAdapter();
   if (getAdapterName() === "github") return ghDelete(dir, slug);
   localDelete(dir, slug);
 }
@@ -266,6 +325,7 @@ async function ghSaveUpload(filename: string, data: Buffer): Promise<void> {
 
 /** 保存上传的图片，返回可访问的公开路径（/uploads/xxx） */
 export async function saveUpload(filename: string, data: Buffer): Promise<string> {
+  assertWritableAdapter();
   if (getAdapterName() === "github") await ghSaveUpload(filename, data);
   else localSaveUpload(filename, data);
   return `/uploads/${filename}`;

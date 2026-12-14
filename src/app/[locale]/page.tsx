@@ -13,7 +13,7 @@ import ArticlesSection from "@/components/ArticlesSection";
 import TypewriterHero from "@/components/TypewriterHero";
 import { getAllPosts } from "@/lib/posts";
 import { getLinks } from "@/lib/links";
-import { readCallRecords } from "@/lib/calls-store";
+import { readCallRecordsCached } from "@/lib/calls-store";
 import { activityAt } from "@/lib/calls-stats";
 import { fetchCoinData } from "@/lib/watchlist";
 import { fetchEqnNews } from "@/lib/eqn";
@@ -49,7 +49,7 @@ export default async function HomePage({
   const posts = getAllPosts(locale);
   const links = getLinks();
   const [callRecords, news] = await Promise.all([
-    readCallRecords(),
+    readCallRecordsCached(),
     fetchEqnNews(3),
   ]);
 
