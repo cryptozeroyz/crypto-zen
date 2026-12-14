@@ -1401,7 +1401,7 @@
    "symbol": "WEIGHTS",
    "contractAddress": "9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump",
    "calledAt": "2026-12-14T16:31:00",
-   "stance": "watch",
+   "stance": "bullish",
    "priceAtCall": 0.0004646,
    "mcapAtCall": 464693,
    "narrative": "主打“Solana 开源权重模型 + Eliza 核心贡献者背景 + Shaw 力挺”的硬核 AI 叙事",
@@ -1426,7 +1426,14 @@
    "priceSource": "auto",
    "pairAddress": "54NzyRGco2qrCMkXEvMDeNwprTPGfTL1bn8xN532tcWs"
   },
-  "updates": [],
+  "updates": [
+   {
+    "callId": "2026-12-14-weights",
+    "at": "2026-12-14T16:33:00",
+    "type": "thesis-change",
+    "content": "立场调整 stance: watch → bullish"
+   }
+  ],
   "outcome": null
  }
 ]
