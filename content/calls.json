@@ -1417,6 +1417,8 @@
    "invalidation": "技术证伪",
    "disclosure": {
     "position": "holding",
+    "entryPrice": 0.00028,
+    "sizeTier": "small",
     "sponsored": false,
     "referral": false
    },
