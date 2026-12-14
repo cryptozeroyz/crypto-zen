@@ -1392,5 +1392,41 @@
    }
   ],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-14-weights",
+   "chain": "solana",
+   "tokenName": "weights.sol",
+   "symbol": "WEIGHTS",
+   "contractAddress": "9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump",
+   "calledAt": "2026-12-14T16:31:00",
+   "stance": "watch",
+   "priceAtCall": 0.0004646,
+   "mcapAtCall": 464693,
+   "narrative": "主打“Solana 开源权重模型 + Eliza 核心贡献者背景 + Shaw 力挺”的硬核 AI 叙事",
+   "thesis": "项目 Dev 是 AI 框架 Eliza 在 GitHub 上仅次于创始人 Shaw 的第二大贡献者，且 Shaw 本人也在关注/支持该代币。",
+   "catalysts": [
+    "haw / Eliza 官方圈层的明确互动：只要 Shaw 在 X（Twitter）上公开转发、回复或点赞相关推文，市值大概率会直接脉冲突破 $1M。"
+   ],
+   "risks": [
+    "极早期高风险试错标的"
+   ],
+   "narrativeType": "meme-culture",
+   "horizon": "weeks",
+   "invalidation": "技术证伪",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "54NzyRGco2qrCMkXEvMDeNwprTPGfTL1bn8xN532tcWs"
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
