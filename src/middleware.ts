@@ -30,10 +30,30 @@ export function middleware(req: NextRequest) {
         ? "zh"
         : "en";
 
-  const url = req.nextUrl.clone();
-  url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+  const url = absoluteUrl(req, `/${locale}${pathname === "/" ? "" : pathname}`);
   /* 308 永久重定向（SEO：权重传递；307 会分摊） */
   return NextResponse.redirect(url, 308);
+}
+
+/** 取转发头的第一个值（多级反代会写成逗号分隔列表） */
+function firstOf(value: string | null): string {
+  return value ? value.split(",")[0].trim() : "";
+}
+
+/**
+ * 用访客真实地址重建绝对 URL。
+ *
+ * 反代后 Next 给中间件的 req.nextUrl 用的是它自己的监听地址（实测为 localhost:3000），
+ * 直接 clone 会把访客 308 跳到内网地址。转发头优先，其次 Host，最后才回退 nextUrl。
+ */
+function absoluteUrl(req: NextRequest, pathname: string): URL {
+  const host = firstOf(req.headers.get("x-forwarded-host")) || firstOf(req.headers.get("host"));
+  if (!host) return new URL(pathname, req.nextUrl.origin);
+  const proto =
+    firstOf(req.headers.get("x-forwarded-proto")) ||
+    req.nextUrl.protocol.replace(/:$/, "") ||
+    "https";
+  return new URL(pathname, `${proto}://${host}`);
 }
 
 export const config = {
