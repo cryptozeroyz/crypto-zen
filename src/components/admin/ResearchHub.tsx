@@ -155,7 +155,11 @@ export default function ResearchHub({
       {showNew && (
         <NewCallForm
           initialCa={newCa}
-          onDone={(id) => { setShowNew(false); ok("已创建判断（已锁定，不可改写）"); setSelectedId(id); }}
+          onDone={(id, note) => {
+            setShowNew(false);
+            ok(note ? `已创建判断（已锁定，不可改写）· ${note}` : "已创建判断（已锁定，不可改写）");
+            setSelectedId(id);
+          }}
           onError={bad}
         />
       )}
@@ -390,6 +394,35 @@ function CallPane({ record, related, onChanged, onError }: { record: CallRecord;
     }
   };
 
+  /* 英文版：一键补写/重生成（服务端翻译后一次写入，不改任何判断内容） */
+  const [enBusy, setEnBusy] = useState(false);
+  const enCall = Boolean(call.narrativeEn && call.thesisEn && call.invalidationEn);
+  const enUpdates = updates.filter((u) => u.contentEn).length;
+  const regenEn = async () => {
+    setEnBusy(true);
+    onError("");
+    try {
+      const res = await fetch("/api/admin/calls/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: call.id, force: true }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j?.message ?? "生成失败");
+      const r0 = j?.results?.[0];
+      if (!r0?.translated) throw new Error(r0?.error ?? "没有可写入的英文");
+      onChanged(
+        r0.missing?.length
+          ? `英文已重新生成（未译出：${r0.missing.join("、")}）`
+          : "英文已重新生成"
+      );
+    } catch (e) {
+      onError(e instanceof Error ? e.message : "生成失败");
+    } finally {
+      setEnBusy(false);
+    }
+  };
+
   /* AI 快速研报：Grok 搜 X 讨论 + DeepSeek 六维成文 */
   const [aiOpen, setAiOpen] = useState(false);
   const [aiMd, setAiMd] = useState("");
@@ -472,6 +505,10 @@ function CallPane({ record, related, onChanged, onError }: { record: CallRecord;
       {/* 快照（只读） */}
       <div className="rounded-xl border-[1.5px] border-dashed border-line bg-white p-4">
         <h4 className="text-[11px] font-semibold tracking-wider text-muted">◉ 判断快照（发布后锁定，不可改写）</h4>
+        <p className="mt-1 text-[11px] text-muted">
+          🌐 英文：判断 {enCall ? "✓" : "—"} · 更新 {enUpdates}/{updates.length}
+          {outcome ? ` · 复盘 ${outcome.lessonsEn ? "✓" : "—"}` : ""}
+        </p>
         {call.thesis !== call.narrative && (
           <p className="mt-2 text-[13.5px] font-semibold text-heading">{call.narrative}</p>
         )}
@@ -565,6 +602,10 @@ function CallPane({ record, related, onChanged, onError }: { record: CallRecord;
           className="rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-50">
           {aiBusy ? "⏳ 生成中（约 30 秒）…" : "⚡ AI 快速研报"}
         </button>
+        <button type="button" onClick={() => void regenEn()} disabled={enBusy}
+          className="rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-50">
+          {enBusy ? "⏳ 生成英文中…" : "🌐 重新生成英文"}
+        </button>
         {!outcome && <span className="ml-auto text-[11px] text-muted">改错只能追加「论点修正」，不能改写原判断</span>}
       </div>
 
@@ -597,10 +638,10 @@ function CallPane({ record, related, onChanged, onError }: { record: CallRecord;
       )}
 
       {mode === "update" && (
-        <UpdateForm callId={call.id} onDone={() => { setMode("none"); onChanged("已追加更新"); }} onError={onError} />
+        <UpdateForm callId={call.id} onDone={(note) => { setMode("none"); onChanged(note ? `已追加更新 · ${note}` : "已追加更新"); }} onError={onError} />
       )}
       {mode === "close" && (
-        <CloseForm record={record} onDone={() => { setMode("none"); onChanged("已复盘关闭，记录冻结"); }} onError={onError} />
+        <CloseForm record={record} onDone={(note) => { setMode("none"); onChanged(note ? `已复盘关闭，记录冻结 · ${note}` : "已复盘关闭，记录冻结"); }} onError={onError} />
       )}
 
       {/* 时间线 */}
@@ -910,7 +951,13 @@ function OrphanPanel({
 
 /* ==================== 新建判断表单 ==================== */
 
-function NewCallForm({ initialCa = "", onDone, onError }: { initialCa?: string; onDone: (id: string) => void; onError: (m: string) => void }) {
+/** 写入后的英文生成结果（供顶部提示） */
+function enNote(j: { translated?: boolean; translateError?: string } | null | undefined): string {
+  if (j?.translated) return "英文已自动生成";
+  return j?.translateError ? `英文未生成（${j.translateError}），可稍后点「重新生成英文」` : "英文未生成";
+}
+
+function NewCallForm({ initialCa = "", onDone, onError }: { initialCa?: string; onDone: (id: string, note?: string) => void; onError: (m: string) => void }) {
   const [f, setF] = useState({
     ca: initialCa,
     date: nowLocal(),
@@ -1032,7 +1079,7 @@ function NewCallForm({ initialCa = "", onDone, onError }: { initialCa?: string; 
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j?.message ?? "保存失败");
-      onDone(id);
+      onDone(id, enNote(j));
     } catch (e2) {
       onError(e2 instanceof Error ? e2.message : "保存失败");
     } finally {
@@ -1135,7 +1182,7 @@ function NewCallForm({ initialCa = "", onDone, onError }: { initialCa?: string; 
 
       <div className="mt-5 flex justify-end">
         <button type="submit" disabled={busy} className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-deep disabled:opacity-60">
-          {busy ? "保存中…" : "发布判断（锁定）"}
+          {busy ? "保存中（生成英文）…" : "发布判断（锁定）"}
         </button>
       </div>
     </form>
@@ -1144,7 +1191,7 @@ function NewCallForm({ initialCa = "", onDone, onError }: { initialCa?: string; 
 
 /* ==================== 更新 / 复盘表单（沿用原逻辑） ==================== */
 
-function UpdateForm({ callId, onDone, onError }: { callId: string; onDone: () => void; onError: (m: string) => void }) {
+function UpdateForm({ callId, onDone, onError }: { callId: string; onDone: (note?: string) => void; onError: (m: string) => void }) {
   const [type, setType] = useState<CallUpdate["type"]>("note");
   const [at, setAt] = useState(nowLocal());
   const [content, setContent] = useState("");
@@ -1166,7 +1213,7 @@ function UpdateForm({ callId, onDone, onError }: { callId: string; onDone: () =>
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j?.message ?? "保存失败");
-      onDone();
+      onDone(enNote(j));
     } catch (e2) { onError(e2 instanceof Error ? e2.message : "保存失败"); } finally { setBusy(false); }
   };
 
@@ -1192,13 +1239,13 @@ function UpdateForm({ callId, onDone, onError }: { callId: string; onDone: () =>
       </div>
       <textarea value={content} rows={2} onChange={(e) => setContent(e.target.value)} className={input} required placeholder="内容" />
       <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-60">
-        {busy ? "保存中…" : "追加 Update"}
+        {busy ? "保存中（生成英文）…" : "追加 Update"}
       </button>
     </form>
   );
 }
 
-function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: () => void; onError: (m: string) => void }) {
+function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: (note?: string) => void; onError: (m: string) => void }) {
   const [verdict, setVerdict] = useState("wrong");
   const [closedAt, setClosedAt] = useState(nowLocal());
   const [priceAtClose, setPriceAtClose] = useState("");
@@ -1307,7 +1354,7 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: ()
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j?.message ?? "保存失败");
-      onDone();
+      onDone(enNote(j));
     } catch (e2) { onError(e2 instanceof Error ? e2.message : "保存失败"); } finally { setBusy(false); }
   };
 
@@ -1359,7 +1406,7 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: ()
       </div>
       <textarea value={lessons} rows={2} onChange={(e) => setLessons(e.target.value)} className={input} required placeholder="经验教训 *" />
       <button type="submit" disabled={busy} className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-deep disabled:opacity-60">
-        {busy ? "保存中…" : "确认复盘（记录冻结）"}
+        {busy ? "保存中（生成英文）…" : "确认复盘（记录冻结）"}
       </button>
     </form>
   );

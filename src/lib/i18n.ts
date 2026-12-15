@@ -538,6 +538,22 @@ const zh = {
   disclaimer: "仅为个人研究记录，非投资建议",
   dataManual: "价格手填",
   source: "判断依据",
+  // 分享图 / 分享弹窗 / OG 图
+  share: {
+    button: "分享",
+    loading: "生成中…",
+    title: "分享 {s} 的 Track Record",
+    close: "关闭",
+    download: "下载图片",
+    downloading: "下载中…",
+    copy: "复制图片",
+    copying: "复制中…",
+    copied: "已复制",
+    failed: "分享图生成失败",
+    priceNow: "当前价格",
+    thesisLabel: "判断依据 THESIS",
+  },
+  ogOpen: "进行中 · 判断以来全程留痕",
   },
 };
 
@@ -1058,6 +1074,21 @@ const en: typeof zh = {
   disclaimer: "Personal research log only. Not investment advice.",
   dataManual: "Manual price",
   source: "Thesis",
+  share: {
+    button: "Share",
+    loading: "Generating…",
+    title: "Share {s} Track Record",
+    close: "Close",
+    download: "Download image",
+    downloading: "Downloading…",
+    copy: "Copy image",
+    copying: "Copying…",
+    copied: "Copied",
+    failed: "Failed to generate the share image",
+    priceNow: "Current price",
+    thesisLabel: "THESIS",
+  },
+  ogOpen: "Open · every move logged since the call",
   },
 };
 

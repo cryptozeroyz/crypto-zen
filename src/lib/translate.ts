@@ -47,7 +47,7 @@ export class TranslateTimeoutError extends Error {
 }
 
 /** 给异步任务套一个硬超时：超时立即 reject，底层任务自行结束（各自带超时，不会泄漏） */
-async function withBudget<T>(work: () => Promise<T>, budgetMs: number): Promise<T> {
+export async function withBudget<T>(work: () => Promise<T>, budgetMs: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new TranslateTimeoutError(budgetMs)), budgetMs);

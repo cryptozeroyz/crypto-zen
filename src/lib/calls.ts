@@ -111,6 +111,14 @@ export const CallSchema = z
     horizon: HorizonSchema,
     invalidation: z.string().min(2).max(1000),
     successCriteria: z.string().max(1000).optional(),
+    /* ---- 英文译文（可选）----
+     * 由后台自动生成，可随时补写/重生成；译文不是判断本身，故不在 LOCKED_CALL_FIELDS 内。 */
+    narrativeEn: z.string().min(1).max(200).optional(),
+    thesisEn: z.string().min(1).max(4000).optional(),
+    catalystsEn: z.array(z.string().min(1).max(300)).max(10).optional(),
+    risksEn: z.array(z.string().min(1).max(300)).max(10).optional(),
+    invalidationEn: z.string().min(1).max(1000).optional(),
+    successCriteriaEn: z.string().min(1).max(1000).optional(),
     targetMcap: z.number().positive().optional(),
     stopMcap: z.number().positive().optional(),
     disclosure: DisclosureSchema,
@@ -133,6 +141,28 @@ export const CallSchema = z
         message: 'position "unknown" 仅限历史记录（isHistorical=true）使用',
       });
     }
+    /* 英文译文必须与中文原文一一对应（否则前台无法按下标对齐显示） */
+    if (call.catalystsEn && call.catalystsEn.length !== call.catalysts.length) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["catalystsEn"],
+        message: "catalystsEn 条数必须与 catalysts 一致",
+      });
+    }
+    if (call.risksEn && call.risksEn.length !== call.risks.length) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["risksEn"],
+        message: "risksEn 条数必须与 risks 一致",
+      });
+    }
+    if (call.successCriteriaEn && !call.successCriteria) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["successCriteriaEn"],
+        message: "没有中文成功标准时不应有英文译文",
+      });
+    }
   });
 
 export type Call = z.infer<typeof CallSchema>;
@@ -144,6 +174,8 @@ export const UpdateSchema = z.object({
   at: MinuteIsoSchema,
   type: UpdateTypeSchema,
   content: z.string().min(1).max(4000),
+  /** 英文译文（可选，自动生成） */
+  contentEn: z.string().min(1).max(4000).optional(),
   priceAt: z.number().positive().optional(),
   mcapAt: z.number().positive().optional(),
   positionAction: z.enum(POSITION_ACTIONS).optional(),
@@ -164,6 +196,8 @@ export const OutcomeSchema = z.object({
   maxDrawdown: z.number(),
   invalidationTriggered: z.boolean(),
   lessons: z.string().min(1).max(4000),
+  /** 英文译文（可选，自动生成） */
+  lessonsEn: z.string().min(1).max(4000).optional(),
   mistakeType: z.enum(MISTAKE_TYPES).optional(),
   priceSource: PriceSourceSchema.default("auto"),
 });
@@ -199,6 +233,27 @@ export const LOCKED_CALL_FIELDS = [
   "isHistorical",
 ] as const;
 export type LockedCallField = (typeof LOCKED_CALL_FIELDS)[number];
+
+/** Call 上允许补写的英文字段（不在锁定清单内：译文不是判断本身，允许事后生成/重生成） */
+export const TRANSLATION_CALL_FIELDS = [
+  "narrativeEn",
+  "thesisEn",
+  "catalystsEn",
+  "risksEn",
+  "invalidationEn",
+  "successCriteriaEn",
+] as const;
+export type TranslationCallField = (typeof TRANSLATION_CALL_FIELDS)[number];
+
+/**
+ * 译文补丁：只允许写 *En 字段（数据层据此拒绝任何顺手改判断的行为）。
+ * updates 用数组下标定位（updates 只追加，下标稳定）；outcome 仅在已复盘时可写。
+ */
+export interface TranslationPatch {
+  call?: Partial<Pick<Call, TranslationCallField>>;
+  updates?: Record<number, string>;
+  outcome?: { lessonsEn?: string };
+}
 
 /** horizon → 判定 expired 的时长（毫秒） */
 export const HORIZON_MS: Record<(typeof HORIZONS)[number], number> = {

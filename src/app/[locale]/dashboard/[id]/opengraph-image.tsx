@@ -9,6 +9,9 @@ import { Resvg } from "@resvg/resvg-js";
 import { readCallRecordsCached } from "@/lib/calls-store";
 import { siteConfig } from "@/lib/siteConfig";
 import { loadOgFont, type OgFont } from "@/lib/og-fonts";
+import { getTr, stanceLabel, verdictLabel } from "@/components/dashboard/tr";
+import { callNarrative } from "@/lib/calls-text";
+import { isLocale, type Locale } from "@/lib/i18n";
 
 export const runtime = "nodejs";
 export const alt = "Track Record · CryptoZen";
@@ -27,18 +30,13 @@ const VERDICT_COLOR: Record<string, string> = {
   wrong: "#dc2626",
   unresolved: "#64748b",
 };
-const STANCE_ZH: Record<string, string> = {
-  watch: "观望", bullish: "看多", bearish: "看空", avoid: "避雷",
-};
-const VERDICT_ZH: Record<string, string> = {
-  correct: "判断正确", partly: "部分正确", wrong: "判断错误", unresolved: "未结论",
-};
-
 export default async function OgImage({
   params,
 }: {
   params: { locale: string; id: string };
 }) {
+  const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
+  const tr = getTr(locale);
   const records = await readCallRecordsCached();
   const record = records.find((r) => r.call.id === params.id);
   if (!record) return new Response("Not Found", { status: 404 });
@@ -88,7 +86,7 @@ export default async function OgImage({
             color: "#fff",
           }}
         >
-          {STANCE_ZH[call.stance] ?? call.stance}
+          {stanceLabel(call.stance, tr)}
         </span>
 
         {/* 主体：币名 + 叙事 */}
@@ -100,7 +98,7 @@ export default async function OgImage({
             {call.tokenName}
           </span>
           <span style={{ fontSize: 28, opacity: 0.85, marginTop: 20, maxWidth: 1000 }}>
-            {call.narrative}
+            {callNarrative(call, locale)}
           </span>
         </div>
 
@@ -118,7 +116,7 @@ export default async function OgImage({
                   color: "#fff",
                 }}
               >
-                {VERDICT_ZH[outcome.verdict] ?? outcome.verdict}
+                {verdictLabel(outcome.verdict, tr)}
               </span>
               <span style={{ fontSize: 56, fontWeight: 700, marginLeft: 30, color: perfColor }}>
                 {perf !== null && perf >= 0 ? "+" : ""}
@@ -127,7 +125,7 @@ export default async function OgImage({
             </>
           ) : (
             <span style={{ fontSize: 34, fontWeight: 700, color: "#ff8a70" }}>
-              ◉ 进行中 · 判断以来全程留痕
+              ◉ {tr.ogOpen}
             </span>
           )}
         </div>
@@ -146,7 +144,7 @@ export default async function OgImage({
               color: "#ffb3a0",
             }}
           >
-            ⚑ 历史记录，非事前判断
+            ⚑ {tr.historical}
           </span>
         )}
 

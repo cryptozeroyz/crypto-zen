@@ -60,6 +60,7 @@ export async function POST(req: Request, { params }: Ctx) {
       if (b === "disclosure") return H.callsDisclosurePOST(req);
       if (b === "stance") return H.callsStancePOST(req);
       if (b === "review") return H.callsReviewPOST(req);
+      if (b === "translate") return H.callsTranslatePOST(req);
       return H.callsPOST(req);
     case "ai-report":
       return H.aiReportPOST(req);

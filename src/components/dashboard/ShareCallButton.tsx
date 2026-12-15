@@ -7,14 +7,22 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { Dictionary, Locale } from "@/lib/i18n";
+
+type ShareLabels = Dictionary["trackRecord"]["share"];
 
 export default function ShareCallButton({
   id,
   symbol,
+  locale,
+  labels,
   compact = false,
 }: {
   id: string;
   symbol: string;
+  /** 分享图按该语言渲染（文案与图内标签都取自词典） */
+  locale: Locale;
+  labels: ShareLabels;
   compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -40,13 +48,13 @@ export default function ShareCallButton({
     setLoading(true);
     setError(null);
     try {
-      const r = await fetch(`/api/market?type=share&id=${encodeURIComponent(id)}`);
-      if (!r.ok) throw new Error("分享图生成失败");
+      const r = await fetch(`/api/market?type=share&id=${encodeURIComponent(id)}&locale=${locale}`);
+      if (!r.ok) throw new Error(labels.failed);
       const b = await r.blob();
       setBlob(b);
       setOpen(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "分享图生成失败");
+      setError(err instanceof Error ? err.message : labels.failed);
       setOpen(true); // 失败也开弹窗展示错误
     } finally {
       setLoading(false);
@@ -106,15 +114,15 @@ export default function ShareCallButton({
         type="button"
         onClick={(e) => void openShare(e)}
         disabled={loading}
-        title="生成分享图"
-        aria-label="生成分享图"
+        title={labels.button}
+        aria-label={labels.button}
         className={
           compact
             ? "whitespace-nowrap rounded-[6px_10px_6px_12px] border-[1.5px] border-dashed border-[#2a2230]/60 px-2.5 py-1.5 font-mono text-[11px] text-[#2a2230]/80 transition-all duration-200 hover:border-solid hover:border-[#ff5b3a] hover:text-[#ff5b3a] disabled:opacity-60"
             : "rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-muted transition-all duration-200 hover:border-accent hover:text-accent-deep disabled:opacity-60"
         }
       >
-        {loading ? "⏳ 生成中…" : "📤 分享"}
+        {loading ? `⏳ ${labels.loading}` : `📤 ${labels.button}`}
       </button>
 
       {open &&
@@ -129,13 +137,13 @@ export default function ShareCallButton({
               <div className="modal-pop pointer-events-auto flex max-h-[90vh] w-full max-w-[420px] flex-col overflow-hidden rounded-2xl border border-line bg-paper shadow-2xl">
                 <div className="flex items-center justify-between border-b border-line px-4 py-3">
                   <h3 className="text-sm font-semibold text-heading">
-                    📤 分享 {symbol} 的 Track Record
+                    📤 {labels.title.replace("{s}", symbol)}
                   </h3>
                   <button
                     type="button"
                     onClick={close}
                     className="text-muted transition-colors hover:text-heading"
-                    aria-label="关闭"
+                    aria-label={labels.close}
                   >
                     ✕
                   </button>
@@ -162,7 +170,7 @@ export default function ShareCallButton({
                     disabled={!!busy || !blob}
                     className="flex-1 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-50"
                   >
-                    {busy === "download" ? "下载中…" : "⬇ 下载图片"}
+                    {busy === "download" ? labels.downloading : `⬇ ${labels.download}`}
                   </button>
                   <button
                     type="button"
@@ -170,7 +178,7 @@ export default function ShareCallButton({
                     disabled={!!busy || !blob}
                     className="flex-1 rounded-lg border border-line px-4 py-2 text-sm text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-50"
                   >
-                    {busy === "copy" ? "复制中…" : copied ? "✓ 已复制" : "📋 复制图片"}
+                    {busy === "copy" ? labels.copying : copied ? `✓ ${labels.copied}` : `📋 ${labels.copy}`}
                   </button>
                 </div>
               </div>

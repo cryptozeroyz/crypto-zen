@@ -23,6 +23,13 @@ export interface ShareInput {
   thesis: string;
   avatarUrl?: string;
   historicalNote?: string; // 历史记录提示
+  /** 已本地化的图内标签（zh/en 来自词典） */
+  labels: {
+    priceNow: string;
+    sinceCall: string;
+    priceAtCall: string;
+    thesis: string;
+  };
 }
 
 const STANCE_COLOR: Record<string, string> = {
@@ -139,28 +146,28 @@ export async function renderShareSvg(input: ShareInput): Promise<string> {
 
         {/* 大数字：现价 + 判断以来 */}
         <div style={{ position: "absolute", left: 110, top: 400, display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 24, color: "#857a8a" }}>当前价格</span>
+          <span style={{ fontSize: 24, color: "#857a8a" }}>{input.labels.priceNow}</span>
           <span style={{ fontSize: 96, fontWeight: 700, color: "#2a2230", lineHeight: 1.15 }}>{fmtPrice(input.priceNow)}</span>
           <div style={{ display: "flex", alignItems: "baseline" }}>
             <span style={{ fontSize: 62, fontWeight: 700, color: changeColor }}>
               {up ? "+" : ""}
               {input.changePct.toFixed(1)}%
             </span>
-            <span style={{ marginLeft: 18, fontSize: 26, color: "#857a8a" }}>判断以来</span>
+            <span style={{ marginLeft: 18, fontSize: 26, color: "#857a8a" }}>{input.labels.sinceCall}</span>
           </div>
         </div>
 
         {/* 判断信息条 */}
         <div style={{ position: "absolute", left: 110, right: 110, top: 690, display: "flex", borderTop: "2px dashed #2a223033", borderBottom: "2px dashed #2a223033", padding: "22px 0" }}>
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-            <span style={{ fontSize: 22, color: "#857a8a" }}>判断时价格</span>
+            <span style={{ fontSize: 22, color: "#857a8a" }}>{input.labels.priceAtCall}</span>
             <span style={{ fontSize: 34, fontWeight: 700, fontFamily: "NotoSansSC" }}>{fmtPrice(input.priceAtCall)}</span>
           </div>
         </div>
 
         {/* 判断依据 */}
         <div style={{ position: "absolute", left: 110, right: 110, top: 800 }}>
-          <span style={{ fontSize: 22, letterSpacing: 4, color: "#ff5b3a", fontWeight: 700 }}>◉ 判断依据 THESIS</span>
+          <span style={{ fontSize: 22, letterSpacing: 4, color: "#ff5b3a", fontWeight: 700 }}>◉ {input.labels.thesis}</span>
           <div style={{ marginTop: 18, fontSize: 30, lineHeight: 1.65, color: "#2a2230" }}>{thesis}</div>
         </div>
 

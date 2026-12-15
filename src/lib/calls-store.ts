@@ -16,10 +16,12 @@ import {
   DisclosureSchema,
   StanceSchema,
   LOCKED_CALL_FIELDS,
+  TRANSLATION_CALL_FIELDS,
   type Call,
   type CallRecord,
   type CallUpdate,
   type Outcome,
+  type TranslationPatch,
 } from "@/lib/calls";
 import { readTextFile, readTextFileCached, saveTextFile } from "@/lib/storage";
 
@@ -172,6 +174,61 @@ export function applyCloseCall(
   return next;
 }
 
+/**
+ * 写入/补写英文译文（唯一允许在判断发布后、乃至复盘冻结后改动记录的入口）。
+ *
+ * 规则：
+ * - 只接受 *En 字段；补丁里出现任何其它键一律拒绝（防止顺手改写判断）；
+ * - 不受「复盘后冻结」限制：译文不是判断演进，补译不改变任何结论与数字；
+ * - 结果整体过 CallRecordSchema（长度、条数一致性由 schema 兜底）。
+ */
+export function applySetTranslations(
+  records: CallRecord[],
+  callId: string,
+  patch: TranslationPatch
+): CallRecord[] {
+  const idx = records.findIndex((r) => r.call.id === callId);
+  if (idx === -1) throw new CallNotFoundError(callId);
+  const record = records[idx];
+
+  let call = record.call;
+  if (patch.call) {
+    for (const key of Object.keys(patch.call)) {
+      if (!(TRANSLATION_CALL_FIELDS as readonly string[]).includes(key)) {
+        throw new ImmutableCallError(
+          `译文写入只能修改英文字段（${TRANSLATION_CALL_FIELDS.join(" / ")}），拒绝：${key}`
+        );
+      }
+    }
+    call = { ...record.call, ...patch.call };
+    assertCallImmutable(record.call, call); // 兜底：锁定字段必须原样不动
+  }
+
+  const updates = record.updates.slice();
+  for (const [key, value] of Object.entries(patch.updates ?? {})) {
+    const i = Number(key);
+    if (!Number.isInteger(i) || i < 0 || i >= updates.length) {
+      throw new CallNotFoundError(`${callId} 的第 ${key} 条更新`);
+    }
+    updates[i] = { ...updates[i], contentEn: value };
+  }
+
+  let outcome = record.outcome;
+  if (patch.outcome) {
+    if (!outcome) throw new CallNotFoundError(`${callId}（尚未复盘，无法写入复盘英文）`);
+    for (const key of Object.keys(patch.outcome)) {
+      if (key !== "lessonsEn") {
+        throw new ImmutableCallError(`复盘译文只能写 lessonsEn，拒绝：${key}`);
+      }
+    }
+    outcome = { ...outcome, ...patch.outcome };
+  }
+
+  const next = records.slice();
+  next[idx] = CallRecordSchema.parse({ call, updates, outcome });
+  return next;
+}
+
 /* ---------- IO：读取与保存（走 storage 适配器） ---------- */
 
 /** 解析记录；文件缺失返回 []；单条损坏跳过并告警（不拖垮整站） */
@@ -242,6 +299,16 @@ export async function updateCallStance(
 ): Promise<CallRecord[]> {
   const records = await readCallRecords();
   const next = applyUpdateStance(records, callId, stance, at);
+  await saveCallRecords(next);
+  return next;
+}
+
+export async function setCallTranslations(
+  callId: string,
+  patch: TranslationPatch
+): Promise<CallRecord[]> {
+  const records = await readCallRecords();
+  const next = applySetTranslations(records, callId, patch);
   await saveCallRecords(next);
   return next;
 }

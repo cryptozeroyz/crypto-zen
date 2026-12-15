@@ -1014,6 +1014,7 @@ import {
   createCall,
   appendUpdate,
   closeCall,
+  applySetTranslations,
   updateCallDisclosure,
   updateCallStance,
   ImmutableCallError,
@@ -1021,7 +1022,38 @@ import {
   CallNotFoundError,
   CallAlreadyClosedError,
 } from "@/lib/calls-store";
-import { CallSchema, UpdateSchema, type Outcome } from "@/lib/calls";
+import { CallSchema, UpdateSchema, type Outcome, type TranslationPatch } from "@/lib/calls";
+import {
+  translateCallFields,
+  translateUpdateContent,
+  translateLessons,
+  translateRecord,
+  recordSourceFields,
+} from "@/lib/calls-translate";
+
+/**
+ * 英文生成是尽力而为：失败/超时一律跳过并落日志，绝不阻塞判断落库。
+ * （英文与判断同批写入 → 一次提交、一次部署；跳过则事后用「重新生成英文」补。）
+ */
+async function tryTranslate<T>(
+  label: string,
+  work: () => Promise<T>
+): Promise<{ value: T | null; error: string | null }> {
+  const t0 = Date.now();
+  try {
+    const value = await work();
+    console.log(
+      `[calls-en] ${label} 英文生成完成（${((Date.now() - t0) / 1000).toFixed(1)}s）`
+    );
+    return { value, error: null };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error(
+      `[calls-en] ${label} 英文生成失败（${((Date.now() - t0) / 1000).toFixed(1)}s）：${msg}`
+    );
+    return { value: null, error: msg };
+  }
+}
 
 /** GET /api/admin/calls —— 判断记录列表（录入界面用） */
 export async function callsGET() {
@@ -1035,8 +1067,17 @@ export async function callsPOST(req: Request) {
   try {
     const body = await req.json();
     const call = CallSchema.parse(stripNulls(body.call ?? body));
-    await createCall(call);
-    return NextResponse.json({ ok: true, id: call.id });
+    /* 英文先于落库生成，与判断同批写入；超时/失败则跳过，判断照常发布 */
+    const en = await tryTranslate(`新建判断 ${call.id}`, () => translateCallFields(call));
+    const finalCall = en.value ? { ...call, ...en.value.patch } : call;
+    await createCall(finalCall);
+    return NextResponse.json({
+      ok: true,
+      id: call.id,
+      translated: Boolean(en.value && Object.keys(en.value.patch).length > 0),
+      translateError: en.error ?? undefined,
+      translateMissing: en.value?.missing ?? [],
+    });
   } catch (e) {
     if (e instanceof DuplicateCallError)
       return NextResponse.json({ ok: false, message: e.message }, { status: 409 });
@@ -1055,8 +1096,18 @@ export async function callsUpdatePOST(req: Request) {
   try {
     const body = await req.json();
     const update = UpdateSchema.parse(stripNulls(body.update ?? body));
-    await appendUpdate(update);
-    return NextResponse.json({ ok: true });
+    /* 先查存在性/是否已复盘，避免为必然失败的写入白等一次翻译 */
+    const current = await readCallRecords();
+    const record = current.find((r) => r.call.id === update.callId);
+    if (!record) throw new CallNotFoundError(update.callId);
+    if (record.outcome) throw new CallAlreadyClosedError(update.callId);
+    const en = await tryTranslate(`更新 ${update.callId}`, () => translateUpdateContent(update));
+    await appendUpdate(en.value ? { ...update, ...en.value } : update);
+    return NextResponse.json({
+      ok: true,
+      translated: Boolean(en.value?.contentEn),
+      translateError: en.error ?? undefined,
+    });
   } catch (e) {
     if (e instanceof CallNotFoundError || e instanceof CallAlreadyClosedError)
       return NextResponse.json({ ok: false, message: e.message }, { status: 409 });
@@ -1077,8 +1128,18 @@ export async function callsClosePOST(req: Request) {
     };
     if (!rest.callId) throw new Error("缺少 callId");
     const input = rest as Omit<Outcome, "returnAtClose">;
-    await closeCall(input);
-    return NextResponse.json({ ok: true });
+    /* 先查存在性/是否已复盘，避免为必然失败的写入白等一次翻译 */
+    const current = await readCallRecords();
+    const record = current.find((r) => r.call.id === input.callId);
+    if (!record) throw new CallNotFoundError(input.callId);
+    if (record.outcome) throw new CallAlreadyClosedError(input.callId);
+    const en = await tryTranslate(`复盘 ${input.callId}`, () => translateLessons(input.lessons));
+    await closeCall(en.value ? { ...input, ...en.value } : input);
+    return NextResponse.json({
+      ok: true,
+      translated: Boolean(en.value?.lessonsEn),
+      translateError: en.error ?? undefined,
+    });
   } catch (e) {
     if (e instanceof CallNotFoundError || e instanceof CallAlreadyClosedError)
       return NextResponse.json({ ok: false, message: e.message }, { status: 409 });
@@ -1147,6 +1208,94 @@ export async function callsDisclosurePOST(req: Request) {
       return NextResponse.json({ ok: false, message: e.message }, { status: 409 });
     return NextResponse.json(
       { ok: false, message: `校验失败：${schemaMessage(e)}` },
+      { status: 400 }
+    );
+  }
+}
+
+/**
+ * POST /api/admin/calls/translate —— 补写/重生成英文
+ * body: { id?: string, ids?: string[], preview?: boolean, force?: boolean }
+ * - id/ids 省略 = 全部记录；force=true = 已有英文也重翻；preview=true = 只返回补丁不写库
+ * - 非预览时所有补丁合并为一次写入（一次提交、一次部署）
+ */
+export async function callsTranslatePOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const body = await req.json();
+    const preview = body.preview === true;
+    const force = body.force === true;
+    const ids: string[] = Array.isArray(body.ids)
+      ? body.ids.map((x: unknown) => String(x).trim()).filter(Boolean)
+      : body.id
+        ? [String(body.id).trim()]
+        : [];
+
+    const records = await readCallRecords();
+    if (ids.length > 0) {
+      const missingIds = ids.filter((id) => !records.some((r) => r.call.id === id));
+      if (missingIds.length > 0) {
+        return NextResponse.json(
+          { ok: false, message: `判断不存在：${missingIds.join("、")}` },
+          { status: 404 }
+        );
+      }
+    }
+    const targets = ids.length > 0 ? records.filter((r) => ids.includes(r.call.id)) : records;
+
+    const results: Array<{
+      id: string;
+      translated: boolean;
+      missing: string[];
+      error?: string;
+      note?: string;
+      patch?: TranslationPatch;
+    }> = [];
+    const patches: Record<string, TranslationPatch> = {};
+
+    for (const record of targets) {
+      const id = record.call.id;
+      const plan = recordSourceFields(record, { force });
+      if (Object.keys(plan).length === 0) {
+        results.push({ id, translated: false, missing: [], note: "已全部有英文" });
+        continue;
+      }
+      const en = await tryTranslate(`补译 ${id}`, () => translateRecord(record, { force }));
+      if (!en.value) {
+        results.push({ id, translated: false, missing: Object.keys(plan), error: en.error ?? "翻译失败" });
+        continue;
+      }
+      const patch = en.value.patch;
+      const hasPatch =
+        Object.keys(patch.call ?? {}).length > 0 ||
+        Object.keys(patch.updates ?? {}).length > 0 ||
+        Object.keys(patch.outcome ?? {}).length > 0;
+      if (hasPatch) patches[id] = patch;
+      results.push({
+        id,
+        translated: hasPatch,
+        missing: en.value.missing,
+        ...(preview ? { patch } : {}),
+      });
+    }
+
+    if (!preview && Object.keys(patches).length > 0) {
+      let next = records;
+      for (const [id, patch] of Object.entries(patches)) {
+        next = applySetTranslations(next, id, patch);
+      }
+      await saveCallRecords(next);
+    }
+
+    return NextResponse.json({
+      ok: true,
+      preview,
+      written: preview ? 0 : Object.keys(patches).length,
+      results,
+    });
+  } catch (e) {
+    return NextResponse.json(
+      { ok: false, message: e instanceof Error ? e.message : "翻译失败" },
       { status: 400 }
     );
   }

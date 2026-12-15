@@ -22,6 +22,7 @@ import { RateLimiter } from "@/lib/rate-limit";
 import { renderShareSvg, SHARE_SIZE } from "@/lib/share-template";
 import { readCallRecordsCached } from "@/lib/calls-store";
 import { getTr } from "@/components/dashboard/tr";
+import { callThesis } from "@/lib/calls-text";
 import { Resvg } from "@resvg/resvg-js";
 
 export const revalidate = 60;
@@ -416,9 +417,15 @@ export async function GET(req: Request) {
         changePct,
         calledAt,
         priceAtCall: call.priceAtCall,
-        thesis: call.thesis,
+        thesis: callThesis(call, locale),
         avatarUrl: data?.imageUrl,
         historicalNote: historical,
+        labels: {
+          priceNow: tr.share.priceNow,
+          sinceCall: tr.performance,
+          priceAtCall: tr.atCall,
+          thesis: tr.share.thesisLabel,
+        },
       });
       const png = new Resvg(svg, { fitTo: { mode: "width", value: SHARE_SIZE.width } })
         .render()

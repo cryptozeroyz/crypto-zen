@@ -25,6 +25,13 @@ import {
 } from "@/components/dashboard/tr";
 import { readCallRecordsCached } from "@/lib/calls-store";
 import { activityAt, statusOf } from "@/lib/calls-stats";
+import {
+  callNarrative,
+  callThesis,
+  callInvalidation,
+  updateContent,
+  outcomeLessons,
+} from "@/lib/calls-text";
 import { fetchCoinData } from "@/lib/watchlist";
 import { getAllPosts } from "@/lib/posts";
 import { formatMcap, formatPrice, safeTokenSlug } from "@/lib/coin-format";
@@ -176,7 +183,7 @@ export default async function TokenPage({
             )}
             <h1 className="font-serif text-3xl font-bold text-[#5c2a52]">{call.tokenName}</h1>
             <CopyCaButton address={call.contractAddress} />
-            <ShareCallButton id={latest.call.id} symbol={call.symbol} />
+            <ShareCallButton id={latest.call.id} symbol={call.symbol} locale={locale} labels={tr.share} />
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             <span className="font-mono font-semibold uppercase">{call.symbol}</span>
@@ -215,6 +222,8 @@ export default async function TokenPage({
             const c = record.call;
             const o = record.outcome;
             const updates = [...record.updates].sort((a, b) => b.at.localeCompare(a.at));
+            const thesis = callThesis(c, locale);
+            const narrative = callNarrative(c, locale);
             return (
               <article key={c.id} className="rounded-[14px_18px_12px_20px] border-[1.5px] border-dashed border-[#2a2230] bg-white p-5">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -230,10 +239,10 @@ export default async function TokenPage({
                   {ri > 0 && <span className="ml-auto font-mono text-[11px]">{c.id}</span>}
                 </div>
 
-                {c.thesis !== c.narrative && (
-                  <p className="mt-2 text-[13px] font-semibold text-muted">{c.narrative}</p>
+                {thesis !== narrative && (
+                  <p className="mt-2 text-[13px] font-semibold text-muted">{narrative}</p>
                 )}
-                <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-heading">{c.thesis}</p>
+                <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-heading">{thesis}</p>
 
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                   <KV k={tr.atCall} v={formatPrice(c.priceAtCall)} />
@@ -243,7 +252,7 @@ export default async function TokenPage({
                 </div>
 
                 <p className="mt-3 rounded-lg border border-dashed border-[#ff5b3a]/50 px-3 py-2 text-[12.5px] text-heading">
-                  <span className="font-semibold text-[#ff5b3a]">⚠ {tr.invalidation}：</span>{c.invalidation}
+                  <span className="font-semibold text-[#ff5b3a]">⚠ {tr.invalidation}：</span>{callInvalidation(c, locale)}
                 </p>
 
                 {/* 更新（倒序） */}
@@ -261,7 +270,7 @@ export default async function TokenPage({
                             <span className="tabular-nums">{fmtCalledAt(u.at)}</span>
                             {u.priceAt && <span className="ml-auto font-mono tabular-nums">@{formatPrice(u.priceAt)}</span>}
                           </div>
-                          <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-heading">{u.content}</p>
+                          <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-heading">{updateContent(u, locale)}</p>
                         </div>
                       </div>
                     ))}
@@ -277,7 +286,7 @@ export default async function TokenPage({
                       </span>
                       <span className="text-xs tabular-nums text-muted">{fmtCalledAt(o.closedAt)}</span>
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap text-[13px] leading-relaxed text-heading">{o.lessons}</p>
+                    <p className="mt-2 whitespace-pre-wrap text-[13px] leading-relaxed text-heading">{outcomeLessons(o, locale)}</p>
                   </div>
                 )}
               </article>

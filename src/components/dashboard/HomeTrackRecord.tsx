@@ -16,6 +16,7 @@ import { getTr, stanceLabel, verdictLabel, fmtCalledAt, STANCE_BADGE, VERDICT_BA
 import ShareCallButton from "@/components/dashboard/ShareCallButton";
 import { avatarHue, formatMcap, formatPrice, safeTokenSlug } from "@/lib/coin-format";
 import { statusOf } from "@/lib/calls-stats";
+import { callThesis, updateContent } from "@/lib/calls-text";
 import type { CallRecord } from "@/lib/calls";
 import type { Locale } from "@/lib/i18n";
 
@@ -188,7 +189,7 @@ export default function HomeTrackRecord({
             <div className="mt-3 border-t border-dashed border-[#2a2230]/25 pt-3">
               <div className="text-[11px] tracking-wide text-muted">✦ {tr.source}</div>
               <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#2a2230]/85">
-                {call.thesis}
+                {callThesis(call, locale)}
               </p>
             </div>
 
@@ -201,7 +202,7 @@ export default function HomeTrackRecord({
                   </div>
                   <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#2a2230]/85">
                     {lastUpdate.type === "thesis-change" ? `↺ ${tr.thesisChanged}：` : ""}
-                    {plainSnippet(lastUpdate.content)}
+                    {plainSnippet(updateContent(lastUpdate, locale))}
                   </p>
                 </>
               ) : (
@@ -220,7 +221,7 @@ export default function HomeTrackRecord({
               {/* 按钮组：长代币名也不许挤压变形（shrink-0 + nowrap） */}
               <span className="flex shrink-0 items-center gap-2">
                 <CopyCa address={call.contractAddress} />
-                <ShareCallButton id={call.id} symbol={call.symbol} compact />
+                <ShareCallButton id={call.id} symbol={call.symbol} locale={locale} labels={tr.share} compact />
               </span>
               <Link
                 href={detailHref}
