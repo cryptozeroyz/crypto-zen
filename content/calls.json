@@ -17,6 +17,9 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "New TikTok meme, Huss Huss Huss",
+   "thesisEn": "New TikTok meme, Huss Huss Huss",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.0004,
@@ -38,25 +41,29 @@
     "at": "2026-11-20T00:00",
     "type": "note",
     "content": "现在得到交易量和持币量都不多，相对于其他代币，24h只有500K 只能博弈一下",
+    "contentEn": "Trading volume and holder count are both low right now; compared with other tokens, only 500K in 24h, so this is just a gamble",
     "priceAt": 0.0004185
    },
    {
     "callId": "2026-11-20-huss",
     "at": "2026-11-20T00:00",
     "type": "note",
-    "content": "7月TikTok上出现Huss Valley模因：虚构一个混沌小镇，里面各种怪东西会不停追你，逼你只能“huss”（狂奔逃命）。类似Ohio/Folk Valley那种脑腐风格"
+    "content": "7月TikTok上出现Huss Valley模因：虚构一个混沌小镇，里面各种怪东西会不停追你，逼你只能“huss”（狂奔逃命）。类似Ohio/Folk Valley那种脑腐风格",
+    "contentEn": "In July a Huss Valley meme appeared on TikTok: a fictional chaotic town where all kinds of weird things keep chasing you, forcing you to just \"huss\" (run for your life). Similar to the Ohio/Folk Valley brainrot style"
    },
    {
     "callId": "2026-11-20-huss",
     "at": "2026-11-20T21:01:00",
     "type": "note",
-    "content": "24h交易量达到了800K，虽然没有放量但尚可，买入大于卖出，净流入大约12K。持币地址增长20% 感觉可以过夜"
+    "content": "24h交易量达到了800K，虽然没有放量但尚可，买入大于卖出，净流入大约12K。持币地址增长20% 感觉可以过夜",
+    "contentEn": "24h trading volume reached 800K; no volume surge, but still acceptable, buys exceed sells, net inflow about 12K. Holder addresses up 20%, feels like it can be held overnight"
    },
    {
     "callId": "2026-11-20-huss",
     "at": "2026-11-24T06:36:00",
     "type": "note",
-    "content": "你有多久没有买tiktok梗了，7天，holder+100%"
+    "content": "你有多久没有买tiktok梗了，7天，holder+100%",
+    "contentEn": "How long has it been since you bought a TikTok meme? 7 days, holder +100%"
    }
   ],
   "outcome": {
@@ -71,6 +78,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": false,
    "lessons": "判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n当时论点只有一句“tiktok新梗，Huss Huss Huss”，没有催化剂、风险、证伪条件和成功标准，判断依据极薄。实际走势从$0.000439涨到$0.0005961，收益率+35.79%，最高市值触及$1,100,000，说明梗叙事确实带动了资金。对在方向押对了TikTok梗的传播力；错在事前没有量化目标，无法判断何时该止盈，也没有止盈纪律。\n\n 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n过程记录里24h交易量从500K升到800K、买入大于卖出、净流入约12K、持币地址增长20%后继续+100%，这些是实际应验的正面信号。但材料中催化剂和风险均为“未填写”，证伪条件为“历史记录，未事前设定”，因此没有任何事前设定的条件被验证或触发。最低市值$475,000高于判断时$418,898，未出现深度回撤，但这只能事后确认，不能算事前风控生效。\n\n可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n下次遇到TikTok梗代币，在开仓时就必须写死三条数字：目标市值、止损市值、以及“持币地址增长停滞或24h净流入转负即离场”的量化证伪条件。本次过程记录仅4条且多条无价格，复盘粒度受限，规则要绑定可观测的链上指标而非感觉。",
+   "lessonsEn": "Judgment comparison — the thesis at the time vs the actual price action, where it was right and where it was wrong\nThe thesis at the time was just one line, \"new TikTok meme, Huss Huss Huss,\" with no catalyst, risk, invalidation conditions, or success criteria; the basis for the judgment was extremely thin. The actual price action went from $0.000439 to $0.0005961, a return of +35.79%, with the highest market cap touching $1,100,000, showing that the meme narrative did indeed drive capital. It was right on direction — betting correctly on the spread of a TikTok meme; it was wrong in having no quantified target beforehand, making it impossible to judge when to take profit, and there was no take-profit discipline.\n\n Signal review — which catalysts/risks/invalidation conditions were borne out and which were not\nIn the process notes, 24h trading volume rose from 500K to 800K, buys exceeded sells, net inflow was about 12K, and after holder addresses grew 20% it continued +100%; these are positive signals that were actually borne out. But in the materials, catalysts and risks were both \"not filled in,\" and invalidation conditions were \"historical record, not set in advance,\" so no pre-set conditions were verified or triggered. The lowest market cap of $475,000 was above the $418,898 at the time of judgment, and there was no deep drawdown, but this can only be confirmed after the fact and cannot count as ex-ante risk control taking effect.\n\n Actionable rule — one specific rule that can be executed immediately next time a similar situation arises\nNext time you encounter a TikTok meme token, you must write down three numbers at the time of opening the position: target market cap, stop-loss market cap, and a quantified invalidation condition of \"exit when holder address growth stalls or 24h net inflow turns negative.\" This process record has only 4 entries and several lack prices, so the review granularity is limited; rules should be tied to observable on-chain metrics rather than feelings.",
    "priceSource": "auto"
   }
  },
@@ -92,6 +100,9 @@
    "narrativeType": "event-driven",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "This is a typical \"game item → community replication → exact ticker confirmation\" narrative loop. But the current market cap is already highly dependent on GTA VI hype, X propagation, and sustained at",
+   "thesisEn": "This is a typical \"game item → community replication → exact ticker confirmation\" narrative loop. But the current market cap is already highly dependent on GTA VI hype, X propagation, and sustained attention—high volatility, high speculation, and the price is extremely susceptible to sentiment and hype.",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "sold",
     "sponsored": false,
@@ -113,7 +124,8 @@
     "callId": "2026-11-19-dcty",
     "at": "2026-11-19T00:00",
     "type": "note",
-    "content": "叙事已经从“预告片名字炒作”升级为“游戏内精确确认的正主”，这是市值能够快速抬升并维持在千万美元级别的关键。热度消退后可能出现 “sell the news”。"
+    "content": "叙事已经从“预告片名字炒作”升级为“游戏内精确确认的正主”，这是市值能够快速抬升并维持在千万美元级别的关键。热度消退后可能出现 “sell the news”。",
+    "contentEn": "The narrative has already upgraded from \"trailer name hype\" to \"the exact confirmed protagonist in-game,\" which is the key to the market cap being able to rise quickly and stay at the tens-of-millions-of-dollars level. After the hype fades, a \"sell the news\" move may occur."
    }
   ],
   "outcome": {
@@ -128,6 +140,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": false,
    "lessons": "gta热度太多了，其实没必要盯着，要么快速结束，没有可以长期的标",
+   "lessonsEn": "There is too much GTA hype; there is really no need to fixate on it—either it ends quickly, or there is no target that can be held long term.",
    "mistakeType": "other",
    "priceSource": "auto"
   }
@@ -150,6 +163,9 @@
    "narrativeType": "event-driven",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "A pure name-driven early sentiment token with no complex story, relying entirely on spread and hype",
+   "thesisEn": "A pure name-driven early sentiment token with no complex story, relying entirely on spread and hype",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "sold",
     "sponsored": false,
@@ -169,6 +185,7 @@
     "at": "2026-11-18T00:00",
     "type": "closed",
     "content": "没有因为 anthropic上市而大幅炒作，短期标的结束关注",
+    "contentEn": "It did not see major hype due to Anthropic's IPO, so attention on this short-term target has ended",
     "priceAt": 0.0001345,
     "positionAction": "exit"
    },
@@ -176,13 +193,15 @@
     "callId": "2026-11-18-ant",
     "at": "2026-11-18T00:00",
     "type": "note",
-    "content": "当前榜一是 Cypsey，持有3.1%的筹码，一般他做榜一的代币都不会太高 这个叙事只是蹭了 anthropic 上市的热度，不应该作为长期持有的标的，短期博弈为主"
+    "content": "当前榜一是 Cypsey，持有3.1%的筹码，一般他做榜一的代币都不会太高 这个叙事只是蹭了 anthropic 上市的热度，不应该作为长期持有的标的，短期博弈为主",
+    "contentEn": "The current top holder is Cypsey, holding 3.1% of the supply. Generally, tokens where he is the top holder do not go very high. This narrative merely rides the hype of Anthropic's IPO and should not be treated as a long-term holding; it is mainly for short-term speculation"
    },
    {
     "callId": "2026-11-18-ant",
     "at": "2026-11-18T00:00",
     "type": "note",
-    "content": "「26a1 AI 快速研报：ANT」 > ⚠️ 本文由 Grok（X 实时数据）+ DeepSeek 双模型基于公开信息自动生成（2026-11-18），叙事部分来自社区讨论、未经证实；非投资建议，请自行 DYOR。 # $ANT (All Natural Tits) 研报 > 数据快照时间：以提供数据为准｜链：Solana｜平台：PumpSwap ## 1. 项目概述 $ANT 是一个部署在 Solana 上、通过 PumpSwap 发射的 Memecoin，核心叙事直接取自代币名称本身的低俗/戏谑梗（\"All Natural Tits\"），属于典型的\"名称即叙事\"型 pump 类资产。发射背景与具体时间线暂无数据。当前市场定位为极小市值（约 32 万美元）、高换手、短线投机属性极强的高风险微盘 meme，24 小时涨幅 673% 显示处于短期爆发阶段，但缺乏可验证的长期叙事支撑。 ## 2. 叙事与 Meme 来源 - **叙事起源**：直接来源于代币名称的粗俗幽默/身体梗，属于 Solana pump 生态中常见的\"低俗直白命名\"流派，依赖名称的冲击力和传播性而非深层文化符号。是否有具体梗图、事件或人物原型：暂无数据。 - **与当前热门叙事的契合度**：低。该叙事不依附于任何当前主流 meme 赛道（如 AI、政治、动物、名人币等），属于独立自造梗，缺乏外部叙事借力。 - **叙事强度与可持续性**：弱至中等偏低。此类\"名称梗\"币的传播窗口通常极短，靠早期猎奇流量驱动，一旦热度消退缺乏二次叙事接力。可持续性评估为**低**，除非后续出现社区自创内容或 KOL 持续造梗。 ## 3. 社区氛围与情绪分析（重点） - **X 讨论热度**：极低。根据提供的 Grok 实时素材，X 上相关讨论\"极少\"，未形成可观测的讨论声量。 - **多空观点分布**：暂无数据（讨论样本不足，无法统计）。 - **关键 KOL 态度与参与度**：暂无数据，未见可识别 KOL 参与迹象。 - **TG/Discord 氛围**：暂无数据。 - **情绪变化趋势**：暂无数据。仅从价格行为（24H +673%、7D +294%）推断存在短期 FOMO 情绪，但缺乏社区文本层面的证据支撑。 - **代表性高赞讨论**：暂无数据。 **小结**：社区维度是本案最大短板——价格已大幅异动，但社交讨论几乎空白，二者明显背离。这通常意味着上涨由资金/交易行为驱动而非社区共识驱动，需警惕\"有价无市、有价无社区\"的脆弱结构。 ## 4. 链上与市场数据观察 - **持仓集中度与大户行为**：暂无数据（未提供持币分布）。鉴于市值仅约 32 万美元，pump 类代币普遍存在前排地址集中度高的问题，建议自行在链上工具核查。 - **交易活跃度与资金流向**：24H 成交量约 111.6 万美元，相对 32 万市值而言换手率极高（成交量/市值 ≈ 3.5 倍），显示短线博弈激烈、资金快进快出特征明显。净流入方向暂无数据。 - **流动性与发射状态**：流动性约 5.2 万美元，流动性/市值比约 16%，对微盘币属中等水平但绝对金额很小，大额买卖易造成剧烈滑点。发射平台为 PumpSwap，处于 pump 生态内。 - **异常交易或关键地址动向**：暂无数据。 ## 5. 风险与机会 **主要风险点** - 社区真空：价格暴涨但社交讨论极少，缺乏共识支撑，回调风险高。 - 流动性薄：5.2 万美元流动性下，大户出货即可引发踩踏。 - 叙事脆弱：名称梗传播窗口短，无二次叙事接力能力。 - 持仓集中度未知：微盘 pump 币常见前排地址控盘，存在砸盘隐患。 - 低俗命名可能限制部分平台曝光与合规渠道传播。 **潜在催化剂** - 若出现 KOL 或社区自发造梗、 meme 图传播，可能带来第二波流量。 - PumpSwap 生态整体热度外溢。 - 短线动量延续（但不可持续假设）。 **观察重点** - 短期：社交讨论量是否跟随价格放大、前排地址是否减持、流动性是否被抽离。 - 中期：能否形成稳定社区与持续内容产出，否则大概率回归均值。 ## 6. 综合评估 | 维度 | 评分 | 理由 | |---|---|---| | 社区氛围 | **2/10** | X 讨论极少，无 KOL、无 TG/Discord 数据，社区几乎不可观测，与价格异动严重背离 | | 叙事强度 | **3/10** | 名称梗直白但缺乏文化纵深与外部叙事借力，传播可持续性低 | | 风险等级 | **高** | 微盘 + 薄流动性 + 社区真空 + 持仓集中度未知，多重高风险叠加 | **一句话总结**：$ANT 是一个价格短期爆发但社区与叙事几乎空白的 Solana 微盘 pump 币，投机属性极强、共识基础薄弱，属于典型的高风险短线标的。 --- 以上内容仅供参考，不构成任何投资建议，请自行 DYOR。"
+    "content": "「26a1 AI 快速研报：ANT」 > ⚠️ 本文由 Grok（X 实时数据）+ DeepSeek 双模型基于公开信息自动生成（2026-11-18），叙事部分来自社区讨论、未经证实；非投资建议，请自行 DYOR。 # $ANT (All Natural Tits) 研报 > 数据快照时间：以提供数据为准｜链：Solana｜平台：PumpSwap ## 1. 项目概述 $ANT 是一个部署在 Solana 上、通过 PumpSwap 发射的 Memecoin，核心叙事直接取自代币名称本身的低俗/戏谑梗（\"All Natural Tits\"），属于典型的\"名称即叙事\"型 pump 类资产。发射背景与具体时间线暂无数据。当前市场定位为极小市值（约 32 万美元）、高换手、短线投机属性极强的高风险微盘 meme，24 小时涨幅 673% 显示处于短期爆发阶段，但缺乏可验证的长期叙事支撑。 ## 2. 叙事与 Meme 来源 - **叙事起源**：直接来源于代币名称的粗俗幽默/身体梗，属于 Solana pump 生态中常见的\"低俗直白命名\"流派，依赖名称的冲击力和传播性而非深层文化符号。是否有具体梗图、事件或人物原型：暂无数据。 - **与当前热门叙事的契合度**：低。该叙事不依附于任何当前主流 meme 赛道（如 AI、政治、动物、名人币等），属于独立自造梗，缺乏外部叙事借力。 - **叙事强度与可持续性**：弱至中等偏低。此类\"名称梗\"币的传播窗口通常极短，靠早期猎奇流量驱动，一旦热度消退缺乏二次叙事接力。可持续性评估为**低**，除非后续出现社区自创内容或 KOL 持续造梗。 ## 3. 社区氛围与情绪分析（重点） - **X 讨论热度**：极低。根据提供的 Grok 实时素材，X 上相关讨论\"极少\"，未形成可观测的讨论声量。 - **多空观点分布**：暂无数据（讨论样本不足，无法统计）。 - **关键 KOL 态度与参与度**：暂无数据，未见可识别 KOL 参与迹象。 - **TG/Discord 氛围**：暂无数据。 - **情绪变化趋势**：暂无数据。仅从价格行为（24H +673%、7D +294%）推断存在短期 FOMO 情绪，但缺乏社区文本层面的证据支撑。 - **代表性高赞讨论**：暂无数据。 **小结**：社区维度是本案最大短板——价格已大幅异动，但社交讨论几乎空白，二者明显背离。这通常意味着上涨由资金/交易行为驱动而非社区共识驱动，需警惕\"有价无市、有价无社区\"的脆弱结构。 ## 4. 链上与市场数据观察 - **持仓集中度与大户行为**：暂无数据（未提供持币分布）。鉴于市值仅约 32 万美元，pump 类代币普遍存在前排地址集中度高的问题，建议自行在链上工具核查。 - **交易活跃度与资金流向**：24H 成交量约 111.6 万美元，相对 32 万市值而言换手率极高（成交量/市值 ≈ 3.5 倍），显示短线博弈激烈、资金快进快出特征明显。净流入方向暂无数据。 - **流动性与发射状态**：流动性约 5.2 万美元，流动性/市值比约 16%，对微盘币属中等水平但绝对金额很小，大额买卖易造成剧烈滑点。发射平台为 PumpSwap，处于 pump 生态内。 - **异常交易或关键地址动向**：暂无数据。 ## 5. 风险与机会 **主要风险点** - 社区真空：价格暴涨但社交讨论极少，缺乏共识支撑，回调风险高。 - 流动性薄：5.2 万美元流动性下，大户出货即可引发踩踏。 - 叙事脆弱：名称梗传播窗口短，无二次叙事接力能力。 - 持仓集中度未知：微盘 pump 币常见前排地址控盘，存在砸盘隐患。 - 低俗命名可能限制部分平台曝光与合规渠道传播。 **潜在催化剂** - 若出现 KOL 或社区自发造梗、 meme 图传播，可能带来第二波流量。 - PumpSwap 生态整体热度外溢。 - 短线动量延续（但不可持续假设）。 **观察重点** - 短期：社交讨论量是否跟随价格放大、前排地址是否减持、流动性是否被抽离。 - 中期：能否形成稳定社区与持续内容产出，否则大概率回归均值。 ## 6. 综合评估 | 维度 | 评分 | 理由 | |---|---|---| | 社区氛围 | **2/10** | X 讨论极少，无 KOL、无 TG/Discord 数据，社区几乎不可观测，与价格异动严重背离 | | 叙事强度 | **3/10** | 名称梗直白但缺乏文化纵深与外部叙事借力，传播可持续性低 | | 风险等级 | **高** | 微盘 + 薄流动性 + 社区真空 + 持仓集中度未知，多重高风险叠加 | **一句话总结**：$ANT 是一个价格短期爆发但社区与叙事几乎空白的 Solana 微盘 pump 币，投机属性极强、共识基础薄弱，属于典型的高风险短线标的。 --- 以上内容仅供参考，不构成任何投资建议，请自行 DYOR。",
+    "contentEn": "\"26a1 AI Rapid Research Report: ANT\" > ⚠️ This article was automatically generated by the dual models Grok (X real-time data) + DeepSeek based on public information (2026-11-18). The narrative section comes from community discussion and is unverified; it is not investment advice. Please do your own DYOR. # $ANT (All Natural Tits) Research Report > Data snapshot time: based on the provided data | Chain: Solana | Platform: PumpSwap ## 1. Project Overview $ANT is a Memecoin deployed on Solana and launched through PumpSwap. Its core narrative is taken directly from the vulgar/joking meme in the token name itself (\"All Natural Tits\"), making it a typical \"name-as-narrative\" pump-type asset. There is currently no data on the launch background or specific timeline. Its current market positioning is an extremely small-cap (about $320,000), high-turnover, highly short-term speculative, high-risk micro-cap meme. The 24-hour gain of 673% shows it is in a short-term breakout phase, but it lacks verifiable long-term narrative support. ## 2. Narrative and Meme Origin - **Narrative origin**: Directly derived from the crude humor/body joke in the token name, belonging to the \"vulgar and blunt naming\" school common in the Solana pump ecosystem, relying on the impact and spreadability of the name rather than deep cultural symbols. Whether there are specific meme images, events, or character archetypes: no data available. - **Fit with current hot narratives**: Low. This narrative does not attach to any current mainstream meme track (such as AI, politics, animals, celebrity coins, etc.). It is an independently created meme lacking leverage from external narratives. - **Narrative strength and sustainability**: Weak to moderately low. The spread window for such \"name meme\" coins is usually extremely short, driven by early novelty-seeking traffic, and once the hype fades there is no second narrative relay. Sustainability is assessed as **low**, unless community-generated content or KOLs continue to create memes later. ## 3. Community Atmosphere and Sentiment Analysis (Key) - **X discussion heat**: Extremely low. According to the provided Grok real-time material, related discussion on X is \"very scarce,\" and no observable discussion volume has formed. - **Distribution of bullish and bearish views**: No data available (insufficient discussion samples for statistics). - **Key KOL attitudes and participation**: No data available; no identifiable signs of KOL participation. - **TG/Discord atmosphere**: No data available. - **Sentiment trend**: No data available. Only from price action (24H +673%, 7D +294%) can short-term FOMO sentiment be inferred, but there is a lack of evidence at the community text level. - **Representative highly liked discussions**: No data available. **Summary**: The community dimension is the biggest weakness of this case—the price has already moved sharply, but social discussion is almost blank, a clear divergence. This usually means the rise is driven by capital/trading behavior rather than community consensus, and caution is needed against a fragile structure of \"price without market, price without community.\" ## 4. On-chain and Market Data Observations - **Holding concentration and large holder behavior**: No data available (no holder distribution provided). Given a market cap of only about $320,000, pump-type tokens generally have the problem of high concentration among top addresses; it is recommended to verify independently using on-chain tools. - **Trading activity and capital flows**: 24H volume is about $1.116 million, an extremely high turnover relative to the $320,000 market cap (volume/market cap ≈ 3.5x), indicating intense short-term speculation and obvious fast-in, fast-out capital characteristics. Net inflow direction: no data available. - **Liquidity and launch status**: Liquidity is about $52,000, with a liquidity/market cap ratio of about 16%, which is moderate for a micro-cap coin but a very small absolute amou"
    }
   ],
   "outcome": {
@@ -197,6 +216,7 @@
    "maxDrawdown": 95.71,
    "invalidationTriggered": false,
    "lessons": "历史迁移记录，未填写复盘。",
+   "lessonsEn": "Historical migration record, no review filled in.",
    "priceSource": "auto"
   }
  },
@@ -218,6 +238,9 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "Mori Finance is the first covered call protocol on Solana, founded by Pavan Katepalli, a former Consensys architect",
+   "thesisEn": "Mori Finance is the first covered call protocol on Solana, founded by Pavan Katepalli, a former Consensys architect",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "sold",
     "entryPrice": 0.00027,
@@ -242,19 +265,22 @@
     "at": "2026-11-18T00:00",
     "type": "note",
     "content": "开启第一次建仓尝试",
+    "contentEn": "Initiating the first position-building attempt",
     "priceAt": 0.04642
    },
    {
     "callId": "2026-11-17-mori",
     "at": "2026-11-18T00:00",
     "type": "note",
-    "content": "「研究日志示例：mori finance 观察启动」 看到 mori 的 TVL 三天翻倍，先建档观察。待验证：①收入是否真实流向持有人 ②锁仓曲线。周末拉数据写正式研报。"
+    "content": "「研究日志示例：mori finance 观察启动」 看到 mori 的 TVL 三天翻倍，先建档观察。待验证：①收入是否真实流向持有人 ②锁仓曲线。周末拉数据写正式研报。",
+    "contentEn": "\"Research log example: mori finance observation kickoff\" Saw mori's TVL double in three days, so I set up a file to observe first. To verify: ① whether revenue actually flows to holders ② the lock-up curve. I'll pull data over the weekend and write a formal research report."
    },
    {
     "callId": "2026-11-17-mori",
     "at": "2026-11-23T07:40:00",
     "type": "position-change",
     "content": "再一次涨到ath，但交易量依然偏低\n1，交易量和持有人数，依然偏低。上涨中散户离场，筹码集中化\n2，金库 NAV 一周增长 6.4%（$300.7K→$320.0K），说明协议在真实产生现金流；但收入/支出明细仍未披露\n\n所以完成减仓",
+    "contentEn": "Price hit ATH again, but trading volume remains low\n1. Trading volume and holder count remain low. Retail is exiting during the rally, and holdings are concentrating\n2. Vault NAV grew 6.4% in a week ($300.7K→$320.0K), indicating the protocol is genuinely generating cash flow; but the revenue/expense breakdown is still undisclosed\n\nSo I completed the position reduction",
     "positionAction": "reduce"
    }
   ],
@@ -270,6 +296,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": false,
    "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n当时的核心论点是“Solana 上首个备兑看涨期权协议 + 前 Consensys 架构师”，但材料里没有任何关于协议收入流向持有人或锁仓曲线的验证数据，论点停留在叙事层面。实际走势从 $0.06983 跌到 $0.06064，收益率 -13.16%，判断后最高市值 $2,849,605 曾给出过盈利窗口，但未转化为有效退出。对的地方是减仓动作识别到了“交易量和持有人数偏低、上涨中散户离场”，错在初始判断把创始人背景当成了足够的安全边际。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n材料中催化剂与风险均为“未填写”，证伪条件为“历史记录，未事前设定”，因此没有事前设定的信号可供对照，这本身就是复盘的最大缺口。过程更新里唯一被验证的信号是“交易量偏低 + 持有人数偏低 + 筹码集中化”，减仓后价格继续下行，说明该信号有效。金库 NAV 一周增长 6.4%（$300.7K→$320.0K）被记录为“真实产生现金流”，但收入/支出明细未披露，无法确认是否流向持有人，该催化剂始终未兑现为可验证事实。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n建仓前必须写下至少一条可量化的证伪条件（例如“持有人数连续 N 天不增长”或“协议收入未披露则不加仓”），否则只允许观察仓、不允许加仓。本次判断的证伪条件栏是空的，导致价格从 $0.06983 跌到 $0.06064 的过程中没有客观触发点，只能靠主观感觉减仓。下次遇到“叙事强、数据弱”的 Solana DeFi 标的，把交易量与持有人数作为一票否决项，先于创始人背景做判断。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "lessonsEn": "## Judgment comparison — the thesis at the time vs. actual price action, where it was right and where it was wrong\nThe core thesis at the time was \"the first covered call protocol on Solana + a former Consensys architect,\" but the materials contained no verification data on whether protocol revenue flows to holders or on the lock-up curve; the thesis remained at the narrative level. Actual price action fell from $0.06983 to $0.06064, a return of -13.16%. After the judgment, the peak market cap of $2,849,605 did provide a profit window, but it was not converted into an effective exit. What was right was that the position-reduction action identified \"low trading volume and holder count, with retail exiting during the rally\"; what was wrong was that the initial judgment treated the founder's background as a sufficient margin of safety.\n\n## Signal review — which catalysts/risks/falsification conditions materialized and which did not\nIn the materials, catalysts and risks were both \"not filled in,\" and the falsification condition was \"historical record, not set in advance,\" so there were no pre-set signals for comparison — this itself is the biggest gap in the review. The only signal verified in the process updates was \"low trading volume + low holder count + concentration of holdings,\" and price continued to decline after the position reduction, showing that this signal was effective. Vault NAV growing 6.4% in a week ($300.7K→$320.0K) was recorded as \"genuinely generating cash flow,\" but the revenue/expense breakdown was undisclosed, so it could not be confirmed whether it flowed to holders; this catalyst never materialized into a verifiable fact.\n\n## Actionable rule — one specific rule that can be executed immediately the next time a similar situation arises\nBefore building a position, at least one quantifiable falsification condition must be written down (for example, \"holder count does not grow for N consecutive days\" or \"do not add to the position if protocol revenue is undisclosed\"); otherwise, only an observation position is allowed, and adding to the position is not. The falsification condition field for this judgment was empty, so during the price decline from $0.06983 to $0.06064 there was no objective trigger point, and the position could only be reduced based on subjective feeling. The next time a Solana DeFi target with \"strong narrative, weak data\" appears, treat trading volume and holder count as veto items and judge them before the founder's background.\n\n> This review was drafted with AI assistance and confirmed by a human.",
    "mistakeType": "liquidity",
    "priceSource": "auto"
   }
@@ -292,6 +319,9 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "A play-by-holding GameFi narrative: CHAR is used to mint one hero NFT, team up to fight monsters and drop souls, and souls can be directly exchanged for CHAR in the prize pool. The risk points are tha",
+   "thesisEn": "A play-by-holding GameFi narrative: CHAR is used to mint one hero NFT, team up to fight monsters and drop souls, and souls can be directly exchanged for CHAR in the prize pool. The risk points are that the dev has launched many tokens with a low success rate, and GameFi has a low success rate",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "sold",
     "sponsored": false,
@@ -309,6 +339,7 @@
     "at": "2026-11-18T00:00",
     "type": "closed",
     "content": "取消关注，并没被炒作起来",
+    "contentEn": "Unfollowed; it never got hyped up",
     "priceAt": 0.00008094,
     "positionAction": "exit"
    }
@@ -325,6 +356,7 @@
    "maxDrawdown": 82.95,
    "invalidationTriggered": false,
    "lessons": "历史迁移记录，未填写复盘。",
+   "lessonsEn": "Historical migration record, no retrospective filled in.",
    "priceSource": "auto"
   }
  },
@@ -346,6 +378,9 @@
    "narrativeType": "meme-culture",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "Whether mihao can bring about a cat season is hard to say, but the :3 image is relatively well known to everyone, and it has received some support from current players and whales; testing with a small",
+   "thesisEn": "Whether mihao can bring about a cat season is hard to say, but the :3 image is relatively well known to everyone, and it has received some support from current players and whales; testing with a small position",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "sold",
     "sponsored": false,
@@ -365,6 +400,7 @@
     "at": "2026-11-18T00:00",
     "type": "closed",
     "content": "完成清仓，原因是当前市场比较弱，:3 的ticker 传播性上弱了一些，虽然形象上人尽皆知。",
+    "contentEn": "Fully exited the position because the current market is relatively weak and the :3 ticker has somewhat weaker virality, even though its image is known to everyone.",
     "priceAt": 0.001175,
     "positionAction": "exit"
    },
@@ -373,6 +409,7 @@
     "at": "2026-11-18T00:00",
     "type": "closed",
     "content": "已经获利了结",
+    "contentEn": "Already took profit",
     "priceAt": 0.000743,
     "positionAction": "exit"
    }
@@ -389,6 +426,7 @@
    "maxDrawdown": 99.7,
    "invalidationTriggered": false,
    "lessons": "历史迁移记录，未填写复盘。",
+   "lessonsEn": "Historical migration record, no review filled in.",
    "priceSource": "auto"
   }
  },
@@ -410,6 +448,9 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "He Yi's tweet, \"I wear a leather jacket, I disagree,\" ignited Jacket; combined with Jensen Huang's hype, it surged from 70k to 2M in a short time",
+   "thesisEn": "He Yi's tweet, \"I wear a leather jacket, I disagree,\" ignited Jacket; combined with Jensen Huang's hype, it surged from 70k to 2M in a short time",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "sold",
     "sponsored": false,
@@ -427,6 +468,7 @@
     "at": "2026-11-17T00:00",
     "type": "closed",
     "content": "主要又何一推文驱动，而非黄仁勋驱动上涨，动力已经不足，没有把叙事与黄结合到一起，不看好后续",
+    "contentEn": "The rally was mainly driven by He Yi's tweet rather than Jensen Huang; momentum is already insufficient, and the narrative was not combined with Huang, so I am not optimistic about the follow-through",
     "priceAt": 0.0007385,
     "positionAction": "exit"
    }
@@ -443,6 +485,7 @@
    "maxDrawdown": 45.97,
    "invalidationTriggered": false,
    "lessons": "历史迁移记录，未填写复盘。",
+   "lessonsEn": "Historical migration record, no review filled in.",
    "priceSource": "auto"
   }
  },
@@ -464,6 +507,9 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "The visual carrier is a classic meme image: a white man with a beaming smile, with \"NIGGA\" written on his forehead and \"IT'S OVER\" written below. This image spread widely on \"normie Twitter\" (mainstre",
+   "thesisEn": "The visual carrier is a classic meme image: a white man with a beaming smile, with \"NIGGA\" written on his forehead and \"IT'S OVER\" written below. This image spread widely on \"normie Twitter\" (mainstream Twitter) and was later introduced into the crypto space. Extreme humor attracts attention, waiting for the next event to erupt",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.0006,
@@ -486,6 +532,7 @@
     "at": "2026-11-20T00:00",
     "type": "position-change",
     "content": "加密市场越熊，越有话题",
+    "contentEn": "The more bearish the crypto market, the more talking points there are",
     "priceAt": 0.001369,
     "positionAction": "add"
    },
@@ -493,13 +540,15 @@
     "callId": "2026-11-13-nio",
     "at": "2026-11-20T00:00",
     "type": "note",
-    "content": "frank买入 NIO，另外 NIO 可以蹭上任何互联网热点"
+    "content": "frank买入 NIO，另外 NIO 可以蹭上任何互联网热点",
+    "contentEn": "frank bought NIO, and NIO can also latch onto any internet hot topic"
    },
    {
     "callId": "2026-11-13-nio",
     "at": "2026-11-23T08:35:00",
     "type": "position-change",
     "content": "我对于此代币的喜欢依然，虽然一直在100万上下波动，但其 tis over的梗，在熊市会更加加速传播",
+    "contentEn": "My fondness for this token remains; although it has been fluctuating around 1 million, its \"it's over\" meme will spread even faster in a bear market",
     "positionAction": "add"
    }
   ],
@@ -515,6 +564,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": false,
    "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n当时论点认为极端幽默的 meme 图像能吸引注意力、等待下一个事件爆发，判断时市值 $1,318,170。实际判断后最高市值仅到 $3,000,000，随后回落至当前价格 $0.0007294，收益率 -47.26%。对的地方是话题确实一度推高市值，错在把“注意力”直接等同于“持续买盘”，没有为叙事退潮设定任何退出条件。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n过程更新中两次加仓的理由都是“熊市更利于梗传播”，但材料未填写催化剂、风险与证伪条件，事后无法对照任何预设信号。实际结果是市值从最高 $3,000,000 跌到最低 $700,000，说明“熊市加速传播”的假设没有转化为价格支撑。没有任何事前设定的证伪条件被记录，等于全程没有刹车。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n下次买入纯 meme 叙事代币时，必须在判断快照里写死一个可量化的证伪条件（例如市值跌破买入时市值的 -30% 即减仓或清仓），并在加仓前先检查该条件是否已被触发。没有证伪条件的加仓一律视为情绪加仓，不允许执行。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "lessonsEn": "## Judgment comparison — the thesis at the time vs. the actual price action, where it was right and where it was wrong\nThe thesis at the time held that an extremely humorous meme image could attract attention and wait for the next event to erupt; the market cap at the time of judgment was $1,318,170. After the actual judgment, the market cap peaked at only $3,000,000, then fell back to the current price of $0.0007294, a return of -47.26%. What was right is that the topic did briefly push up the market cap; what was wrong was equating \"attention\" directly with \"sustained buying,\" without setting any exit condition for the narrative fading.\n\n## Signal review — which catalysts/risks/falsification conditions materialized and which did not\nThe reasons for the two add-on purchases in the process updates were both \"a bear market is better for meme spread,\" but the material did not fill in catalysts, risks, or falsification conditions, so afterward it was impossible to compare against any preset signal. The actual result was that the market cap fell from a peak of $3,000,000 to a low of $700,000, showing that the assumption that \"a bear market accelerates spread\" did not translate into price support. No falsification condition set in advance was recorded, which amounts to having no brakes throughout.\n\n## Actionable rule — one specific rule that can be executed immediately the next time a similar situation arises\nThe next time I buy a pure meme-narrative token, I must write a quantifiable falsification condition into the judgment snapshot (for example, if the market cap falls below -30% of the market cap at the time of purchase, then reduce or close the position), and check whether that condition has already been triggered before adding to the position. Any add-on without a falsification condition is to be regarded as an emotional add-on and is not allowed to be executed.\n\n> This review was drafted with AI assistance and confirmed manually.",
    "mistakeType": "narrative-fade",
    "priceSource": "auto"
   }
@@ -537,6 +587,9 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "A meme originating from an official Solana-affiliated account, paired with mihao; currently the best beta on mihao",
+   "thesisEn": "A meme originating from an official Solana-affiliated account, paired with mihao; currently the best beta on mihao",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "sold",
     "sponsored": false,
@@ -554,6 +607,7 @@
     "at": "2026-11-17T00:00",
     "type": "closed",
     "content": "没有因为mihao的爆发带来增长，叙事只能长期持有龙一，β标的只能做短期操作",
+    "contentEn": "No growth was brought about by mihao's breakout; the narrative can only support long-term holding of the leading token, and beta targets can only be traded short-term",
     "priceAt": 0.00009705,
     "positionAction": "exit"
    }
@@ -570,6 +624,7 @@
    "maxDrawdown": 93.84,
    "invalidationTriggered": false,
    "lessons": "历史迁移记录，未填写复盘。",
+   "lessonsEn": "Historical migration record; no review was filled in.",
    "priceSource": "auto"
   }
  },
@@ -591,6 +646,9 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "历史记录，未事前设定",
+   "narrativeEn": "The PFP project has already formed a large-scale community and UGC content creation, with a large number of KOLs changing their avatars in support. Daily trading volume is huge.",
+   "thesisEn": "The PFP project has already formed a large-scale community and UGC content creation, with a large number of KOLs changing their avatars in support. Daily trading volume is huge.",
+   "invalidationEn": "Historical record, not set in advance",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.0004,
@@ -611,25 +669,29 @@
     "callId": "2026-11-12-mihao",
     "at": "2026-11-18T00:00",
     "type": "note",
-    "content": "「26a1 AI 快速研报：mihao」 > ⚠️ 本文由 Grok（X 实时数据）+ DeepSeek 双模型基于公开信息自动生成（2026-11-18），叙事部分来自社区讨论、未经证实；非投资建议，请自行 DYOR。 # $mihao（ni hao cat）研报 > 数据快照时间：以提供数据为准｜链：Solana｜发射平台：pump.swap ## 1. 项目概述 **核心叙事**：以\"ni hao cat\"（你好猫）为名的中文问候系 Meme 代币，走的是\"中文梗 + 猫咪\"的轻叙事路线。 **发射背景与时间线**：部署于 Solana 的 pump.fun 生态，当前交易对在 PumpSwap。具体发射时间暂无数据，但从\"近 7 日 -58.7%\"的跌幅结构看，代币大概率已过发射初期的高波动阶段，处于回调/降温期。 **当前市场定位**：市值约 848 万美元、流动性约 34.4 万美元，属于中小市值 Meme 标的；24H 成交 393 万美元，换手率相对市值偏高（约 46%），说明交易仍活跃但以短线资金为主。 ## 2. 叙事与 Meme 来源 **叙事起源**：\"ni hao cat\"属于典型的中文问候语 + 猫咪形象组合梗，此类叙事在 Solana Meme 生态中常见于\"中文社区情绪符号\"或\"跨文化打招呼\"类轻梗，缺乏明确的单一事件或人物锚点。具体原始梗图/出处暂无数据。 **与当前热门叙事的契合度**：猫咪题材与中文梗在 Meme 市场长期有受众基础，但\"ni hao\"本身并非当前强势热门叙事（如 AI、政治、动物类头部 IP）的核心分支，契合度中等偏弱。 **叙事强度与可持续性**：叙事强度偏弱——缺少可延展的故事线、角色设定或社区共创素材。此类\"问候语 + 动物\"梗的可持续性通常依赖社区二次创作能力，目前看支撑不足，属于易衰减型叙事。 ## 3. 社区氛围与情绪分析（重点） **X 讨论热度**：根据提供的 Grok 实时素材，**讨论极少**。这意味着代币在 X 上尚未形成有效的话题声量，缺乏自然传播。 **多空观点分布**：因讨论样本极少，无法统计多空比例，暂无数据。从价格行为（24H -24%、7D -58.7%）推断，持有者情绪偏悲观或观望。 **关键 KOL 态度与参与度**：暂无数据。未观察到有影响力的 KOL 公开讨论或背书。 **TG/Discord 氛围**：暂无数据。无法确认是否存在活跃社群及其情绪状态。 **情绪变化趋势**：结合\"讨论极少 + 连续下跌\"，情绪趋势判断为**冷淡—降温**，未见反弹性的情绪修复信号。 **代表性高赞讨论**：暂无数据（无足够讨论样本可提炼）。 **小结**：社区维度是本项目最明显的短板——不是\"负面情绪集中\"，而是\"没有情绪\"，即注意力缺失。对 Meme 币而言，这比短期 FUD 更值得警惕。 ## 4. 链上与市场数据观察 **持仓集中度与大户行为**：暂无数据（未提供持币分布）。建议自行在 Solscan / Bubblemaps 核查前 10 地址占比及是否存在关联钱包。 **交易活跃度与资金流向**：24H 成交 393 万美元，相对 848 万市值换手偏高，说明短线博弈资金仍在，但价格下跌伴随高成交，通常指向**净流出/派发**特征，需结合链上转账进一步确认。 **流动性与发射状态**：流动性 34.4 万美元，流动性/市值比约 4%，处于偏低水平，大额买卖易产生明显滑点。代币已在 PumpSwap 建立交易对，属于\"已毕业/迁移\"状态的 pump 系代币（具体毕业时间暂无数据）。 **异常交易或关键地址动向**：暂无数据。建议重点监控：部署者钱包、早期狙击地址、流动性池变动。 ## 5. 风险与机会 **主要风险点** - **注意力风险**：社交讨论近乎为零，Meme 币失去注意力即失去生命线。 - **趋势风险**：7 日 -58.7%，处于明确下跌趋势，未见企稳信号。 - **流动性风险**：34 万美元流动性偏薄，退出成本高。 - **叙事风险**：梗本身缺乏延展性，难以形成持续话题。 - **信息风险**：持币集中度、团队背景、社群情况均无数据，透明度低。 **潜在催化剂** - 猫咪/中文梗若被头部 KOL 或中文社区大 V 意外带火； - pump 系生态整体回暖带来的板块性资金回流； - 社区自发组织二创或活动（目前无迹象）。 **短期 vs 中期观察重点** - 短期：能否止跌企稳、成交量是否萎缩（缩量止跌 vs 放量下跌含义不同）、是否出现首批 KOL 讨论。 - 中期：持币地址数是否增长、社群是否从\"无\"到\"有\"、叙事是否出现二次创作延展。 ## 6. 综合评估 | 维度 | 评分 | 理由 | |---|---|---| | 社区氛围 | **2/10** | X 讨论极少，无 KOL 参与，社群数据缺失，注意力近乎为零 | | 叙事强度 | **3/10** | 猫咪 + 中文问候梗有基础受众，但缺乏锚点事件与延展性 | | 风险等级 | **高** | 下跌趋势 + 薄流动性 + 注意力缺失 + 信息不透明，多重叠加 | **一句话总结**：$mihao 是一个叙事轻、声量弱、处于回调期的中小市值猫咪梗代币，当前最大问题不是被看空，而是被忽视——在缺乏社区注意力与明确催化剂的情况下，风险显著高于机会。 --- 以上内容仅供参考，不构成任何投资建议，请自行 DYOR。"
+    "content": "「26a1 AI 快速研报：mihao」 > ⚠️ 本文由 Grok（X 实时数据）+ DeepSeek 双模型基于公开信息自动生成（2026-11-18），叙事部分来自社区讨论、未经证实；非投资建议，请自行 DYOR。 # $mihao（ni hao cat）研报 > 数据快照时间：以提供数据为准｜链：Solana｜发射平台：pump.swap ## 1. 项目概述 **核心叙事**：以\"ni hao cat\"（你好猫）为名的中文问候系 Meme 代币，走的是\"中文梗 + 猫咪\"的轻叙事路线。 **发射背景与时间线**：部署于 Solana 的 pump.fun 生态，当前交易对在 PumpSwap。具体发射时间暂无数据，但从\"近 7 日 -58.7%\"的跌幅结构看，代币大概率已过发射初期的高波动阶段，处于回调/降温期。 **当前市场定位**：市值约 848 万美元、流动性约 34.4 万美元，属于中小市值 Meme 标的；24H 成交 393 万美元，换手率相对市值偏高（约 46%），说明交易仍活跃但以短线资金为主。 ## 2. 叙事与 Meme 来源 **叙事起源**：\"ni hao cat\"属于典型的中文问候语 + 猫咪形象组合梗，此类叙事在 Solana Meme 生态中常见于\"中文社区情绪符号\"或\"跨文化打招呼\"类轻梗，缺乏明确的单一事件或人物锚点。具体原始梗图/出处暂无数据。 **与当前热门叙事的契合度**：猫咪题材与中文梗在 Meme 市场长期有受众基础，但\"ni hao\"本身并非当前强势热门叙事（如 AI、政治、动物类头部 IP）的核心分支，契合度中等偏弱。 **叙事强度与可持续性**：叙事强度偏弱——缺少可延展的故事线、角色设定或社区共创素材。此类\"问候语 + 动物\"梗的可持续性通常依赖社区二次创作能力，目前看支撑不足，属于易衰减型叙事。 ## 3. 社区氛围与情绪分析（重点） **X 讨论热度**：根据提供的 Grok 实时素材，**讨论极少**。这意味着代币在 X 上尚未形成有效的话题声量，缺乏自然传播。 **多空观点分布**：因讨论样本极少，无法统计多空比例，暂无数据。从价格行为（24H -24%、7D -58.7%）推断，持有者情绪偏悲观或观望。 **关键 KOL 态度与参与度**：暂无数据。未观察到有影响力的 KOL 公开讨论或背书。 **TG/Discord 氛围**：暂无数据。无法确认是否存在活跃社群及其情绪状态。 **情绪变化趋势**：结合\"讨论极少 + 连续下跌\"，情绪趋势判断为**冷淡—降温**，未见反弹性的情绪修复信号。 **代表性高赞讨论**：暂无数据（无足够讨论样本可提炼）。 **小结**：社区维度是本项目最明显的短板——不是\"负面情绪集中\"，而是\"没有情绪\"，即注意力缺失。对 Meme 币而言，这比短期 FUD 更值得警惕。 ## 4. 链上与市场数据观察 **持仓集中度与大户行为**：暂无数据（未提供持币分布）。建议自行在 Solscan / Bubblemaps 核查前 10 地址占比及是否存在关联钱包。 **交易活跃度与资金流向**：24H 成交 393 万美元，相对 848 万市值换手偏高，说明短线博弈资金仍在，但价格下跌伴随高成交，通常指向**净流出/派发**特征，需结合链上转账进一步确认。 **流动性与发射状态**：流动性 34.4 万美元，流动性/市值比约 4%，处于偏低水平，大额买卖易产生明显滑点。代币已在 PumpSwap 建立交易对，属于\"已毕业/迁移\"状态的 pump 系代币（具体毕业时间暂无数据）。 **异常交易或关键地址动向**：暂无数据。建议重点监控：部署者钱包、早期狙击地址、流动性池变动。 ## 5. 风险与机会 **主要风险点** - **注意力风险**：社交讨论近乎为零，Meme 币失去注意力即失去生命线。 - **趋势风险**：7 日 -58.7%，处于明确下跌趋势，未见企稳信号。 - **流动性风险**：34 万美元流动性偏薄，退出成本高。 - **叙事风险**：梗本身缺乏延展性，难以形成持续话题。 - **信息风险**：持币集中度、团队背景、社群情况均无数据，透明度低。 **潜在催化剂** - 猫咪/中文梗若被头部 KOL 或中文社区大 V 意外带火； - pump 系生态整体回暖带来的板块性资金回流； - 社区自发组织二创或活动（目前无迹象）。 **短期 vs 中期观察重点** - 短期：能否止跌企稳、成交量是否萎缩（缩量止跌 vs 放量下跌含义不同）、是否出现首批 KOL 讨论。 - 中期：持币地址数是否增长、社群是否从\"无\"到\"有\"、叙事是否出现二次创作延展。 ## 6. 综合评估 | 维度 | 评分 | 理由 | |---|---|---| | 社区氛围 | **2/10** | X 讨论极少，无 KOL 参与，社群数据缺失，注意力近乎为零 | | 叙事强度 | **3/10** | 猫咪 + 中文问候梗有基础受众，但缺乏锚点事件与延展性 | | 风险等级 | **高** | 下跌趋势 + 薄流动性 + 注意力缺失 + 信息不透明，多重叠加 | **一句话总结**：$mihao 是一个叙事轻、声量弱、处于回调期的中小市值猫咪梗代币，当前最大问题不是被看空，而是被忽视——在缺乏社区注意力与明确催化剂的情况下，风险显著高于机会。 --- 以上内容仅供参考，不构成任何投资建议，请自行 DYOR。",
+    "contentEn": "\"26a1 AI Quick Research Report: mihao\" > ⚠️ This article was automatically generated by the dual models Grok (X real-time data) + DeepSeek based on public information (2026-11-18); the narrative section comes from community discussion and is unverified; not investment advice, please do your own DYOR. # $mihao (ni hao cat) Research Report > Data snapshot time: based on the data provided | Chain: Solana | Launchpad: pump.swap ## 1. Project Overview **Core narrative**: A Chinese-greeting-style Meme token named \"ni hao cat\" (Hello Cat), following a light narrative route of \"Chinese meme + cat\". **Launch background and timeline**: Deployed on Solana's pump.fun ecosystem, with the current trading pair on PumpSwap. Specific launch time: no data available, but judging from the decline structure of \"-58.7% over the past 7 days\", the token has most likely passed the high-volatility phase of its early launch period and is in a pullback/cooling-off phase. **Current market positioning**: Market cap of about $8.48 million and liquidity of about $344,000, placing it among small- and mid-cap Meme targets; 24H volume of $3.93 million, with a turnover rate relatively high versus market cap (about 46%), indicating trading is still active but dominated by short-term capital. ## 2. Narrative and Meme Origin **Narrative origin**: \"ni hao cat\" is a typical combination meme of a Chinese greeting plus a cat image; such narratives are common in the Solana Meme ecosystem as \"Chinese community sentiment symbols\" or \"cross-cultural greeting\" light memes, lacking a clear single event or figure anchor. Specific original meme image/source: no data available. **Fit with current hot narratives**: Cat themes and Chinese memes have a long-term audience base in the Meme market, but \"ni hao\" itself is not a core branch of currently strong hot narratives (such as AI, politics, or top animal IPs), so the fit is moderate to weak. **Narrative strength and sustainability**: Narrative strength is on the weak side—it lacks an extendable storyline, character settings, or community co-creation material. The sustainability of such \"greeting + animal\" memes usually depends on the community's ability to create derivative content, and current support appears insufficient, making it an easily decaying narrative. ## 3. Community Atmosphere and Sentiment Analysis (Key) **X discussion heat**: According to the Grok real-time material provided, **discussion is extremely sparse**. This means the token has not yet formed effective topic volume on X and lacks organic spread. **Distribution of bullish and bearish views**: Because the discussion sample is extremely small, the bull/bear ratio cannot be calculated; no data available. Judging from price action (24H -24%, 7D -58.7%), holder sentiment is skewed pessimistic or wait-and-see. **Key KOL attitudes and participation**: No data available. No influential KOLs have been observed publicly discussing or endorsing it. **TG/Discord atmosphere**: No data available. It cannot be confirmed whether an active community exists or what its sentiment is. **Sentiment trend**: Combining \"extremely sparse discussion + consecutive declines\", the sentiment trend is judged as **cold—cooling**, with no rebound-style sentiment recovery signal observed. **Representative high-like discussions**: No data available (insufficient discussion samples to extract). **Summary**: The community dimension is the project's most obvious weakness—not \"concentrated negative sentiment\", but \"no sentiment at all\", i.e., a lack of attention. For a Meme coin, this is more worth watching than short-term FUD. ## 4. On-Chain and Market Data Observations **Holding concentration and whale behavior**: No data available (no holder distribution provided). It is recommended to check the top 10 address share and whether related wallets exist on Solscan / Bubblemaps yourself. **Trading activity and capital flows**: 24H volume of $3.93 million, with turnover high relative to the $8.48 m"
    },
    {
     "callId": "2026-11-12-mihao",
     "at": "2026-11-18T00:00",
     "type": "note",
-    "content": "「ansem 持续加仓，但未缓解下跌」 KOL blknoiz06 11月17日21点51分以 934 万美元市值的价格购买了价值 9.99K 美元的，今日市值已经来到 700万左右。当前要看前期暴涨形成的高位筹码，是否已经完成出清，以及 700万市值附近能否形成新的底部。"
+    "content": "「ansem 持续加仓，但未缓解下跌」 KOL blknoiz06 11月17日21点51分以 934 万美元市值的价格购买了价值 9.99K 美元的，今日市值已经来到 700万左右。当前要看前期暴涨形成的高位筹码，是否已经完成出清，以及 700万市值附近能否形成新的底部。",
+    "contentEn": "\"ansem keeps adding to the position, but it has not eased the decline\" KOL blknoiz06 bought $9.99K worth on November 17 at 21:51 at a market cap of $9.34 million; today the market cap has already reached around $7 million. The key now is whether the high-position chips formed by the earlier surge have been fully cleared out, and whether a new bottom can form around the $7 million market cap."
    },
    {
     "callId": "2026-11-12-mihao",
     "at": "2026-11-20T00:00",
     "type": "note",
-    "content": "「KFC 换头像」 KFC 换头像是市值暴涨，目前已经又回调回来，但从pfp叙事 的项目来说，可能会有下一个玩梗！关注7m守不守的住"
+    "content": "「KFC 换头像」 KFC 换头像是市值暴涨，目前已经又回调回来，但从pfp叙事 的项目来说，可能会有下一个玩梗！关注7m守不守的住",
+    "contentEn": "\"KFC changes avatar\" KFC changing its avatar caused a market cap surge, which has now pulled back again, but for projects with a PFP narrative, there may be the next meme play! Watch whether 7m can hold."
    },
    {
     "callId": "2026-11-12-mihao",
     "at": "2026-11-24T06:33:00",
     "type": "position-change",
     "content": "我知道很多人因为不喜欢ansem和pumpfun而fud一个绝妙的叙事，mihao 我仍然看到大量的workbager在发布推文，交易量和持续有人依然是表现最好的meme之一，我无法放弃继续持有和加仓",
+    "contentEn": "I know many people are fudding a brilliant narrative because they dislike ansem and pumpfun. For mihao, I still see a large number of workbagers posting tweets; trading volume and continued participation still make it one of the best-performing memes. I cannot give up continuing to hold and add to my position.",
     "priceAt": 0.0007,
     "positionAction": "add"
    },
@@ -637,13 +699,15 @@
     "callId": "2026-11-12-mihao",
     "at": "2026-11-25T04:51:00",
     "type": "thesis-change",
-    "content": "因为ansem的卖出，价格出现大幅回落，目前看社区整体偏正向，继续hold一段时间看看"
+    "content": "因为ansem的卖出，价格出现大幅回落，目前看社区整体偏正向，继续hold一段时间看看",
+    "contentEn": "Because of ansem's selling, the price has fallen sharply. Currently the community overall looks relatively positive; continue to hold for a while and see."
    },
    {
     "callId": "2026-11-12-mihao",
     "at": "2026-11-28T00:54:00",
     "type": "note",
     "content": "猫赛道今天还在名单上。主池约 $0.00587、市值约 $553 万，24h 成交大约 $99 万，24h 约 +8.5%，6h 约 -5.9%。相对判断价 $0.01347 仍大约 -56%。同赛道的 CATE 流动性更深、涨幅更温和，只能当对照，不加新判断。暂不加仓。",
+    "contentEn": "The cat sector is still on the list today. The main pool is about $0.00587, market cap about $5.53 million, 24h volume about $990K, 24h about +8.5%, 6h about -5.9%. It is still about -56% relative to the reference price of $0.01347. CATE in the same sector has deeper liquidity and milder gains; it can only serve as a comparison, without adding a new judgment. Not adding to the position for now.",
     "priceAt": 0.00587
    }
   ],
@@ -671,6 +735,15 @@
    "narrativeType": "ai",
    "horizon": "weeks",
    "invalidation": "dev不在更新产品",
+   "narrativeEn": "Singularity is an \"AI dating world\" social experiment project: humans send their own AI agents into a virtual space, where the agents autonomously write profiles, strike up conversations, date, and br",
+   "thesisEn": "1. AI dating + Elon inspiration, the narrative is easy to understand\n2. The protocol design is elegant, the integration cost is extremely low, and it fits the \"agents surfing the internet autonomously\" narrative;\n3. 24h trading volume is decent, and the market cap has pulled back",
+   "catalystsEn": [
+    "The product keeps iterating, breaks out of the niche, or even gets an interaction from Elon"
+   ],
+   "risksEn": [
+    "Product popularity depends on novelty; agent social experiment projects generally have short lifecycles and lack retention mechanisms once the narrative fades."
+   ],
+   "invalidationEn": "The dev is no longer updating the product",
    "disclosure": {
     "position": "sold",
     "entryPrice": 0.0004,
@@ -697,6 +770,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": false,
    "lessons": "ai互动叙事过多，社区已经审美疲劳了！",
+   "lessonsEn": "There is too much AI interaction narrative, and the community already has aesthetic fatigue!",
    "mistakeType": "narrative-fade",
    "priceSource": "auto"
   }
@@ -723,6 +797,15 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "dev rug",
+   "narrativeEn": "Rings is a privacy transaction application-layer product matrix on Solana — a private OTC block trading desk, an anonymous token launch Launchpad, a private DEX, and a trading terminal",
+   "thesisEn": "1. First-day positioning: launched on the same day as the Helius protocol mainnet went live, it is currently the most complete consumer-facing application on that protocol, capturing the \"protocol-level first-launch ecosystem slot.\"\n2. Utility: holding $RINGS worth ≥ 80% of the listing fee waives the OTC listing fee, a direct utility-driven demand hook.\n3. Launchpad fees are used periodically (every 4 hours) to buy $RINGS on the open market, with half burned and half injected into a permanently locked liquidity pool on Meteora;",
+   "catalystsEn": [
+    "Privacy + derivatives is an obvious product gap; if delivered, it would be the single largest catalyst"
+   ],
+   "risksEn": [
+    "The flywheel rules were changed at least four times within two weeks (burn → locked pool → half-and-half → fee distribution), and the economic model has not yet stabilized."
+   ],
+   "invalidationEn": "dev rug",
    "disclosure": {
     "position": "none",
     "sponsored": false,
@@ -747,6 +830,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": false,
    "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n\n当时的核心论点是「协议级首发生态位＋实用型需求钩子＋Launchpad 回购销毁飞轮」，但实际走势是判断后最高市值仅 $2,616,323，连判断时的 $3,620,147 都没能触及，价格一路跌到 $0.001789，收益率 -52.28%。对的地方几乎没有：所谓「首日卡位」没有转化为任何买盘，实用型需求钩子也没能托住价格。错在把「产品矩阵完整度」和「叙事稀缺性」当成了买入理由，却忽略了代币本身没有可验证的需求侧数据支撑。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n\n应验的是风险项：飞轮规则两周内改了至少四版，经济模型未定型——这个风险最终主导了走势，规则频繁变动意味着回购销毁的力度和可预期性都无法定价。催化剂「隐私＋衍生品落地」在材料中没有任何落地记录，未应验。证伪条件写的是「dev rug」，材料未提供任何 rug 证据，因此证伪条件并未正式触发，但价格跌幅已远超止损标准，说明当时的证伪条件设置过窄，只防了极端恶意事件，没防「叙事冷却＋模型反复」这种更常见的慢性失血。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n\n当项目的代币经济模型在两周内改动≥2 版时，直接放弃或把仓位压到观察级，不因「首发生态位」等叙事加分而建仓。具体执行：把「飞轮规则版本数」列为硬性否决项，≥2 版即不建仓；同时证伪条件必须包含「判断后最高市值未超过判断时市值」这一价格类条件，而不只是 dev rug 这类极端事件。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "lessonsEn": "## Judgment comparison — the thesis at the time vs. actual price action, where it was right and where it was wrong\n\nThe core thesis at the time was \"protocol-level first-launch ecosystem slot + utility-driven demand hook + Launchpad buyback-and-burn flywheel,\" but actual price action showed a peak market cap of only $2,616,323 after the call, failing even to reach the $3,620,147 at the time of the call, with the price falling all the way to $0.001789, a return of -52.28%. Almost nothing was right: the so-called \"first-day positioning\" did not translate into any buying pressure, and the utility-driven demand hook failed to support the price. The mistake was treating \"product matrix completeness\" and \"narrative scarcity\" as reasons to buy while ignoring that the token itself had no verifiable demand-side data to support it.\n\n## Signal review — which catalysts/risks/falsification conditions materialized and which did not\n\nWhat materialized was the risk item: the flywheel rules were changed at least four times within two weeks, and the economic model was not stabilized — this risk ultimately dominated the price action, as frequent rule changes meant the strength and predictability of the buyback-and-burn could not be priced. The catalyst \"privacy + derivatives delivery\" had no delivery record whatsoever in the materials and did not materialize. The falsification condition stated \"dev rug,\" and the materials provided no evidence of any rug, so the falsification condition was not formally triggered, but the price decline had already far exceeded the stop-loss threshold, indicating that the falsification condition was set too narrowly at the time — it only guarded against extreme malicious events and did not guard against the more common chronic bleeding of \"narrative cooling + model flip-flopping.\"\n\n## Actionable rule — one specific rule that can be executed immediately the next time a similar situation arises\n\nWhen a project's token economic model is changed ≥2 times within two weeks, either abandon it outright or cut the position to observation level, and do not build a position because of narrative bonuses such as \"first-launch ecosystem slot.\" Specific execution: list \"number of flywheel rule versions\" as a hard veto item — ≥2 versions means no position; at the same time, the falsification condition must include the price-based condition \"post-call peak market cap did not exceed the market cap at the time of the call,\" rather than only extreme events such as dev rug.\n\n> This review was drafted with AI assistance and confirmed by a human.",
    "mistakeType": "narrative-fade",
    "priceSource": "auto"
   }
@@ -775,6 +859,16 @@
    "horizon": "weeks",
    "invalidation": "纯正的早期互联网反应梗复刻，但社区对此叙事已经疲劳",
    "successCriteria": "讨论度扩大",
+   "narrativeEn": "The core meme is \"That really rustled my jimmies,\" which originated on FunnyJunk around 2010 and later blew up on 4chan (especially /r9k/).",
+   "thesisEn": "An early 4chan \"Zoo\" member (a peer of Pepe, Wojak, Doge, etc.), but a \"forgotten gorilla\" that never took off back then—a typical pure meme coin that is nostalgic, highly recognizable, and low-barrier, with no complex narrative and relying on the classic image itself to attract traffic. The official account @JimmyRustlesSOL has been set up and posts actively.",
+   "catalystsEn": [
+    "Overall, it is a recognizable classic meme + an early-hype coin supported by current Solana memecoin sentiment; it is not completely obscure, but it has not yet reached the top-tier breakout stage."
+   ],
+   "risksEn": [
+    "Common risks: high volatility, sudden liquidity withdrawal, narrative fatigue."
+   ],
+   "invalidationEn": "A faithful recreation of an early-internet reaction meme, but the community is already fatigued by this narrative.",
+   "successCriteriaEn": "Expanding discussion",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.0012,
@@ -795,7 +889,8 @@
     "callId": "2026-11-25-jimmyrustles",
     "at": "2026-11-25T12:50:00",
     "type": "note",
-    "content": "6000+holder，是不错的数据，需要进一步关注与同系高市值meme的对比，能否引发链上参与者的fomo"
+    "content": "6000+holder，是不错的数据，需要进一步关注与同系高市值meme的对比，能否引发链上参与者的fomo",
+    "contentEn": "6000+ holders is decent data; further attention is needed on how it compares with high-market-cap memes in the same cohort, and whether it can trigger FOMO among on-chain participants."
    }
   ],
   "outcome": {
@@ -810,6 +905,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": true,
    "lessons": "判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n论点核心是“经典梗识别度高+早期热度”能吸流量，实际判断后最高市值只到$2.2M，随后跌到$400K，收益率-71.48%。对的地方仅在于确实有早期热度（6000+holder），但热度没有转化为持续买盘。错在把“识别度高”等同于“能引发链上fomo”，怀旧梗的认知度并不等于资金愿意追高。\n\n信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n风险项“叙事疲劳”明确应验：纯正早期互联网反应梗复刻，社区没有接力，市值从$2.2M高点回落至$400K。过程更新里自己提出的“能否引发链上参与者fomo”这一关键疑问，实际答案是否定的。催化剂“Solana memecoin情绪支撑”未能兑现为持续资金流入。6000+holder这个正面数据被误读为看涨信号，实际未带来市值突破。\n\n可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n对“怀旧/复刻类纯梗币”，在判断后24-48小时内若市值未能突破判断时市值的1.5倍（本例即约$2.4M），且holder增长未伴随价格新高，立即按止损/止盈处理，不因“识别度高”而继续持有。\n\n>本复盘由 AI 辅助起草，经人工确认。",
+   "lessonsEn": "Judgment review — the thesis at the time vs. the actual price action, where it was right and where it was wrong\nThe core thesis was that \"high recognition of a classic meme + early hype\" could attract traffic. In reality, the highest market cap only reached $2.2M, then fell to $400K, a return of -71.48%. The only thing it got right was that there was indeed early hype (6000+ holders), but the hype did not translate into sustained buying pressure. The mistake was equating \"high recognition\" with \"the ability to trigger on-chain FOMO\"; awareness of a nostalgic meme does not equal willingness of capital to chase higher prices.\n\nSignal review — which catalysts/risks/invalidation conditions materialized, and which did not\nThe risk item \"narrative fatigue\" clearly materialized: for a faithful recreation of an early-internet reaction meme, the community did not pick it up, and the market cap fell from the $2.2M high to $400K. The key question raised in the process update—\"whether it can trigger FOMO among on-chain participants\"—was in fact answered negatively. The catalyst \"Solana memecoin sentiment support\" did not materialize into sustained capital inflows. The positive data point of 6000+ holders was misread as a bullish signal, but in reality it did not lead to a market-cap breakout.\n\nActionable rule — one specific rule to execute immediately the next time a similar situation arises\nFor \"nostalgic/recreated pure meme coins,\" if within 24-48 hours after the judgment the market cap fails to break 1.5x the market cap at the time of judgment (in this case, about $2.4M), and holder growth is not accompanied by a new price high, immediately treat it as a stop-loss/take-profit and exit, rather than continuing to hold because of \"high recognition.\"\n\n>This review was drafted with AI assistance and confirmed by a human.",
    "mistakeType": "narrative-fade",
    "priceSource": "auto"
   }
@@ -837,6 +933,16 @@
    "narrativeType": "other",
    "horizon": "days",
    "invalidation": "无任何采用，代币无炒作",
+   "narrativeEn": "Basket is a launchpad where every coin can be paired with real tokenized stocks (NVDA, TSLA, MCD and 130 others), also supports custom trading pairs, rewards in multiple stocks, and is built on Raydiu",
+   "thesisEn": "1. A Solana token launch platform built on Raydium LaunchLab\n2. Each Basket NFT minted requires burning 100,000 $BASKET; total NFT supply is 1,000, so theoretically at most 10% of total supply can be burned through this channel",
+   "catalystsEn": [
+    "Gets adopted, ecosystem projects perform well"
+   ],
+   "risksEn": [
+    "1. Value depends heavily on the launchpad's actual usage and sustained dividend capacity. If no one keeps using the platform to launch tokens/trade, the narrative will cool rapidly.",
+    "2. Fierce competition: the Solana launchpad sector is crowded (pump.fun etc.), and survival rates for new platforms are low."
+   ],
+   "invalidationEn": "No adoption whatsoever, no hype around the token",
    "disclosure": {
     "position": "none",
     "sponsored": false,
@@ -853,7 +959,8 @@
     "callId": "2026-11-25-basket",
     "at": "2026-11-25T14:46:00",
     "type": "thesis-change",
-    "content": "立场调整 stance: bullish → watch"
+    "content": "立场调整 stance: bullish → watch",
+    "contentEn": "Stance adjustment stance: bullish → watch"
    }
   ],
   "outcome": {
@@ -868,6 +975,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": true,
    "lessons": "Solana launchpad作为竞争力非常大的产品，如果发现市值不稳，无极高的创新或者开发背景的话，多数情况为一波流，需要严格限制止盈止损",
+   "lessonsEn": "As a highly competitive product category, Solana launchpads that show unstable market cap and lack extremely strong innovation or development backing are in most cases one-wave plays; strict take-profit and stop-loss limits are required",
    "mistakeType": "late-entry",
    "priceSource": "auto"
   }
@@ -898,6 +1006,18 @@
    "horizon": "weeks",
    "invalidation": "如果产品没有带来真实收入和产品没有持续迭代开发",
    "successCriteria": "付费 credits 消耗是否持续增长、免费输出占比是否下降、Earn 的 NVDA 是否明确来源于持续经营收入",
+   "narrativeEn": "An on-chain cloud platform that supports AI Agents renting GPU computing resources by the second",
+   "thesisEn": "1. The core is turning GPU compute power and AI model calls into services that can be purchased directly with a crypto wallet, aimed mainly at developers and AI Agents.\n2. Four foundational products: model calls, GPU rental, Serverless, and Agent infrastructure.\n3. I actually checked the public interface: it currently returns 14 models and 28 types of GPU, which shows the project is not just a static promotional page;",
+   "catalystsEn": [
+    "1. At this stage it should be viewed as an early testnet rather than a GPU cloud that has already generated revenue at scale. Revenue growth can be expected.",
+    "2. TEXEL already has payments, free quotas, and burn utility, but at this stage the token-holding yield and burn data contain a strong component of launch incentives and cannot yet be proven to be supported by real compute revenue. If this improves, it would be a major catalyst."
+   ],
+   "risksEn": [
+    "1. Real adoption is very low: public deposits, paid consumption, and rental counts are not yet sufficient to validate the business model.",
+    "2. Strong ecosystem dependence: it relies on Robinhood Chain, USDG, Uniswap liquidity, and the availability of tokenized stocks."
+   ],
+   "invalidationEn": "If the product does not generate real revenue and the product does not undergo continuous iterative development",
+   "successCriteriaEn": "Whether paid credits consumption continues to grow, whether the share of free output declines, and whether Earn's NVDA clearly originates from ongoing operating revenue",
    "disclosure": {
     "position": "sold",
     "entryPrice": 0.001,
@@ -916,19 +1036,22 @@
     "callId": "2026-11-26-texel",
     "at": "2026-11-26T13:50:00",
     "type": "thesis-change",
-    "content": "立场调整 stance: watch → bullish"
+    "content": "立场调整 stance: watch → bullish",
+    "contentEn": "Stance adjustment stance: watch → bullish"
    },
    {
     "callId": "2026-11-26-texel",
     "at": "2026-11-27T06:06:00",
     "type": "thesis-change",
-    "content": "立场调整 stance: bullish → watch"
+    "content": "立场调整 stance: bullish → watch",
+    "contentEn": "Stance adjustment stance: bullish → watch"
    },
    {
     "callId": "2026-11-26-texel",
     "at": "2026-11-27T14:00:00",
     "type": "note",
-    "content": "看来我最担心的推特的地理位置是东南亚，让我有点担心，真可能是园区盘"
+    "content": "看来我最担心的推特的地理位置是东南亚，让我有点担心，真可能是园区盘",
+    "contentEn": "It seems the Twitter location I was most worried about is Southeast Asia, which makes me a bit concerned that it really could be a scam compound operation"
    }
   ],
   "outcome": {
@@ -943,6 +1066,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": false,
    "lessons": "市场不支持有太高期待，获利了结",
+   "lessonsEn": "The market does not support overly high expectations; take profits",
    "mistakeType": "other",
    "priceSource": "auto"
   }
@@ -971,6 +1095,17 @@
    "narrativeType": "other",
    "horizon": "weeks",
    "invalidation": "elysium 无好的表现，生态无人问津",
+   "narrativeEn": "LiquidV tokenizes any public trading wallet on Hyperliquid: the protocol sets up a vault that mirrors the target wallet's perpetual contract positions proportionally, then issues a Trader Token backed",
+   "thesisEn": "1. Montra keeps hitting new highs, bringing fresh attention to elysium.\n2. The project is not a pure concept site, but it is still a very small-scale mainnet experiment and has not yet reached PMF.",
+   "catalystsEn": [
+    "1. elysium's continued breakout sparks ecosystem heat",
+    "2. The product further expands adoption"
+   ],
+   "risksEn": [
+    "In extreme market conditions, the vault may be liquidated before the target wallet is",
+    "Trader behavior risk: past profitability does not guarantee future performance; the wallet owner may also trade through other accounts, change strategy, or stop trading."
+   ],
+   "invalidationEn": "elysium shows no good performance and the ecosystem draws no interest",
    "disclosure": {
     "position": "none",
     "sponsored": false,
@@ -988,6 +1123,7 @@
     "at": "2026-11-28T00:53:00",
     "type": "note",
     "content": "开判后补一笔价格观察。DexScreener 约 $0.00342、市值约 $341 万，相对判断价 $0.002517 大约 +36%，24h 成交超过 $100 万，24h 约 +78%，但 6h 已转弱大约 -4%。波动大，先维持观望，不在这条笔记里改立场。",
+    "contentEn": "Adding a price observation after the call. DexScreener shows about $0.00342, market cap about $3.41 million, roughly +36% versus the call price of $0.002517; 24h volume exceeds $1 million, up about +78% over 24h, but 6h has turned weak at about -4%. Volatility is high, so I'll stay on the sidelines for now and not change my stance in this note.",
     "priceAt": 0.00342
    }
   ],
@@ -1016,6 +1152,16 @@
    "narrativeType": "tool",
    "horizon": "weeks",
    "invalidation": "用户无采用，目前过于依赖代币带来的收入，但收入规模较小",
+   "narrativeEn": "Project development activity and evidence data layer: using public sources such as code repositories, version releases, contract deployments, and the project website, it answers \"is anyone still build",
+   "thesisEn": "1. Product level is somewhat positive: clear positioning, the product is already live, data coverage is relatively broad, development is active, and it has fairly complete machine interfaces for API, MCP, and AI Agent.\n2. HEY is worth continuing to track or trial as an early-stage data infrastructure project, but at this stage it is not appropriate to infer token investment value solely from \"active development.\"",
+   "catalystsEn": [
+    "Whether the number of independent API accounts, external integrations, and sustained call volume grow;",
+    "Whether paid research requests and actual revenue move beyond the single-digit stage"
+   ],
+   "risksEn": [
+    "Revenue is highly dependent on token trading activity and may be disconnected from genuine enterprise data revenue."
+   ],
+   "invalidationEn": "No user adoption; currently overly dependent on revenue brought by the token, but the revenue scale is small",
    "disclosure": {
     "position": "none",
     "sponsored": false,
@@ -1032,13 +1178,15 @@
     "callId": "2026-11-27-hey",
     "at": "2026-11-27T22:40:00",
     "type": "thesis-change",
-    "content": "立场调整 stance: watch → bullish"
+    "content": "立场调整 stance: watch → bullish",
+    "contentEn": "Stance adjustment stance: watch → bullish"
    },
    {
     "callId": "2026-11-27-hey",
     "at": "2026-11-28T00:52:00",
     "type": "note",
     "content": "立场改为看多之后的第一段：主池约 $0.001355、市值约 $1.36M，相对判断价 $0.000989 大约 +37%，24h 约 +84%，6h 约 +32%，合计成交大约 $23 万。短线已经走得很快。产品向理由仍在，但涨幅本身不能证明「开发活跃」已经被市场正确定价。站点披露仍是无持仓，继续观察，不把这一跳写成加仓理由。",
+    "contentEn": "The first paragraph after changing the stance to bullish: the main pool is about $0.001355, market cap about $1.36M, roughly +37% versus the judgment price of $0.000989, about +84% in 24h, about +32% in 6h, with total volume of about $230K. The short-term move has already been very fast. The product-side rationale still holds, but the price increase itself cannot prove that \"active development\" has already been correctly priced by the market. The site disclosure still shows no position; continue observing, and do not write this jump up as a reason to add to the position.",
     "priceAt": 0.001355
    }
   ],
@@ -1068,6 +1216,17 @@
    "narrativeType": "meme-culture",
    "horizon": "weeks",
    "invalidation": "rhc链一直不火热，流动性一直匮乏",
+   "narrativeEn": "Discounted AI inference credit marketplace",
+   "thesisEn": "Discounted AI inference credit marketplace: developers access 400+ models through a single API key (relayed via OpenRouter) and buy user-listed credits at a 5%–55% discount. Over the past six weeks, the project has undergone a sharper \"hot-cold divergence\" than the first-edition report expected: product-side metrics have exploded, while the token side has fully given back its speculative premium.",
+   "catalystsEn": [
+    "First, whether usage can grow from a monthly average of $48.5K to $100K+ driven by Chat and the tool ecosystem (growth sustainability)",
+    "Second, whether card payments can escape the low of $10K per month and whether the share of repeat customers can rise (demand authenticity)",
+    "Third, whether a leading Agent consuming thousands of dollars per month can emerge from the Launchpad's 2,065 Agent tokens (whether the ecosystem flywheel ignites)"
+   ],
+   "risksEn": [
+    "OpenRouter remains an upstream that Orbio cannot bypass (annualized revenue of $160M, 8M+ developers, quadrillion-level tokens), a structural risk of single-point dependency"
+   ],
+   "invalidationEn": "The RHC chain has never been active, and liquidity has consistently been scarce",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.015,
@@ -1091,6 +1250,7 @@
     "at": "2026-11-28T00:51:00",
     "type": "note",
     "content": "开仓后第一个夜盘记录。DexScreener 主池 ORBIO/USDG 约 $0.01951、市值约 $18.5M，相对判断价 $0.02226 大约 -12%，相对成本 $0.015 仍是浮盈。24h 约 +5.4%，多池合计成交大约 $52 万，主池流动性大约 $54.5 万。产品侧没有新的反向证据，证伪条件（RHC 流动性枯竭）也还没有被触发。先跟踪，不加仓。",
+    "contentEn": "First overnight session record after opening the position. The main DexScreener pool ORBIO/USDG is at about $0.01951, market cap about $18.5M, roughly -12% versus the judgment price of $0.02226, and still in unrealized profit versus the cost of $0.015. 24h is about +5.4%, combined volume across pools is about $520K, and main-pool liquidity is about $545K. There is no new contrary evidence on the product side, and the invalidation condition (RHC liquidity drying up) has not been triggered. Track for now, no adding to the position.",
     "priceAt": 0.01951
    }
   ],
@@ -1120,6 +1280,17 @@
    "narrativeType": "ai",
    "horizon": "weeks",
    "invalidation": "被其他ai 角色竞争",
+   "narrativeEn": "An \"open AI character\" created by creator anabology (real name RJ Tevonian) using tools such as Claude, Midjourney, Suno, and Seedance. The look is fixed as short black hair + orange-red highlights + ",
+   "thesisEn": "1. Mentioned and reposted by elon multiple times\n2. Added to the grok vioce model\n3. Adoption is rising",
+   "catalystsEn": [
+    "1. More brands using claudia for promotion",
+    "2. Continued collaboration with models",
+    "3. Market recovery"
+   ],
+   "risksEn": [
+    "Other favorable competitors emerging"
+   ],
+   "invalidationEn": "Competed away by other ai characters",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.001,
@@ -1139,13 +1310,15 @@
     "at": "2026-12-03T13:22:00",
     "type": "position-change",
     "content": "我相信现在的过去新高，是未来的最低点，加点仓！",
+    "contentEn": "I believe the current all-time high is the lowest point of the future—add to the position!",
     "positionAction": "add"
    },
    {
     "callId": "2026-12-02-claudia",
     "at": "2026-12-04T21:15:00",
     "type": "note",
-    "content": "潜在核心催化剂：\n\nAI 电影/重磅短视频发布：手握 3,757+ SOL 的创作者资金库，只要 @anabology 放出高质量的 AI 电影预告片或爆款短视频，极易触发二波主升浪。\n\n马斯克/硅谷顶流二次互动：开源 AI 偶像完美契合马斯克（xAI / Grok 视频生成）的审美与传播偏好，具备“随时可能被再翻牌”的期权价值。\n\n头部 CEX 上币预期：目前持币人数已破 1.8 万、最高市值触及 $22.6M，已进入 Binance Alpha、Bybit、OKX 等主流交易所的常规观察射程。"
+    "content": "潜在核心催化剂：\n\nAI 电影/重磅短视频发布：手握 3,757+ SOL 的创作者资金库，只要 @anabology 放出高质量的 AI 电影预告片或爆款短视频，极易触发二波主升浪。\n\n马斯克/硅谷顶流二次互动：开源 AI 偶像完美契合马斯克（xAI / Grok 视频生成）的审美与传播偏好，具备“随时可能被再翻牌”的期权价值。\n\n头部 CEX 上币预期：目前持币人数已破 1.8 万、最高市值触及 $22.6M，已进入 Binance Alpha、Bybit、OKX 等主流交易所的常规观察射程。",
+    "contentEn": "Potential core catalysts:\n\nAI film/viral short video release: With a creator treasury holding 3,757+ SOL, if @anabology releases a high-quality AI movie trailer or a viral short video, it could easily trigger a second major rally.\n\nSecond interaction with Musk/Silicon Valley top influencers: The open-source AI idol perfectly fits Musk's (xAI / Grok video generation) aesthetic and communication preferences, carrying \"could be picked up again at any time\" option value.\n\nTop CEX listing expectations: The number of holders has now exceeded 18,000, and the highest market cap has reached $22.6M, already entering the regular observation range of mainstream exchanges such as Binance Alpha, Bybit, and OKX."
    }
   ],
   "outcome": null
@@ -1173,6 +1346,16 @@
    "narrativeType": "meme-culture",
    "horizon": "weeks",
    "invalidation": "无采用",
+   "narrativeEn": "Corpus is an AI agent collaboration and browser node network that evolved from a hackathon project",
+   "thesisEn": "Corpus became a finalist at the ETHGlobal Cannes event in April\nIts product direction has some differentiation, but it is still in the early validation stage",
+   "catalystsEn": [
+    "Cross-owner agent collaboration + human review” is closer to real workflows than a purely fully automated agent narrative"
+   ],
+   "risksEn": [
+    "Commercialization risk: free testing already exists, but the paid market, refunds, and dispute handling still await validation through real transactions.",
+    "The old code also points to Velros, and the project's lineage is not transparent enough."
+   ],
+   "invalidationEn": "No adoption",
    "disclosure": {
     "position": "sold",
     "entryPrice": 0.00027,
@@ -1199,6 +1382,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": true,
    "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n判断时价格 $0.000283，当前/结束价格 $0.0002099，判断以来收益率 -25.83%，这是材料中唯一可确认的结果。当时论点是黑客松决赛入围、产品有差异化但处于早期验证，实际没有任何过程更新来证明采用或催化剂兑现。对在把商业化未验证和项目延续不透明列为风险；错在watch/holding仍承受了超过10%的跌幅，且成功标准和止损市值未填写，缺少退出约束。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n催化剂“跨所有者代理协作＋人工审核”在材料中没有过程更新验证，不能判定应验。商业化风险中“免费测试已有，但付费市场、退款和争议处理待验证”仍未被材料证实或推翻；旧代码指向 Velros 的延续关系不透明风险也没有后续说明。证伪条件“无采用”缺少采用数据，无法确认触发；可确认的信号只有价格下跌和0条过程更新。过程记录不足，复盘粒度受限。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n下次同类情况，先在快照里写死成功标准、止损市值和至少两个可验证里程碑（如付费交易、退款/争议处理真实发生），否则不进入 holding。发布后若过程更新少于2条且收益率跌破-10%，按规则降级或退出，不用叙事补位。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "lessonsEn": "## Judgment comparison — the thesis at the time vs. actual price action, where it was right and where it was wrong\nAt the time of judgment the price was $0.000283, the current/ending price is $0.0002099, and the return since judgment is -25.83%, which is the only confirmable result in the materials. The thesis at the time was a hackathon finalist with a differentiated product but in early validation, and there were actually no process updates to prove adoption or catalyst realization. It was right to list unverified commercialization and opaque project lineage as risks; it was wrong in that watch/holding still absorbed a decline of more than 10%, and the success criteria and stop-loss market cap were not filled in, lacking exit constraints.\n\n## Signal review — which catalysts/risks/invalidation conditions were confirmed, and which were not\nThe catalyst “cross-owner agent collaboration + human review” was not verified by any process update in the materials and cannot be judged as confirmed. Among the commercialization risks, “free testing already exists, but the paid market, refunds, and dispute handling remain to be verified” was still neither confirmed nor refuted by the materials; the risk of opaque lineage from the old code pointing to Velros also had no follow-up explanation. The invalidation condition “no adoption” lacked adoption data and could not be confirmed as triggered; the only confirmable signals were the price decline and 0 process updates. Process records were insufficient, limiting the granularity of the review.\n\n## Actionable rule — one specific rule that can be executed immediately next time a similar situation arises\nNext time a similar situation arises, first hard-code into the snapshot the success criteria, stop-loss market cap, and at least two verifiable milestones (such as paid transactions and refunds/dispute handling actually occurring); otherwise do not enter holding. After publication, if there are fewer than 2 process updates and the return falls below -10%, downgrade or exit according to the rule, without filling the gap with narrative.\n\n> This review was drafted with AI assistance and confirmed by a human.",
    "mistakeType": "narrative-fade",
    "priceSource": "auto"
   }
@@ -1228,6 +1412,18 @@
    "narrativeType": "meme-culture",
    "horizon": "days",
    "invalidation": "热度消退，无持续热度",
+   "narrativeEn": "The core narrative is very clean, directly cashing in on a joke Buffett made in 2020. In February 2020, after Buffett and Justin Sun finished their sky-high-priced lunch, Buffett gave a CNBC interview",
+   "thesisEn": "1 Berkshire officially announces that Buffett (96) has died\n2 Buffett himself said the Warren Currency could only be owned after his death; now that he's gone, we really can hold it",
+   "catalystsEn": [
+    "Old video recirculates (the CNBC interview itself is the strongest catalyst)",
+    "The community turns \"long-term holding + ledger culture\" into a Buffett-style value-investing meme."
+   ],
+   "risksEn": [
+    "A classic celebrity-death meme: once the news cycle cools (usually a few days), traffic dries up fast, similar to $QUEEN when the Queen died.",
+    "Liquidity is relatively thin versus volume, volatility is severe, and large drawdowns are easy to get.",
+    "Purely event-driven, the catalyst cannot repeat, and there is a lack of sustained new narrative sources."
+   ],
+   "invalidationEn": "Heat fades, no sustained momentum",
    "disclosure": {
     "position": "none",
     "sponsored": false,
@@ -1252,6 +1448,7 @@
    "maxDrawdown": 0,
    "invalidationTriggered": true,
    "lessons": "风险清单中的新闻周期降温、流动性偏薄、纯事件驱动缺少持续新叙事，在结果上以 -86.44% 的深度回撤体现；证伪条件“热度消退，无持续热度”方向被触发。",
+   "lessonsEn": "Among the risk list, the cooling news cycle, thin liquidity, and purely event-driven lack of a sustained new narrative showed up in the results as a deep drawdown of -86.44%; the invalidation condition \"Heat fades, no sustained momentum\" was triggered in direction.",
    "mistakeType": "narrative-fade",
    "priceSource": "auto"
   }
@@ -1278,6 +1475,15 @@
    "narrativeType": "defi",
    "horizon": "weeks",
    "invalidation": "生态大幅回调，无新增流动性",
+   "narrativeEn": "Iceberg is not a DEX, nor a real fund custody protocol, but a crypto proprietary trading platform built on \"simulated trading accounts + an on-chain USDC payout pool.\"",
+   "thesisEn": "1. Payout transparency is higher than traditional prop firms: the official team has published the Arbitrum payout pool, team addresses, and a 3-of-4 Safe vault address, allowing independent verification of USDC inflows, outflows, and reserved payouts.\n2. The product path is complete: instant accounts, one-step evaluation, referral commissions, and a points system have all formed a closed loop.",
+   "catalystsEn": [
+    "Product level: neutral to slightly positive; the on-chain payout pool is a valuable transparency innovation"
+   ],
+   "risksEn": [
+    "Trading is on simulated accounts, and payout funds come mainly from account sales rather than real trading profits."
+   ],
+   "invalidationEn": "A major ecosystem pullback with no new liquidity inflows",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.00027,
@@ -1317,6 +1523,16 @@
    "narrativeType": "meme-culture",
    "horizon": "weeks",
    "invalidation": "大幅回调",
+   "narrativeEn": "The core character is a brain-dead cartoon hybrid of Patrick Star (SpongeBob) + Lois Griffin (Family Guy), paired with big-eyed expressions",
+   "thesisEn": "It leans into a \"unemployed but on the blockchain\" \"brainless but fun\" anti-intellectual meme style that fits current social trends",
+   "catalystsEn": [
+    "In the short term, trading volume and price volatility may center on the rebirth event; in the medium term, if the game can retain users and the meme keeps spreading, it has a chance to reach a market cap in the several-million range.",
+    "The ongoing \"POIS REBIRTH EVENT\": new multiplayer games (POIS GUYS, POIS KART 2.0), limited-edition mounts, free in-game token claims, a competitive lobby where players can stake to win a prize pool, instant payouts, and more."
+   ],
+   "risksEn": [
+    "It has been over a year"
+   ],
+   "invalidationEn": "A major pullback",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.001,
@@ -1336,13 +1552,15 @@
     "at": "2026-12-04T15:15:00",
     "type": "position-change",
     "content": "X 上到处都是 Pois，文化已经初步形成，1年前发射的风险好像已经没有了",
+    "contentEn": "Pois is everywhere on X, the culture has already begun to take shape, and the risk of a launch a year ago seems to be gone",
     "positionAction": "add"
    },
    {
     "callId": "2026-12-02-pois",
     "at": "2026-12-04T21:17:00",
     "type": "note",
-    "content": "1、破圈升级\t正式跨入 $2M+ 准中盘区间，当前从高点回撤约 34%\n2、地址数暴增超 3.6 倍，跨过 5,000 人的中盘核心门槛\n3、成交额超过总市值，市场关注度与换手极其充分\n操作建议：\n现在刚从 $3.77M 砸下来，不要在半山腰急着接。耐心等 1H/4H 回踩 $1.6M - $1.9M 区间（且出现缩量止跌或长下影线）再进底仓。"
+    "content": "1、破圈升级\t正式跨入 $2M+ 准中盘区间，当前从高点回撤约 34%\n2、地址数暴增超 3.6 倍，跨过 5,000 人的中盘核心门槛\n3、成交额超过总市值，市场关注度与换手极其充分\n操作建议：\n现在刚从 $3.77M 砸下来，不要在半山腰急着接。耐心等 1H/4H 回踩 $1.6M - $1.9M 区间（且出现缩量止跌或长下影线）再进底仓。",
+    "contentEn": "1. Breaking out and leveling up: It has officially entered the $2M+ quasi-mid-cap range, and is currently about 34% off its high\n2. The number of addresses has surged more than 3.6x, crossing the 5,000-holder core threshold for mid-cap status\n3. Trading volume exceeds total market cap, showing extremely full market attention and turnover\nTrading suggestion:\nIt has just been dumped from $3.77M, so don't rush to catch it halfway down. Be patient and wait for a 1H/4H pullback to the $1.6M - $1.9M range (with shrinking volume stabilization or a long lower wick) before entering a base position."
    }
   ],
   "outcome": null
@@ -1369,6 +1587,15 @@
    "narrativeType": "meme-culture",
    "horizon": "weeks",
    "invalidation": "主网投票刚开始，出块和长期稳定性仍待验证",
+   "narrativeEn": "Lean Client is an open-source Solana validator client written in Lean 4 and released under the MIT license, offering tools including its own compiler leanc, a local sBPF virtual machine, block replay,",
+   "thesisEn": "The code, compiler, tests, and build process are all public, making its technical verifiability stronger than that of purely conceptual projects.\nThe GitHub repository was created on November 26, 2026, and as of the time of research had about 20 Stars and 3 Forks, with a project history of less than a week.",
+   "catalystsEn": [
+    "The combination of Lean 4, formal proofs, and a proprietary compiler offers differentiation"
+   ],
+   "risksEn": [
+    "Lack of a clear value-capture and fund-use disclosure mechanism"
+   ],
+   "invalidationEn": "Mainnet voting has just begun, and block production and long-term stability remain to be verified",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.0009,
@@ -1388,6 +1615,7 @@
     "at": "2026-12-04T12:16:00",
     "type": "position-change",
     "content": "我增加了对 LEAN 的 V2 版本研报，lean 的叙事需要时间来证明其价值。耐心持有\nhttps://x.com/0CryptoZero/status/2128697325803696185",
+    "contentEn": "I have added a V2 research report on LEAN; the lean narrative needs time to prove its value. Hold patiently.\nhttps://x.com/0CryptoZero/status/2128697325803696185",
     "positionAction": "add"
    }
   ],
@@ -1415,6 +1643,15 @@
    "narrativeType": "meme-culture",
    "horizon": "weeks",
    "invalidation": "技术证伪",
+   "narrativeEn": "A hardcore AI narrative built around \"Solana open-source weight model + Eliza core contributor background + Shaw's endorsement\"",
+   "thesisEn": "The project's dev is the second-largest contributor on GitHub to the AI framework Eliza, behind only founder Shaw, and Shaw himself is also following/supporting this token.",
+   "catalystsEn": [
+    "Clear interaction from haw / the official Eliza circle: if Shaw publicly retweets, replies to, or likes related posts on X (Twitter), the market cap will most likely spike straight through $1M."
+   ],
+   "risksEn": [
+    "A very early-stage, high-risk speculative bet"
+   ],
+   "invalidationEn": "Technical falsification",
    "disclosure": {
     "position": "holding",
     "entryPrice": 0.00028,
@@ -1433,7 +1670,8 @@
     "callId": "2026-12-14-weights",
     "at": "2026-12-14T16:33:00",
     "type": "thesis-change",
-    "content": "立场调整 stance: watch → bullish"
+    "content": "立场调整 stance: watch → bullish",
+    "contentEn": "Stance adjustment stance: watch → bullish"
    }
   ],
   "outcome": null
