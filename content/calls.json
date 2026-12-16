@@ -1675,5 +1675,50 @@
    }
   ],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-16-achi",
+   "chain": "solana",
+   "tokenName": "Achi",
+   "symbol": "ACHI",
+   "contractAddress": "7vyEg5W8vQhk9fnu6TzXvTfmSncfdiWKjVWFxB4Fpump",
+   "calledAt": "2026-12-16T15:49:00",
+   "stance": "bearish",
+   "priceAtCall": 0.0005161,
+   "mcapAtCall": 515320,
+   "narrative": "核心叙事：“下一个 WIF”",
+   "thesis": "经典 dogwifhat lore 本身（这是 Solana 狗狗 meme 赛道最知名的叙事之一）\nX 上社区和 call 账号主动强化的版本，尤其是中文圈多个账号几乎原文复制同一段“叙事总结”。之前也有老的 ACHI 相关代币做 WIF 致敬，但这次是全新的 pump.fun 发射，纯粹靠叙事重新起盘，所以我现阶段看空",
+   "catalysts": [
+    "属于典型“叙事 + 多账号同步推”的早期热度，还没到破圈级别"
+   ],
+   "risks": [
+    "叙事疲劳"
+   ],
+   "narrativeType": "meme-culture",
+   "horizon": "weeks",
+   "invalidation": "大量相同叙事文案和 call 账号，存在协同推盘可能，但可能存在庄盘可能（概率较小）",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "FXKT46S6or8Y9UgFoEBCHNfRZZH5rqGzFcWmgcMEwthw",
+   "narrativeEn": "Core narrative: \"the next WIF\"",
+   "thesisEn": "The classic dogwifhat lore itself (this is one of the most well-known narratives in the Solana dog meme sector)\nA version actively amplified by communities and call accounts on X, especially with multiple accounts in the Chinese-speaking circle copying almost verbatim the same \"narrative summary.\" There were previously older ACHI-related tokens paying tribute to WIF, but this time it is a brand-new pump.fun launch, restarting purely on narrative, so at this stage I am bearish",
+   "invalidationEn": "A large amount of identical narrative copy and call accounts suggests possible coordinated shilling, but there may also be a market-maker operation (lower probability)",
+   "catalystsEn": [
+    "This is typical early-stage hype of \"narrative + synchronized shilling across multiple accounts,\" and has not yet reached breakout level"
+   ],
+   "risksEn": [
+    "Narrative fatigue"
+   ]
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
