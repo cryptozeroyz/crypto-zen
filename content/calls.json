@@ -1573,7 +1573,7 @@
    "symbol": "LEAN",
    "contractAddress": "B2HU7PEkoKmhkMhfZa5tFN3YJdwLeLq6Fg85saoo111",
    "calledAt": "2026-12-03T13:58:00",
-   "stance": "bearish",
+   "stance": "bullish",
    "priceAtCall": 0.000984,
    "mcapAtCall": 984018,
    "narrative": "Lean Client 是一个使用 Lean 4 编写、采用 MIT 许可证开源的 Solana 验证者客户端，同时提供自研编译器 leanc、本地 sBPF 虚拟机、区块回放、区块验证和链上状态执行等工具",
@@ -1630,6 +1630,12 @@
     "type": "note",
     "content": "Lean Solana Client、leanc 编译器\t最核心、最具差异化的技术资产\n\n此处依然看多，保持耐心",
     "contentEn": "Lean Solana Client, leanc compiler\tThe most core, most differentiated technical asset\n\nStill bullish here, stay patient"
+   },
+   {
+    "callId": "2026-12-03-lean",
+    "at": "2026-12-16T16:23:00",
+    "type": "thesis-change",
+    "content": "立场调整 stance: bearish → bullish"
    }
   ],
   "outcome": null
