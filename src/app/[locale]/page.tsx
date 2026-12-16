@@ -13,7 +13,8 @@ import { siteConfig } from "@/lib/siteConfig";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { safeTokenSlug } from "@/lib/coin-format";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export function generateMetadata({ params }: { params: { locale: string } }): import("next").Metadata {
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
