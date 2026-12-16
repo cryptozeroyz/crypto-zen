@@ -63,21 +63,22 @@ export default function ResearchEventRow({
   const currentPrice = record.outcome ? record.outcome.priceAtClose : price?.priceUsd;
   const performance = currentPrice === undefined ? null : (currentPrice / call.priceAtCall - 1) * 100;
 
-  const title = (() => {
-    if (event.kind === "outcome" && record.outcome) {
-      return `${call.symbol} · ${verdictLabel(record.outcome.verdict, tr)}`;
-    }
-    if (event.fromStance && event.toStance) {
-      return `${call.symbol} · ${stanceLabel(event.fromStance, tr)} → ${stanceLabel(event.toStance, tr)}`;
-    }
+  const eventLabel = (() => {
+    if (event.kind === "outcome" && record.outcome) return verdictLabel(record.outcome.verdict, tr);
+    if (event.fromStance && event.toStance) return `${stanceLabel(event.fromStance, tr)} → ${stanceLabel(event.toStance, tr)}`;
     if (event.kind === "update") {
-      const label = event.update?.type === "position-change"
+      return event.update?.type === "position-change"
         ? locale === "zh" ? "持仓更新" : "Position update"
         : locale === "zh" ? "后续更新" : "Research update";
-      return `${call.symbol} · ${label}`;
     }
-    return `${call.symbol} · ${locale === "zh" ? "初始判断" : "Initial thesis"} · ${stanceLabel(call.stance, tr)}`;
+    return `${locale === "zh" ? "初始判断" : "Initial thesis"} · ${stanceLabel(call.stance, tr)}`;
   })();
+  const eventTone = record.outcome?.verdict === "wrong" && event.kind === "outcome"
+    ? " wrong"
+    : event.toStance === "bullish" ? " up" : "";
+  const shortTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(event.at)
+    ? `${event.at.slice(5, 10).replace("-", "/")} ${event.at.slice(11, 16)}`
+    : fmtCalledAt(event.at);
 
   const copyAddress = async () => {
     try {
@@ -99,16 +100,16 @@ export default function ResearchEventRow({
   return (
     <article id={`call-${call.id}`} className={`cz-event${expanded ? " expanded" : ""}`} data-call-id={call.id}>
       <div className="cz-event-main">
-        <CoinAvatar imageUrl={price?.imageUrl} symbol={call.symbol} hue={avatarHue(call.contractAddress)} size={40} />
+        <CoinAvatar imageUrl={price?.imageUrl} symbol={call.symbol} hue={avatarHue(call.contractAddress)} size={48} />
         <div className="cz-event-content">
           <div className="cz-event-heading">
             <div className="cz-event-title-wrap">
               <Link href={detailHref} className="cz-event-title" onClick={() => onNavigate?.(call.id)}>
-                {title}
+                <strong className="cz-event-symbol">{call.symbol}</strong>
+                <span className={`cz-event-label${eventTone}`}>{eventLabel}</span>
               </Link>
-              <span className="cz-event-chain cz-mono">{call.chain}</span>
             </div>
-            <time className="cz-event-time cz-mono" dateTime={event.at}>{fmtCalledAt(event.at)}</time>
+            <time className="cz-event-time cz-mono" dateTime={event.at} title={fmtCalledAt(event.at)}>{shortTime}</time>
           </div>
 
           <p className={`cz-event-summary${summary ? "" : " missing"}`}>
@@ -116,6 +117,8 @@ export default function ResearchEventRow({
           </p>
 
           <div className="cz-event-meta">
+            <span className="cz-event-chain cz-mono">{call.chain}</span>
+            <span className="cz-event-meta-dot" aria-hidden="true">·</span>
             <DisclosureBadges record={record} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
             {performance !== null && (
               <span className={`cz-event-performance cz-mono${performance >= 0 ? " positive" : " negative"}`}>

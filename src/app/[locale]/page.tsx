@@ -1,13 +1,13 @@
 import Link from "next/link";
 import Container from "@/components/Container";
 import LandscapeScene from "@/components/LandscapeScene";
-import ResearchEventRow from "@/components/dashboard/ResearchEventRow";
+import HomeResearchFeed from "@/components/dashboard/HomeResearchFeed";
 import Sparkline from "@/components/dashboard/Sparkline";
 import { fmtCalledAt, getTr, verdictLabel } from "@/components/dashboard/tr";
 import { getAllPosts } from "@/lib/posts";
 import { readCallRecordsCached } from "@/lib/calls-store";
 import { callThesis, outcomeLessons } from "@/lib/calls-text";
-import { latestResearchEvent, sortRecordsByActivity } from "@/lib/research-events";
+import { sortRecordsByActivity } from "@/lib/research-events";
 import { getCoverageStats, getLeaderboard } from "@/lib/radar/queries";
 import { siteConfig } from "@/lib/siteConfig";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
@@ -124,21 +124,11 @@ export default async function HomePage({ params }: { params: { locale: string } 
         </header>
 
         <div className="cz-home-grid">
-          <section id="watchlist" className="cz-home-recent" aria-labelledby="recent-research-title">
-            <div className="cz-section-head">
-              <h2 id="recent-research-title">{locale === "zh" ? "研究动态" : "Research log"}<em>{locale === "zh" ? "RESEARCH LOG" : "LATEST ACTIVITY"}</em></h2>
-              <Link href={`/${locale}/dashboard`}>{locale === "zh" ? "全部日志" : "All entries"} →</Link>
-            </div>
-            {latest[0] ? (
-              <ResearchEventRow record={latest[0]} locale={locale} defaultExpanded />
-            ) : (
-              <p className="cz-empty">{locale === "zh" ? "暂无研究记录。" : "No research entries yet."}</p>
-            )}
-          </section>
+          <HomeResearchFeed records={latest} locale={locale} />
 
           <aside className="cz-home-radar cz-panel" aria-labelledby="home-radar-title">
             <div className="cz-panel-heading">
-              <h2 id="home-radar-title">{locale === "zh" ? "叙事雷达" : "Narrative radar"}</h2>
+              <h2 id="home-radar-title"><span className="cz-radar-mark" aria-hidden="true" />{locale === "zh" ? "叙事雷达" : "Narrative radar"}</h2>
               <span>{comparable.length > 0 ? (locale === "zh" ? "24h 名次提升" : "24h rank gain") : (locale === "zh" ? "当前热度" : "Current heat")}</span>
             </div>
             {radarRows.length > 0 ? (
@@ -149,7 +139,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
                   <li key={row.slug}>
                     <Link href={`/${locale}/radar/narrative/${row.slug}`}>
                       <span className="cz-radar-rank cz-mono">{String(row.rank).padStart(2, "0")}</span>
-                      <span className="cz-radar-name">{locale === "zh" ? row.name_zh : row.name_en}<small>{row.tokenCount} {locale === "zh" ? "个有效样本" : "tokens"}</small></span>
+                      <span className="cz-radar-name">{locale === "zh" ? row.name_zh : row.name_en}<small className="sr-only">{row.tokenCount} {locale === "zh" ? "个有效样本" : "tokens"}</small></span>
                       <span className="cz-radar-trend">
                         {row.spark.length > 1 ? (
                           <Sparkline values={row.spark} label={locale === "zh" ? `${row.name_zh} 近 7 天热度趋势` : `${row.name_en} seven-day heat trend`} />
@@ -174,13 +164,6 @@ export default async function HomePage({ params }: { params: { locale: string } 
             </div>
           </aside>
 
-          <section className="cz-home-more-events" aria-label={locale === "zh" ? "更多研究动态" : "More research activity"}>
-            {latest.slice(1).map((record) => <ResearchEventRow key={record.call.id} record={record} locale={locale} />)}
-            {latest.length > 0 && (
-              <p className="cz-last-record">{locale === "zh" ? "最后记录" : "Last entry"} · <time dateTime={latestResearchEvent(latest[0]).at}>{fmtCalledAt(latestResearchEvent(latest[0]).at)}</time></p>
-            )}
-          </section>
-
           {review?.outcome && (
             <aside className="cz-home-review cz-panel">
               <div className="cz-panel-heading"><h2>{locale === "zh" ? "我看错了什么" : "What I got wrong"}</h2></div>
@@ -198,17 +181,16 @@ export default async function HomePage({ params }: { params: { locale: string } 
 
           <section id="articles" className="cz-home-writing" aria-labelledby="home-writing-title">
             <div className="cz-section-head">
-              <h2 id="home-writing-title">{locale === "zh" ? "深度文章" : "In-depth writing"}</h2>
+              <h2 id="home-writing-title">{locale === "zh" ? "研究文章" : "Research writing"}<em>WRITING</em></h2>
               <Link href={`/${locale}/writing`}>{locale === "zh" ? "全部文章" : "All articles"} →</Link>
             </div>
-            <div className="cz-writing-grid">
+            <div className="cz-writing-list">
               {featuredPosts.map((post) => (
-                <article key={post.slug}>
-                  <span className="cz-mono">{t.category[post.category]} · {post.date}</span>
-                  <h3><Link href={`/${locale}/writing/${post.slug}`}>{post.title}</Link></h3>
-                  <p>{post.excerpt}</p>
-                  <Link href={`/${locale}/writing/${post.slug}`}>{locale === "zh" ? "阅读研究" : "Read research"} →</Link>
-                </article>
+                <Link className="cz-writing-item" key={post.slug} href={`/${locale}/writing/${post.slug}`}>
+                  <span className="cz-writing-title">{post.title}<i aria-hidden="true">↗</i></span>
+                  <small>{post.excerpt}</small>
+                  <span className="cz-writing-meta cz-mono">{t.category[post.category]} · {post.date}</span>
+                </Link>
               ))}
             </div>
           </section>

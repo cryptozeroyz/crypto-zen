@@ -124,6 +124,12 @@ export default function TopBar({ locale }: { locale: Locale }) {
           </nav>
 
           <div className="cz-tools">
+            <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" className="cz-social-link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2.1h3.7l-8.1 9.3 9.5 12.5h-7.5l-5.9-7.7-6.7 7.7H.2l8.7-9.9L0 2.1h7.7l5.3 7 5.9-7z" /></svg>
+            </a>
+            <a href={siteConfig.social.telegram} target="_blank" rel="noopener noreferrer" aria-label="Telegram" className="cz-social-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6L2.7 11.8c-.9.3-.9 1.6.1 1.9l4.8 1.5 1.9 5.7c.3.8 1.2 1 1.8.4l2.6-2.5 4.9 3.6c.7.4 1.6.1 1.8-.7l3.2-15.3c.2-.9-.6-1.6-1.5-1.3z" /></svg>
+            </a>
             <Link className="cz-tool-link cz-desktop-tool" href={`/${locale}/bookmarks`}>
               {locale === "zh" ? "收藏" : "Saved"}
             </Link>
@@ -138,8 +144,6 @@ export default function TopBar({ locale }: { locale: Locale }) {
                       {item[locale]}
                     </Link>
                   ))}
-                  <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" role="menuitem">X ↗</a>
-                  <a href={siteConfig.social.telegram} target="_blank" rel="noopener noreferrer" role="menuitem">Telegram ↗</a>
                 </div>
               )}
             </div>
@@ -187,10 +191,6 @@ export default function TopBar({ locale }: { locale: Locale }) {
               {locale === "zh" ? "English" : "中文"}
             </a>
             <ThemeToggle labels={t.theme} />
-          </div>
-          <div className="cz-mobile-social">
-            <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" tabIndex={menuOpen ? 0 : -1}>X ↗</a>
-            <a href={siteConfig.social.telegram} target="_blank" rel="noopener noreferrer" tabIndex={menuOpen ? 0 : -1}>Telegram ↗</a>
           </div>
         </div>
       </nav>
