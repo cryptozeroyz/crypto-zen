@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Container from "@/components/Container";
+import LandscapeScene from "@/components/LandscapeScene";
 import ResearchEventRow from "@/components/dashboard/ResearchEventRow";
+import Sparkline from "@/components/dashboard/Sparkline";
 import { fmtCalledAt, getTr, verdictLabel } from "@/components/dashboard/tr";
 import { getAllPosts } from "@/lib/posts";
 import { readCallRecordsCached } from "@/lib/calls-store";
@@ -106,22 +108,25 @@ export default async function HomePage({ params }: { params: { locale: string } 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Container>
         <header className="cz-home-hero">
-          <div className="cz-eyebrow">CryptoZen · @0CryptoZero / {locale === "zh" ? "独立研究" : "Independent research"}</div>
-          <h1>{locale === "zh" ? "我的 Memecoin 研究日志" : "My Memecoin Research Journal"}</h1>
-          <p>{locale === "zh"
-            ? "我跟踪一个梗如何传播、资金何时进场，也记录哪些判断后来被推翻。"
-            : "I track how a meme spreads and when capital arrives, and record which judgments are later proven wrong."}</p>
-          <div className="cz-home-proof cz-mono">
-            <span>{records.length} {locale === "zh" ? "条判断" : "calls"}</span>
-            <span>{records.filter((record) => !record.outcome).length} {locale === "zh" ? "待复盘" : "open"}</span>
-            <span>{records.filter((record) => record.outcome).length} {locale === "zh" ? "已复盘" : "reviewed"}</span>
+          <div className="cz-home-copy">
+            <div className="cz-eyebrow">CryptoZen · @0CryptoZero / {locale === "zh" ? "独立研究" : "Independent research"}</div>
+            <h1>{locale === "zh" ? "我的 Memecoin 研究日志" : "My Memecoin Research Journal"}<i>.</i></h1>
+            <p>{locale === "zh"
+              ? "我跟踪一个梗如何传播、资金何时进场，也记录哪些判断后来被推翻。"
+              : "I track how a meme spreads and when capital arrives, and record which judgments are later proven wrong."}</p>
+            <div className="cz-home-proof cz-mono">
+              <span><b>{records.length}</b>{locale === "zh" ? "条判断" : "calls"}</span>
+              <span><b>{records.filter((record) => !record.outcome).length}</b>{locale === "zh" ? "待复盘" : "open"}</span>
+              <span><b>{records.filter((record) => record.outcome).length}</b>{locale === "zh" ? "已复盘" : "reviewed"}</span>
+            </div>
           </div>
+          <LandscapeScene locale={locale} />
         </header>
 
         <div className="cz-home-grid">
           <section id="watchlist" className="cz-home-recent" aria-labelledby="recent-research-title">
             <div className="cz-section-head">
-              <h2 id="recent-research-title">{locale === "zh" ? "最近研究" : "Latest research"}</h2>
+              <h2 id="recent-research-title">{locale === "zh" ? "研究动态" : "Research log"}<em>{locale === "zh" ? "RESEARCH LOG" : "LATEST ACTIVITY"}</em></h2>
               <Link href={`/${locale}/dashboard`}>{locale === "zh" ? "全部日志" : "All entries"} →</Link>
             </div>
             {latest[0] ? (
@@ -137,20 +142,29 @@ export default async function HomePage({ params }: { params: { locale: string } 
               <span>{comparable.length > 0 ? (locale === "zh" ? "24h 名次提升" : "24h rank gain") : (locale === "zh" ? "当前热度" : "Current heat")}</span>
             </div>
             {radarRows.length > 0 ? (
-              <ol className="cz-radar-list">
+              <>
+                <div className="cz-radar-legend" aria-hidden="true"><span>#</span><span>{locale === "zh" ? "叙事" : "Narrative"}</span><span>{locale === "zh" ? "24h 趋势" : "24h trend"}</span><span>{locale === "zh" ? "热度" : "Heat"}</span></div>
+                <ol className="cz-radar-list">
                 {radarRows.map((row) => (
                   <li key={row.slug}>
                     <Link href={`/${locale}/radar/narrative/${row.slug}`}>
                       <span className="cz-radar-rank cz-mono">{String(row.rank).padStart(2, "0")}</span>
                       <span className="cz-radar-name">{locale === "zh" ? row.name_zh : row.name_en}<small>{row.tokenCount} {locale === "zh" ? "个有效样本" : "tokens"}</small></span>
-                      <span className={`cz-radar-change cz-mono${(row.rankDelta24h ?? 0) > 0 ? " up" : (row.rankDelta24h ?? 0) < 0 ? " down" : ""}`}>
-                        {row.rankDelta24h === null ? "—" : `${row.rankDelta24h > 0 ? "↑" : row.rankDelta24h < 0 ? "↓" : "·"} ${Math.abs(row.rankDelta24h)}`}
+                      <span className="cz-radar-trend">
+                        {row.spark.length > 1 ? (
+                          <Sparkline values={row.spark} label={locale === "zh" ? `${row.name_zh} 近 7 天热度趋势` : `${row.name_en} seven-day heat trend`} />
+                        ) : (
+                          <span className={`cz-radar-change cz-mono${(row.rankDelta24h ?? 0) > 0 ? " up" : (row.rankDelta24h ?? 0) < 0 ? " down" : ""}`}>
+                            {row.rankDelta24h === null ? "—" : `${row.rankDelta24h > 0 ? "↑" : row.rankDelta24h < 0 ? "↓" : "·"} ${Math.abs(row.rankDelta24h)}`}
+                          </span>
+                        )}
                       </span>
                       <strong className="cz-mono">{row.heat.toFixed(0)}</strong>
                     </Link>
                   </li>
                 ))}
-              </ol>
+                </ol>
+              </>
             ) : (
               <p className="cz-empty">{locale === "zh" ? "行情暂不可用，仍可查看原始判断。" : "Market data is unavailable; original research remains readable."}</p>
             )}
