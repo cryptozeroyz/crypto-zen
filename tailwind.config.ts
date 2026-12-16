@@ -62,9 +62,9 @@ const config: Config = {
       },
       maxWidth: {
         /** 文章阅读宽度 */
-        content: "680px",
+        content: "720px",
         /** 全站版心宽度（Hero / 卡片列表） */
-        site: "1080px",
+        site: "1200px",
       },
       keyframes: {
         "spin-slow": {

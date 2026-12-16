@@ -26,8 +26,8 @@ export default async function OgImage({
 
   const tagline =
     locale === "en"
-      ? "Memecoin research and on-chain analysis. Every call, update and post-mortem is on the record."
-      : "Memecoin 研究与链上分析。每一次判断、更新与复盘全部留痕，可查可验。";
+      ? "My Memecoin Research Journal. Dated theses, disclosures, updates and honest post-mortems."
+      : "我的 Memecoin 研究日志。判断依据、利益披露、立场变化与失败复盘，全部留痕。";
 
   const svg = await satori(
     (
@@ -37,21 +37,21 @@ export default async function OgImage({
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "#f6f3ee",
-          color: "#2a2230",
+          background: "#f7f6f1",
+          color: "#202527",
           fontFamily: "NotoSansSC",
         }}
       >
-        <div style={{ position: "absolute", left: 64, top: 64, width: 44, height: 44, borderLeft: "5px solid #ff5b3a", borderTop: "5px solid #ff5b3a" }} />
-        <div style={{ position: "absolute", right: 64, bottom: 64, width: 44, height: 44, borderRight: "5px solid #ff5b3a", borderBottom: "5px solid #ff5b3a" }} />
+        <div style={{ position: "absolute", left: 64, top: 64, width: 44, height: 44, borderLeft: "5px solid #ac391f", borderTop: "5px solid #ac391f" }} />
+        <div style={{ position: "absolute", right: 64, bottom: 64, width: 44, height: 44, borderRight: "5px solid #ac391f", borderBottom: "5px solid #ac391f" }} />
         <div style={{ position: "absolute", left: 100, top: 130, display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 28, letterSpacing: 6, color: "#ff5b3a", fontWeight: 700 }}>TRACK RECORD · RESEARCH</span>
-          <span style={{ fontSize: 96, fontWeight: 700, color: "#5c2a52", marginTop: 18 }}>CRYPTOZEN</span>
-          <span style={{ fontSize: 30, color: "#2a2230", marginTop: 26, maxWidth: 940, lineHeight: 1.6 }}>{tagline}</span>
+          <span style={{ fontSize: 28, letterSpacing: 6, color: "#ac391f", fontWeight: 700 }}>TRACK RECORD · RESEARCH</span>
+          <span style={{ fontSize: 96, fontWeight: 700, color: "#59294e", marginTop: 18 }}>CRYPTOZEN</span>
+          <span style={{ fontSize: 30, color: "#202527", marginTop: 26, maxWidth: 940, lineHeight: 1.6 }}>{tagline}</span>
         </div>
         <div style={{ position: "absolute", left: 100, bottom: 96, display: "flex", alignItems: "baseline" }}>
-          <span style={{ fontSize: 26, color: "#5c2a52", fontWeight: 700, letterSpacing: 2 }}>cryptozen.fun</span>
-          <span style={{ fontSize: 26, color: "#ff5b3a", fontWeight: 700, marginLeft: 26 }}>@0CryptoZero</span>
+          <span style={{ fontSize: 26, color: "#59294e", fontWeight: 700, letterSpacing: 2 }}>cryptozen.fun</span>
+          <span style={{ fontSize: 26, color: "#ac391f", fontWeight: 700, marginLeft: 26 }}>@0CryptoZero</span>
         </div>
       </div>
     ),

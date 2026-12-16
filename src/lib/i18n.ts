@@ -15,9 +15,9 @@ export function isLocale(value: string): value is Locale {
 const zh = {
   meta: {
     description:
-      "CryptoZen 的 Memecoin 研究与链上分析空间：投研日志（Track Record）、叙事研究、链上数据分析与 DYOR 笔记，判断留痕、复盘可查。",
+      "CryptoZen 的个人 Memecoin 研究日志：跟踪叙事传播与资金进场，公开判断依据、利益披露、立场变化与失败复盘。",
     titleTemplate: "%s · CryptoZen",
-    defaultTitle: "CryptoZen · Memecoin 研究与链上分析 | 投研日志",
+    defaultTitle: "CryptoZen · 我的 Memecoin 研究日志",
   },
   nav: {
     articles: "文章",
@@ -560,9 +560,9 @@ const zh = {
 const en: typeof zh = {
   meta: {
     description:
-      "CryptoZen's memecoin research and on-chain analysis hub: track record of calls, narrative research, on-chain data breakdowns and DYOR notes — every judgment logged and reviewed.",
+      "CryptoZen's personal memecoin research journal: narrative spread, capital flows, dated theses, disclosures, stance changes and honest post-mortems.",
     titleTemplate: "%s · CryptoZen",
-    defaultTitle: "CryptoZen · Memecoin Research & On-chain Analysis | Track Record",
+    defaultTitle: "CryptoZen · My Memecoin Research Journal",
   },
   nav: {
     articles: "Articles",

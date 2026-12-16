@@ -19,5 +19,5 @@ export default async function LegacyCallPage({
   const records = await readCallRecordsCached();
   const record = records.find((r) => r.call.id === params.id);
   if (!record) notFound();
-  permanentRedirect(`/${params.locale}/token/${safeTokenSlug(record.call.symbol)}`);
+  permanentRedirect(`/${params.locale}/token/${safeTokenSlug(record.call.symbol)}#call-${record.call.id}`);
 }

@@ -1,17 +1,18 @@
 # CryptoZen (cryptozen.fun)
 
-> CryptoZen is the personal website of an independent developer and researcher.
+> CryptoZen is the personal website and memecoin research journal of an independent developer and researcher.
 > This is a content and research site — it is NOT a crypto investment platform,
 > exchange, wallet, token sale, airdrop, or any kind of financial service.
 > It never asks visitors to connect wallets, sign transactions, or deposit funds.
 
-CryptoZen 是一位独立开发者/研究员的个人网站。
+CryptoZen 是一位独立开发者/研究员的个人网站与 Memecoin 研究日志。
 本站是公开的内容与研究空间，不是任何加密投资平台、交易所、钱包或代币发行方，
 不会要求访客连接钱包、签署交易或充值。
 
 ## About the author
 
-- Name: CryptoZen（独立开发者 / Independent developer）
+- Name: CryptoZen（独立开发者与研究员 / Independent developer and researcher）
+- Handle: @0CryptoZero
 - Homepage: https://cryptozen.fun
 - X (Twitter): https://x.com/0CryptoZero
 - Telegram: https://t.me/YZWEB3
@@ -20,18 +21,40 @@ CryptoZen 是一位独立开发者/研究员的个人网站。
 
 ## About this site
 
-Personal research notes and writing on Web3, on-chain analysis,
-and AI search visibility (GEO — Generative Engine Optimization).
+CryptoZen tracks how a meme spreads and when capital arrives, and records which
+judgments are later proven wrong. Research entries include dated original theses,
+invalidation conditions, disclosures, stance changes, updates and post-mortems.
+Broader on-chain research, AI and development essays remain in the writing section.
 
-个人研究笔记与文章，方向包括 Web3、链上分析，
-以及 AI 搜索可见度（GEO，生成式引擎优化）研究。
+CryptoZen 跟踪一个梗如何传播、资金何时进场，也记录哪些判断后来被推翻。
+研究记录包含原始依据、证伪条件、利益披露、立场变化、后续更新与复盘。
+更广的链上项目研究、AI 与开发随笔保留在研究文章中。
 
 ## Key pages
 
-- Home: https://cryptozen.fun/zh
-- Writing / 文章: https://cryptozen.fun/zh/writing
-- Track Record（公开投研记录）: https://cryptozen.fun/zh/dashboard
+- Home / 研究首页: https://cryptozen.fun/zh （English: /en）
+- Research journal / 研究日志: https://cryptozen.fun/zh/dashboard
+- Writing / 研究文章: https://cryptozen.fun/zh/writing
+- Topics / 主题索引: https://cryptozen.fun/zh/topics
+- About / 关于作者: https://cryptozen.fun/zh/about
 - News / 快讯: https://cryptozen.fun/zh/news
+- Resources / 资源推荐: https://cryptozen.fun/zh/resources
+- Token research URL pattern / 代币档案: /{locale}/token/{slug}
+- A specific judgment uses /{locale}/token/{slug}#call-{call.id}; old /{locale}/dashboard/{call.id} links remain redirected to the corresponding token record.
+
+## Research record conventions
+
+- chain + contractAddress identifies a token; a shared symbol alone does not prove identity.
+- Historical backfills are labelled and are not presented as calls made in advance.
+- Position, sponsorship and referral disclosures are shown as recorded and do not imply current holdings.
+- Missing prices, sources, translations or historical rankings remain explicitly unavailable rather than estimated.
+- Price change, directional correctness and personal trading P&L are separate measures.
+
+- 代币身份以链和合约地址为准，同名不代表同一对象。
+- 历史补录会明确标注，不伪装成事前判断。
+- 持仓、赞助与返佣按记录披露，不推断实时持仓。
+- 缺少行情、来源、翻译或历史名次时明确显示缺失，不使用估算值替代。
+- 价格变化、方向判断是否正确与个人实际盈亏分别呈现。
 
 ## MemeRadar（叙事雷达）
 

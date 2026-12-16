@@ -1,62 +1,60 @@
 "use client";
 
-/**
- * TrackRecordClient.tsx —— Track Record 列表页（客户端）
- * 统计面板 + 筛选（状态/结论/叙事/链）+ 记录行 + 分页。
- * 进行中的 Call 通过 /api/market?type=prices 批量拉现价（120s 轮询）。
- */
-
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import CoinAvatar from "@/components/CoinAvatar";
-import { avatarHue, formatMcap, formatPrice, safeTokenSlug } from "@/lib/coin-format";
-import { activityAt, statusOf, type CallStatus } from "@/lib/calls-stats";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import ResearchEventRow, { type ResearchPrice } from "@/components/dashboard/ResearchEventRow";
+import { getTr, ntLabel, stanceLabel, verdictLabel, type Tr } from "@/components/dashboard/tr";
+import { computeStats } from "@/lib/calls-stats";
+import { STANCES, VERDICTS, type CallRecord } from "@/lib/calls";
 import {
-  getTr,
-  stanceLabel,
-  verdictLabel,
-  ntLabel,
-  fmtCalledAt,
-  disclosureLabelsOf,
-  STANCE_BADGE,
-  VERDICT_BADGE,
-  type DisclosureLabels,
-  type Tr,
-} from "@/components/dashboard/tr";
-import type { CallRecord } from "@/lib/calls";
+  applyDashboardFilters,
+  DASHBOARD_PAGE_SIZE,
+  dashboardSearch,
+  DEFAULT_DASHBOARD_FILTERS,
+  mergeDashboardFilters,
+  type DashboardFilters,
+} from "@/lib/dashboard-filters";
 import type { Locale } from "@/lib/i18n";
 
-const PAGE_SIZE = 10;
+export { default as DisclosureBadges } from "@/components/dashboard/DisclosureBadges";
 
 type Prices = Record<string, { priceUsd: number; mcap: number; change24h: number; imageUrl?: string }>;
+type FilterPatch = Partial<DashboardFilters>;
 
-export default function TrackRecordClient({
-  records,
-  locale,
-}: {
-  records: CallRecord[];
-  locale: Locale;
-}) {
+export default function TrackRecordClient({ records, locale, initialFilters }: { records: CallRecord[]; locale: Locale; initialFilters: DashboardFilters }) {
   const tr = getTr(locale);
-  const [prices, setPrices] = useState<Prices>({});
-  /* 默认按最近活跃倒序（新判断或新更新都会顶上来） */
-  const sorted = useMemo(
-    () => [...records].sort((a, b) => activityAt(b).localeCompare(activityAt(a))),
-    [records]
+  const router = useRouter();
+  const pathname = usePathname();
+  const filters = initialFilters;
+  const query = dashboardSearch(filters).slice(1);
+  const filtered = useMemo(() => applyDashboardFilters(records, filters), [records, filters]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / DASHBOARD_PAGE_SIZE));
+  const safePage = Math.min(filters.page, totalPages);
+  const pageItems = useMemo(
+    () => filtered.slice((safePage - 1) * DASHBOARD_PAGE_SIZE, safePage * DASHBOARD_PAGE_SIZE),
+    [filtered, safePage],
   );
-  const [status, setStatus] = useState<CallStatus | "all">("all");
-  const [verdict, setVerdict] = useState<string>("all");
-  const [narrative, setNarrative] = useState<string>("all");
-  const [chain, setChain] = useState<string>("all");
-  const [page, setPage] = useState(1);
+  const [prices, setPrices] = useState<Prices>({});
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  /* 进行中 call 的 CA 列表 */
+  const chains = useMemo(() => [...new Set(records.map((record) => record.call.chain))].sort(), [records]);
+  const narratives = useMemo(() => [...new Set(records.map((record) => record.call.narrativeType))].sort(), [records]);
+
+  const navigate = (patch: FilterPatch, options: { preservePage?: boolean; replace?: boolean } = {}) => {
+    const next = mergeDashboardFilters(filters, patch, options.preservePage);
+    const href = `${pathname}${dashboardSearch(next)}`;
+    if (options.replace) router.replace(href, { scroll: false });
+    else router.push(href, { scroll: false });
+  };
+
+  useEffect(() => {
+    if (filters.page !== safePage) navigate({ page: safePage }, { preservePage: true, replace: true });
+  });
+
   const openCas = useMemo(
-    () =>
-      records
-        .filter((r) => !r.outcome)
-        .map((r) => r.call.contractAddress),
-    [records]
+    () => [...new Set(pageItems.filter((record) => !record.outcome).map((record) => record.call.contractAddress))],
+    [pageItems],
   );
 
   useEffect(() => {
@@ -64,289 +62,272 @@ export default function TrackRecordClient({
     let cancelled = false;
     const load = async () => {
       try {
-        const res = await fetch(
-          `/api/market?type=prices&cas=${encodeURIComponent(openCas.join(","))}`
-        );
-        const json = await res.json();
+        const response = await fetch(`/api/market?type=prices&cas=${encodeURIComponent(openCas.join(","))}`);
+        const json = await response.json();
         if (!cancelled && json?.prices) setPrices(json.prices);
-      } catch {
-        /* 现价拉不到就只显示判断时快照 */
-      }
+      } catch {}
     };
     void load();
-    const timer = setInterval(() => void load(), 120_000);
+    const timer = window.setInterval(() => void load(), 120_000);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      window.clearInterval(timer);
     };
   }, [openCas]);
 
-  /* 筛选 */
-  const chains = useMemo(
-    () => [...new Set(records.map((r) => r.call.chain))].sort(),
-    [records]
-  );
-  /* 叙事类型选项从数据动态派生（含后台自定义类型） */
-  const narrativeTypes = useMemo(
-    () => [...new Set(records.map((r) => r.call.narrativeType))].sort(),
-    [records]
-  );
-  const filtered = useMemo(
-    () =>
-      sorted.filter((r) => {
-        if (status !== "all" && statusOf(r) !== status) return false;
-        if (verdict !== "all" && (r.outcome?.verdict ?? "none") !== verdict)
-          return false;
-        if (narrative !== "all" && r.call.narrativeType !== narrative) return false;
-        if (chain !== "all" && r.call.chain !== chain) return false;
-        return true;
-      }),
-    [sorted, status, verdict, narrative, chain]
-  );
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("cz3-dashboard-return");
+      if (!raw) return;
+      const state = JSON.parse(raw) as { url?: unknown; scrollY?: unknown; callId?: unknown };
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (state.url !== currentUrl || typeof state.callId !== "string" || typeof state.scrollY !== "number") return;
+      sessionStorage.removeItem("cz3-dashboard-return");
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: state.scrollY as number });
+        document.querySelector<HTMLAnchorElement>(`[data-call-id="${state.callId}"] .cz-event-title`)?.focus({ preventScroll: true });
+      });
+    } catch {}
+  }, [query]);
 
-  useEffect(() => setPage(1), [status, verdict, narrative, chain]);
+  const rememberPosition = (callId: string) => {
+    try {
+      sessionStorage.setItem("cz3-dashboard-return", JSON.stringify({
+        url: `${window.location.pathname}${window.location.search}`,
+        scrollY: window.scrollY,
+        callId,
+      }));
+    } catch {}
+  };
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const statsRecords = filters.statsHistorical ? filtered : filtered.filter((record) => !record.call.isHistorical);
+  const stats = computeStats(statsRecords);
+  const resolved = statsRecords.filter((record) => record.outcome && record.outcome.verdict !== "unresolved").length;
+  const historicalExcluded = filters.statsHistorical ? 0 : filtered.length - statsRecords.length;
+  const verdictCount = (verdict: string) => statsRecords.filter((record) => record.outcome?.verdict === verdict).length;
+  const mistakeCounts = statsRecords.reduce<Record<string, number>>((counts, record) => {
+    const type = record.outcome?.mistakeType;
+    if (type) counts[type] = (counts[type] ?? 0) + 1;
+    return counts;
+  }, {});
 
-  const sel =
-    "rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs text-heading outline-none transition-colors focus:border-accent";
-  const labels = disclosureLabelsOf(tr);
+  const statusTabs = [
+    ["all", tr.all],
+    ["open", tr["status.open"]],
+    ["expired", tr["status.expired"]],
+    ["closed", tr["status.closed"]],
+  ] as const;
 
   return (
-    <div>
-      {/* 筛选行 */}
-      <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-        <Filter label={tr.filterStatus} value={status} onChange={(v) => setStatus(v as never)} options={[
-          ["all", tr.all],
-          ["open", tr["status.open"]],
-          ["closed", tr["status.closed"]],
-          ["expired", tr["status.expired"]],
-        ]} sel={sel} />
-        <Filter label={tr.filterVerdict} value={verdict} onChange={setVerdict} options={[
-          ["all", tr.all],
-          ["correct", tr["verdict.correct"]],
-          ["partly", tr["verdict.partly"]],
-          ["wrong", tr["verdict.wrong"]],
-          ["unresolved", tr["verdict.unresolved"]],
-        ]} sel={sel} />
-        <Filter label={tr.filterNarrative} value={narrative} onChange={setNarrative} options={[
-          ["all", tr.all],
-          ...narrativeTypes.map((n): [string, string] => [n, ntLabel(n, tr)]),
-        ]} sel={sel} />
-        <Filter label={tr.filterChain} value={chain} onChange={setChain} options={[
-          ["all", tr.all],
-          ...chains.map((c) => [c, c] as [string, string]),
-        ]} sel={sel} />
-        {(status !== "all" || verdict !== "all" || narrative !== "all" || chain !== "all") && (
-          <button
-            type="button"
-            onClick={() => { setStatus("all"); setVerdict("all"); setNarrative("all"); setChain("all"); }}
-            className="text-accent-deep underline-offset-2 hover:underline dark:text-accent-deep-mint"
-          >
-            {tr.clear}
-          </button>
-        )}
+    <div className="cz-dashboard-client">
+      <div className="cz-dashboard-toolbar">
+        <div className="cz-status-tabs" role="navigation" aria-label={tr.filterStatus}>
+          {statusTabs.map(([value, label]) => {
+            const next = { ...filters, status: value, verdict: value === "closed" ? filters.verdict : [], page: 1 };
+            return (
+              <Link key={value} href={`${pathname}${dashboardSearch(next)}`} className={filters.status === value ? "active" : ""} aria-current={filters.status === value ? "page" : undefined} scroll={false}>
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+        <button type="button" className="cz-mobile-filter-button" onClick={() => setMobileFiltersOpen(true)}>
+          {locale === "zh" ? "筛选与排序" : "Filters & sort"}
+        </button>
       </div>
 
-      {/* 记录列表 */}
+      <div className="cz-desktop-filters">
+        <FilterControls filters={filters} onChange={(patch) => navigate(patch)} chains={chains} narratives={narratives} tr={tr} locale={locale} idPrefix="desktop" />
+      </div>
+
+      <div className="cz-result-heading">
+        <h2>{locale === "zh" ? `${filtered.length} 条研究记录` : `${filtered.length} research entries`}</h2>
+        {(query.length > 0) && <button type="button" onClick={() => router.push(pathname, { scroll: false })}>{tr.clear}</button>}
+      </div>
+
       {pageItems.length === 0 ? (
-        <p className="mt-10 py-12 text-center text-sm text-muted">{tr.empty}</p>
+        <div className="cz-empty-results">
+          <p>{tr.empty}</p>
+          <button type="button" onClick={() => router.push(pathname, { scroll: false })}>{tr.clear}</button>
+        </div>
       ) : (
-        <div className="mt-5 space-y-3">
-          {pageItems.map((r) => (
-            <CallRow key={r.call.id} record={r} locale={locale} tr={tr} labels={labels} price={prices[r.call.contractAddress]} />
+        <div className="cz-dashboard-events">
+          {pageItems.map((record) => (
+            <ResearchEventRow key={record.call.id} record={record} locale={locale} price={prices[record.call.contractAddress] as ResearchPrice | undefined} onNavigate={rememberPosition} />
           ))}
         </div>
       )}
 
-      {/* 分页 */}
       {totalPages > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-4 text-sm">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-            className="rounded-full border border-line bg-card px-4 py-1.5 text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-40 dark:hover:text-accent-deep-mint"
-          >
-            {tr.prev}
-          </button>
-          <span className="text-xs tabular-nums text-muted">{tr.page.replace("{n}", String(page)).replace("{t}", String(totalPages))}</span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-            className="rounded-full border border-line bg-card px-4 py-1.5 text-muted transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-40 dark:hover:text-accent-deep-mint"
-          >
-            {tr.next}
-          </button>
+        <nav className="cz-pagination" aria-label={locale === "zh" ? "分页" : "Pagination"}>
+          <button type="button" disabled={safePage <= 1} onClick={() => navigate({ page: safePage - 1 }, { preservePage: true })}>{tr.prev}</button>
+          <span className="cz-mono">{tr.page.replace("{n}", String(safePage)).replace("{t}", String(totalPages))}</span>
+          <button type="button" disabled={safePage >= totalPages} onClick={() => navigate({ page: safePage + 1 }, { preservePage: true })}>{tr.next}</button>
+        </nav>
+      )}
+
+      <details className="cz-stats">
+        <summary>{locale === "zh" ? "复盘统计" : "Post-mortem statistics"}<span>{locale === "zh" ? "当前筛选样本" : "Current filter sample"}</span></summary>
+        <div className="cz-stats-body">
+          <label className="cz-stats-history">
+            <input type="checkbox" checked={filters.statsHistorical} onChange={(event) => navigate({ statsHistorical: event.target.checked }, { preservePage: true })} />
+            {locale === "zh" ? "统计中纳入历史补录" : "Include historical entries in statistics"}
+          </label>
+          <p className="cz-stats-sample">
+            {locale === "zh"
+              ? `当前样本 n=${statsRecords.length}${historicalExcluded > 0 ? `，已排除 ${historicalExcluded} 条历史补录` : ""}。`
+              : `Current sample n=${statsRecords.length}${historicalExcluded > 0 ? `; ${historicalExcluded} historical entries excluded` : ""}.`}
+          </p>
+          <div className="cz-stats-grid">
+            <Stat label={tr.statTotal} value={stats.total} />
+            <Stat label={tr.statOpen} value={stats.open} />
+            <Stat label={tr.statExpired} value={stats.expired} />
+            <Stat label={tr.statClosed} value={stats.closed} />
+            <Stat label={tr["verdict.correct"]} value={verdictCount("correct")} />
+            <Stat label={tr["verdict.partly"]} value={verdictCount("partly")} />
+            <Stat label={tr["verdict.wrong"]} value={verdictCount("wrong")} />
+            <Stat label={tr["verdict.unresolved"]} value={verdictCount("unresolved")} />
+          </div>
+          {resolved >= 5 ? (
+            <div className="cz-stats-derived">
+              <span>{tr.statWinRate}: <strong>{stats.winRate === null ? "—" : `${stats.winRate}%`}</strong> (n={resolved})</span>
+              <span>{tr.statMedianReturn}: <strong>{stats.medianReturn === null ? "—" : `${stats.medianReturn >= 0 ? "+" : ""}${stats.medianReturn}%`}</strong> (n={statsRecords.filter((record) => record.outcome && Number.isFinite(record.outcome.returnAtClose)).length})</span>
+            </div>
+          ) : (
+            <p className="cz-stats-small">{resolved === 0 ? (locale === "zh" ? "暂无已判定样本" : "No decided outcomes") : `${tr.smallSample} (n=${resolved})`}</p>
+          )}
+          {Object.keys(mistakeCounts).length > 0 && (
+            <div className="cz-mistakes">
+              <h3>{locale === "zh" ? "误判类型" : "Mistake types"}</h3>
+              {Object.entries(mistakeCounts).map(([type, count]) => <span key={type}>{type} · {count}</span>)}
+            </div>
+          )}
+          <p className="cz-stats-note">{locale === "zh" ? "价格变化、方向判断与个人实际盈亏分列；未决记录不进入命中率分母。" : "Price change, directional correctness and personal P&L are separate; unresolved outcomes are excluded from the hit-rate denominator."}</p>
         </div>
+      </details>
+
+      {mobileFiltersOpen && (
+        <MobileFilters records={records} initial={filters} chains={chains} narratives={narratives} tr={tr} locale={locale} onClose={() => setMobileFiltersOpen(false)} onApply={(next) => {
+          navigate({ ...next, page: 1 });
+          setMobileFiltersOpen(false);
+        }} />
       )}
     </div>
   );
 }
 
-function Filter({
-  label, value, onChange, options, sel,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: [string, string][];
-  sel: string;
-}) {
-  return (
-    <label className="flex items-center gap-1.5">
-      <span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={sel}>
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>{l}</option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-function fmtPct(v: number) {
-  return `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
-}
-
-/* ---------- 单行 ---------- */
-
-function CallRow({
-  record, locale, tr, labels, price,
-}: {
-  record: CallRecord;
-  locale: Locale;
+function FilterControls({ filters, onChange, chains, narratives, tr, locale, idPrefix }: {
+  filters: DashboardFilters;
+  onChange: (patch: FilterPatch) => void;
+  chains: string[];
+  narratives: string[];
   tr: Tr;
-  labels: DisclosureLabels;
-  price?: { priceUsd: number; mcap: number; change24h: number; imageUrl?: string };
+  locale: Locale;
+  idPrefix: string;
 }) {
-  const { call, outcome } = record;
-  const st = statusOf(record);
-  const curMcap = outcome ? outcome.mcapAtClose : (price?.mcap ?? null);
-  const perf = outcome
-    ? outcome.returnAtClose
-    : price?.priceUsd
-      ? (price.priceUsd / call.priceAtCall - 1) * 100
-      : null;
-
   return (
-    <Link
-      href={`/${locale}/token/${safeTokenSlug(call.symbol)}`}
-      className="group block rounded-[14px_18px_12px_20px] border-[1.5px] border-dashed border-[#2a2230] bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-solid hover:border-[#ff5b3a] hover:shadow-[5px_7px_0_rgba(92,42,82,.12)]"
-    >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-        {/* 币种 */}
-        <div className="flex min-w-[180px] flex-1 items-center gap-2.5">
-          <CoinAvatar
-            imageUrl={price?.imageUrl}
-            symbol={call.symbol}
-            hue={avatarHue(call.contractAddress)}
-            size={36}
-          />
-          <div className="min-w-0">
-            <div className="truncate text-sm font-semibold text-heading">{call.tokenName}</div>
-            <div className="truncate text-xs text-muted">
-              <span className="font-mono uppercase">{call.symbol}</span>
-              <span aria-hidden="true"> · </span>
-              <span className="rounded-full border border-line px-1.5 py-px font-mono text-[11px]">{call.chain}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* 判断时间 + stance */}
-        <div className="w-[130px]">
-          <div className="text-[11px] tracking-wide text-muted">{tr.calledAt}</div>
-          <div className="mt-0.5 text-xs tabular-nums text-heading">{fmtCalledAt(call.calledAt)}</div>
-          <span className={`mt-1 inline-block rounded-full border px-2 py-px text-[11px] font-semibold ${STANCE_BADGE[call.stance]}`}>
-            {stanceLabel(call.stance, tr)}
-          </span>
-        </div>
-
-        {/* 市值变化 + 表现 */}
-        <div className="w-[170px]">
-          <div className="text-[11px] tracking-wide text-muted">{tr.mcapJourney}</div>
-          <div className="mt-0.5 text-xs tabular-nums text-heading">
-            {formatMcap(call.mcapAtCall)}<span aria-hidden="true"> → </span>
-            {curMcap ? formatMcap(curMcap) : "—"}
-          </div>
-          {perf !== null && (
-            <div className={`mt-0.5 text-xs font-semibold tabular-nums ${perf >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
-              {tr.performance} {fmtPct(perf)}
-            </div>
-          )}
-          {/* 利益披露：持仓收益（成本价 → 现价），仅真实持仓中显示 */}
-          {!outcome &&
-            call.disclosure.position === "holding" &&
-            (call.disclosure.entryPrice ?? 0) > 0 &&
-            price?.priceUsd &&
-            (() => {
-              const pnl = (price.priceUsd / (call.disclosure.entryPrice as number) - 1) * 100;
-              return (
-                <div
-                  className={`mt-0.5 text-xs font-semibold tabular-nums ${pnl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
-                  title={`${tr.positionPnl} · 成本 ${formatPrice(call.disclosure.entryPrice as number)}`}
-                >
-                  {tr.positionPnl} {fmtPct(pnl)}
-                </div>
-              );
-            })()}
-        </div>
-
-        {/* verdict / status */}
-        <div className="w-[110px]">
-          {outcome ? (
-            <span className={`inline-block rounded-full border px-2.5 py-1 text-[11px] font-bold ${VERDICT_BADGE[outcome.verdict]}`}>
-              {verdictLabel(outcome.verdict, tr)}
-            </span>
-          ) : (
-            <span className={`inline-block rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold text-muted ${st === "expired" ? "border-amber-500/40 text-amber-600 dark:text-amber-400" : ""}`}>
-              {st === "expired" ? tr["status.expired"] : tr["status.open"]}
-            </span>
-          )}
-          {record.call.isHistorical && (
-            <span className="mt-1 block text-[11px] text-muted">⚑ {tr.historical}</span>
-          )}
-        </div>
-
-        {/* 披露标签（始终可见） */}
-        <div className="flex w-[150px] flex-wrap gap-1">
-          <DisclosureBadges record={record} labels={labels} />
-        </div>
-      </div>
-    </Link>
+    <div className="cz-filter-controls">
+      <MultiFilter id={`${idPrefix}-chain`} label={tr.filterChain} values={filters.chain} options={chains.map((value) => [value, value])} onChange={(chain) => onChange({ chain })} />
+      <MultiFilter id={`${idPrefix}-stance`} label={locale === "zh" ? "立场" : "Stance"} values={filters.stance} options={STANCES.map((value) => [value, stanceLabel(value, tr)])} onChange={(stance) => onChange({ stance })} />
+      <MultiFilter id={`${idPrefix}-narrative`} label={tr.filterNarrative} values={filters.narrative} options={narratives.map((value) => [value, ntLabel(value, tr)])} onChange={(narrative) => onChange({ narrative })} />
+      <MultiFilter id={`${idPrefix}-verdict`} label={tr.filterVerdict} values={filters.verdict} options={VERDICTS.map((value) => [value, verdictLabel(value, tr)])} onChange={(verdict) => onChange({ verdict })} />
+      <label className="cz-select-filter">
+        <span>{locale === "zh" ? "补录" : "History"}</span>
+        <select value={filters.history} onChange={(event) => onChange({ history: event.target.value as DashboardFilters["history"] })}>
+          <option value="all">{tr.all}</option>
+          <option value="exclude">{locale === "zh" ? "排除补录" : "Exclude historical"}</option>
+          <option value="only">{locale === "zh" ? "仅看补录" : "Historical only"}</option>
+        </select>
+      </label>
+      <label className="cz-select-filter">
+        <span>{locale === "zh" ? "排序" : "Sort"}</span>
+        <select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value as DashboardFilters["sort"] })}>
+          <option value="activity">{locale === "zh" ? "最近活动" : "Latest activity"}</option>
+          <option value="called">{locale === "zh" ? "首次记录" : "First recorded"}</option>
+        </select>
+      </label>
+    </div>
   );
 }
 
-export function DisclosureBadges({ record, labels }: { record: CallRecord; labels: DisclosureLabels }) {
-  const d = record.call.disclosure;
-  const base = "rounded-full border px-2 py-px text-[11px] font-medium ";
-  const posText =
-    d.position === "holding"
-      ? labels.holding
-      : d.position === "sold"
-        ? labels.sold
-        : d.position === "none"
-          ? labels.none
-          : labels.unknown;
+function MultiFilter({ id, label, values, options, onChange }: {
+  id: string;
+  label: string;
+  values: string[];
+  options: [string, string][];
+  onChange: (values: string[]) => void;
+}) {
+  return (
+    <details className="cz-multi-filter">
+      <summary>{label}{values.length > 0 && <span>{values.length}</span>}</summary>
+      <fieldset>
+        <legend className="sr-only">{label}</legend>
+        {options.map(([value, text]) => (
+          <label key={value} htmlFor={`${id}-${value}`}>
+            <input id={`${id}-${value}`} type="checkbox" checked={values.includes(value)} onChange={(event) => onChange(event.target.checked ? [...values, value] : values.filter((item) => item !== value))} />
+            {text}
+          </label>
+        ))}
+      </fieldset>
+    </details>
+  );
+}
+
+function MobileFilters({ records, initial, chains, narratives, tr, locale, onClose, onApply }: {
+  records: CallRecord[];
+  initial: DashboardFilters;
+  chains: string[];
+  narratives: string[];
+  tr: Tr;
+  locale: Locale;
+  onClose: () => void;
+  onApply: (filters: DashboardFilters) => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const count = applyDashboardFilters(records, draft).length;
+
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
   return (
     <>
-      <span className={base + (d.position === "holding"
-        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-        : "border-line text-muted")}>
-        {posText}
-      </span>
-      {d.sponsored && (
-        <span className={base + "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"}>
-          {labels.sponsored}
-        </span>
-      )}
-      {d.referral && (
-        <span className={base + "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"}>
-          {labels.referral}
-        </span>
-      )}
+      <button type="button" className="cz-filter-backdrop" aria-label={locale === "zh" ? "取消筛选" : "Cancel filters"} onClick={onClose} />
+      <section className="cz-mobile-filter-panel" role="dialog" aria-modal="true" aria-labelledby="mobile-filter-title">
+        <header>
+          <h2 id="mobile-filter-title">{locale === "zh" ? "筛选与排序" : "Filters & sort"}</h2>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={locale === "zh" ? "关闭" : "Close"}>×</button>
+        </header>
+        <div className="cz-mobile-filter-scroll">
+          <label className="cz-select-filter">
+            <span>{tr.filterStatus}</span>
+            <select value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as DashboardFilters["status"], verdict: event.target.value === "closed" ? draft.verdict : [] })}>
+              <option value="all">{tr.all}</option>
+              <option value="open">{tr["status.open"]}</option>
+              <option value="expired">{tr["status.expired"]}</option>
+              <option value="closed">{tr["status.closed"]}</option>
+            </select>
+          </label>
+          <FilterControls filters={draft} onChange={(patch) => setDraft({ ...draft, ...patch })} chains={chains} narratives={narratives} tr={tr} locale={locale} idPrefix="mobile" />
+        </div>
+        <footer>
+          <button type="button" onClick={() => setDraft(DEFAULT_DASHBOARD_FILTERS)}>{tr.clear}</button>
+          <button type="button" className="primary" onClick={() => onApply(draft)}>{locale === "zh" ? `查看 ${count} 条` : `View ${count} entries`}</button>
+        </footer>
+      </section>
     </>
   );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return <div><span>{label}</span><strong className="cz-mono">{value}</strong></div>;
 }

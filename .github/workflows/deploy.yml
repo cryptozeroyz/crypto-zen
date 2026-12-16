@@ -27,7 +27,9 @@ jobs:
           npm ci
           npm run build
           rm -rf .next/standalone/.next/cache
-          cp -r .next/static .next/standalone/.next/static
+          mkdir -p .next/standalone/.next/static .next/standalone/public
+          cp -r .next/static/. .next/standalone/.next/static/
+          cp -r public/. .next/standalone/public/
           # MemeRadar 运维脚本（cron 包装器 / 备份）随产物一起部署
           cp -r scripts .next/standalone/scripts
           # 预置封面/OG 图中文字体（VPS 访问 Google Fonts 不稳，避免运行时 500）

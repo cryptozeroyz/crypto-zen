@@ -63,8 +63,8 @@ export default function LocaleLayout({
       <div className="noise" aria-hidden="true" />
       <SkipLink label={t.nav.skipToContent} />
       <TopBar locale={locale} />
-      {/* pt-[60px] 为固定顶栏预留空间 */}
-      <main id="main-content" className="flex-1 pt-[60px]">
+      {/* pt-[64px] 为固定顶栏预留空间 */}
+      <main id="main-content" className="flex-1 pb-20 pt-16 md:pb-0">
         {children}
       </main>
       <Footer t={t} />

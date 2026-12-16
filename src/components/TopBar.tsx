@@ -1,207 +1,212 @@
 "use client";
 
-/**
- * TopBar.tsx —— 全局顶栏（手绘风外壳，替代原右侧深紫轨道）
- * 左：头像 Logo + 站名；中：导航（悬停珊瑚橙下划线滑入，当前页常亮）；
- * 右：语言切换 / 主题切换 / X / Telegram；窄屏收进珊瑚橙汉堡下拉菜单。
- * 滚动时顶栏加投影（scrolled 类），菜单支持 Esc 与路由变化自动关闭。
- */
-
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
 import ThemeToggle from "@/components/ThemeToggle";
 
-const ITEMS = [
-  { zh: "首页", en: "Home", href: "" },
-  { zh: "投研日志", en: "Journal", href: "/dashboard" },
+const PRIMARY = [
+  { zh: "研究日志", en: "Journal", href: "/dashboard" },
   { zh: "叙事雷达", en: "Radar", href: "/radar" },
-  { zh: "文章", en: "Writing", href: "/writing" },
-  { zh: "方程式新闻", en: "News", href: "/news" },
-  { zh: "推荐", en: "Resources", href: "/resources" },
-  { zh: "好运签", en: "Alpha", href: "/alpha" },
-  { zh: "关于", en: "About", href: "/about" },
+  { zh: "研究文章", en: "Writing", href: "/writing" },
+  { zh: "关于我", en: "About", href: "/about" },
 ] as const;
 
-/** 判断导航项是否当前页：href 为空=首页；否则前缀匹配 */
-function isActive(pathname: string, locale: Locale, href: string) {
+const MORE = [
+  { zh: "方程式新闻", en: "News", href: "/news" },
+  { zh: "雷达简报", en: "Radar briefs", href: "/radar/briefs" },
+  { zh: "主题索引", en: "Topics", href: "/topics" },
+  { zh: "资源推荐", en: "Resources", href: "/resources" },
+  { zh: "每日好运签", en: "Daily Zen", href: "/alpha" },
+] as const;
+
+function activePath(pathname: string, locale: Locale, href: string) {
   const base = `/${locale}${href}`;
-  if (href === "") return pathname === `/${locale}`;
   return pathname === base || pathname.startsWith(`${base}/`);
 }
 
 export default function TopBar({ locale }: { locale: Locale }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const t = getDictionary(locale);
 
-  /* 路由变化关闭菜单 */
-  useEffect(() => setOpen(false), [pathname]);
-
-  /* Esc 关闭菜单 */
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+    setMenuOpen(false);
+    setMoreOpen(false);
+  }, [pathname]);
 
-  /* 滚动超过 10px 加投影（rAF 节流） */
   useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 10);
-        ticking = false;
-      });
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    menuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMoreOpen(false);
+        moreRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+      }
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!moreRef.current?.contains(event.target as Node)) setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, [moreOpen]);
+
+  const other = locale === "zh" ? "en" : "zh";
+  const rest = (pathname.startsWith(`/${locale}`) ? pathname.slice(locale.length + 1) : pathname) || "/";
+  const switchPath = `/${other}${rest}`;
+  const switchLocale = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    try {
+      document.cookie = `cz_locale=${other};path=/;max-age=31536000`;
+    } catch {}
+    window.location.assign(`${switchPath}${window.location.search}${window.location.hash}`);
+  };
+
+  const showBottom =
+    pathname === `/${locale}` ||
+    pathname === `/${locale}/dashboard` ||
+    pathname === `/${locale}/radar` ||
+    pathname === `/${locale}/writing`;
 
   return (
     <>
-      <header className={`topbar${scrolled ? " scrolled" : ""}`}>
-        <div className="tb-in">
-          {/* 左：Logo */}
-          <Link href={`/${locale}`} className="tb-brand" aria-label="CryptoZen home">
-            <Image
-              src="/avatar.png"
-              alt="CryptoZen"
-              width={34}
-              height={34}
-              className="tb-ava"
-              priority
-            />
-            <span className="tb-word">CryptoZen</span>
+      <header className="cz-header">
+        <div className="cz-header-in">
+          <Link href={`/${locale}`} className="cz-brand" aria-label={t.nav.homeAria}>
+            <Image src="/avatar.png" alt="" width={36} height={36} className="cz-brand-avatar" priority />
+            <span>
+              <strong>CryptoZen</strong>
+              <small>@0CryptoZero</small>
+            </span>
           </Link>
 
-          {/* 中：桌面导航 */}
-          <nav className="tb-nav" aria-label="主导航">
-            {ITEMS.map((it) => (
+          <nav className="cz-primary" aria-label={locale === "zh" ? "主导航" : "Main navigation"}>
+            {PRIMARY.map((item) => (
               <Link
-                key={it.href || "home"}
-                href={`/${locale}${it.href}`}
-                className={isActive(pathname, locale, it.href) ? "on" : ""}
+                key={item.href}
+                href={`/${locale}${item.href}`}
+                className={activePath(pathname, locale, item.href) ? "active" : ""}
+                aria-current={activePath(pathname, locale, item.href) ? "page" : undefined}
               >
-                {locale === "zh" ? it.zh : it.en}
+                {item[locale]}
               </Link>
             ))}
           </nav>
 
-          {/* 右：工具区 */}
-          <div className="tb-tools">
-            <LangToggle locale={locale} />
-            <ThemeToggleMini locale={locale} />
-            <a
-              href={siteConfig.social.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="X"
-              className="tb-ico"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.9 2.1h3.7l-8.1 9.3 9.5 12.5h-7.5l-5.9-7.7-6.7 7.7H.2l8.7-9.9L0 2.1h7.7l5.3 7 5.9-7z" />
-              </svg>
+          <div className="cz-tools">
+            <Link className="cz-tool-link cz-desktop-tool" href={`/${locale}/bookmarks`}>
+              {locale === "zh" ? "收藏" : "Saved"}
+            </Link>
+            <div className="cz-more cz-desktop-tool" ref={moreRef}>
+              <button type="button" onClick={() => setMoreOpen((value) => !value)} aria-expanded={moreOpen} aria-haspopup="menu">
+                {locale === "zh" ? "更多" : "More"} <span aria-hidden="true">⌄</span>
+              </button>
+              {moreOpen && (
+                <div className="cz-more-menu" role="menu">
+                  {MORE.map((item) => (
+                    <Link key={item.href} href={`/${locale}${item.href}`} role="menuitem">
+                      {item[locale]}
+                    </Link>
+                  ))}
+                  <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" role="menuitem">X ↗</a>
+                  <a href={siteConfig.social.telegram} target="_blank" rel="noopener noreferrer" role="menuitem">Telegram ↗</a>
+                </div>
+              )}
+            </div>
+            <a className="cz-lang cz-desktop-tool" href={switchPath} onClick={switchLocale} aria-label={t.nav.switchLang}>
+              {locale === "zh" ? "EN" : "中"}
             </a>
-            <a
-              href={siteConfig.social.telegram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Telegram"
-              className="tb-ico"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M21.9 4.6L2.7 11.8c-.9.3-.9 1.6.1 1.9l4.8 1.5 1.9 5.7c.3.8 1.2 1 1.8.4l2.6-2.5 4.9 3.6c.7.4 1.6.1 1.8-.7l3.2-15.3c.2-.9-.6-1.6-1.5-1.3z" />
-              </svg>
-            </a>
-            {/* 窄屏汉堡 */}
+            <span className="cz-desktop-tool"><ThemeToggle labels={t.theme} /></span>
             <button
-              className="tb-burger"
-              aria-label="菜单"
-              aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
+              ref={menuButtonRef}
+              type="button"
+              className="cz-menu-button"
+              aria-label={menuOpen ? (locale === "zh" ? "关闭菜单" : "Close menu") : t.nav.menu}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-site-menu"
+              onClick={() => setMenuOpen((value) => !value)}
             >
-              <i />
-              <i />
-              <i />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* 遮罩 + 下拉菜单 */}
-      <div
-        className={`tb-mask ${open ? "show" : ""}`}
-        onClick={() => setOpen(false)}
-        aria-hidden="true"
-      />
-      <nav className={`tb-menu ${open ? "open" : ""}`} aria-hidden={!open} aria-label="移动端导航">
-        {ITEMS.map((it, i) => (
-          <Link
-            key={it.href || "home"}
-            href={`/${locale}${it.href}`}
-            style={{ "--d": `${0.06 + i * 0.05}s` } as React.CSSProperties}
-            tabIndex={open ? 0 : -1}
-          >
-            {locale === "zh" ? it.zh : it.en}
-            <span className="en">{locale === "zh" ? it.en : it.zh}</span>
+      {menuOpen && <button className="cz-menu-mask" aria-label={locale === "zh" ? "关闭菜单" : "Close menu"} onClick={() => setMenuOpen(false)} />}
+      <nav
+        ref={menuRef}
+        id="mobile-site-menu"
+        className={`cz-mobile-menu${menuOpen ? " open" : ""}`}
+        aria-hidden={!menuOpen}
+        aria-label={locale === "zh" ? "移动端导航" : "Mobile navigation"}
+      >
+        <div className="cz-mobile-menu-inner">
+          {[...PRIMARY, ...MORE].map((item) => (
+            <Link key={item.href} href={`/${locale}${item.href}`} tabIndex={menuOpen ? 0 : -1}>
+              <span>{item[locale]}</span>
+              <small>{item[other]}</small>
+            </Link>
+          ))}
+          <Link href={`/${locale}/bookmarks`} tabIndex={menuOpen ? 0 : -1}>
+            <span>{locale === "zh" ? "我的收藏" : "Saved articles"}</span>
+            <small>{locale === "zh" ? "Saved" : "收藏"}</small>
           </Link>
-        ))}
-        {/* 窄屏社交入口（顶栏图标在小屏隐藏，收进菜单底部） */}
-        <div className="tb-menu-soc">
-          <a
-            href={siteConfig.social.twitter}
-            target="_blank"
-            rel="noopener noreferrer"
-            tabIndex={open ? 0 : -1}
-          >
-            X (Twitter) ↗
-          </a>
-          <a
-            href={siteConfig.social.telegram}
-            target="_blank"
-            rel="noopener noreferrer"
-            tabIndex={open ? 0 : -1}
-          >
-            Telegram ↗
-          </a>
+          <div className="cz-mobile-settings">
+            <a href={switchPath} onClick={switchLocale} tabIndex={menuOpen ? 0 : -1}>
+              {locale === "zh" ? "English" : "中文"}
+            </a>
+            <ThemeToggle labels={t.theme} />
+          </div>
+          <div className="cz-mobile-social">
+            <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" tabIndex={menuOpen ? 0 : -1}>X ↗</a>
+            <a href={siteConfig.social.telegram} target="_blank" rel="noopener noreferrer" tabIndex={menuOpen ? 0 : -1}>Telegram ↗</a>
+          </div>
         </div>
       </nav>
+
+      {showBottom && (
+        <nav className="cz-bottom-nav" aria-label={locale === "zh" ? "快捷导航" : "Quick navigation"}>
+          {[{ zh: "首页", en: "Home", href: "" }, ...PRIMARY.slice(0, 3)].map((item) => {
+            const active = item.href === "" ? pathname === `/${locale}` : activePath(pathname, locale, item.href);
+            return (
+              <Link key={item.href || "home"} href={`/${locale}${item.href}`} className={active ? "active" : ""} aria-current={active ? "page" : undefined}>
+                {item[locale]}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </>
   );
-}
-
-function LangToggle({ locale }: { locale: Locale }) {
-  const pathname = usePathname();
-  const other = locale === "zh" ? "en" : "zh";
-  const rest =
-    (pathname.startsWith(`/${locale}`) ? pathname.slice(locale.length + 1) : pathname) || "/";
-  const switchPath = `/${other}${rest}`;
-  return (
-    <a
-      href={switchPath}
-      onClick={() => {
-        try {
-          document.cookie = `cz_locale=${other};path=/;max-age=31536000`;
-        } catch {}
-      }}
-      className="tb-lang"
-      aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
-    >
-      {locale === "zh" ? "EN" : "中"}
-    </a>
-  );
-}
-
-function ThemeToggleMini({ locale }: { locale: Locale }) {
-  const t = getDictionary(locale).theme;
-  return <ThemeToggle labels={t} />;
 }

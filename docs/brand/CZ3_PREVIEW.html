@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CryptoZen · Memecoin 研究手记</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#faf9f5;--ink:#272330;--soft:#716d75;--line:#dedbd7;--brand:#562844;--accent:#b54122;--panel:#fffefa;--wash:#f1eee8;--green:#14775d;--pink:#f5e8e1;--mint:#e2f1e9;--orange:#f06539}
+body.dark{--paper:#1b1921;--ink:#f5f1ea;--soft:#b6b0bd;--line:#403943;--brand:#ecc1d7;--accent:#ff9872;--panel:#24212b;--wash:#312e38;--green:#79deb6;--mint:#1d4139;--pink:#4b302b;color-scheme:dark}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+button,input,a{color:inherit;font:inherit;text-decoration:none}
+button,input{background:none;border:0;padding:0}
+button,a,summary{cursor:pointer}
+button:hover,a:hover,summary:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main,header,footer{width:min(1180px,91%);margin:auto}
+header,nav,.tools,.stats,.flex,.meta,.bar,.line,.chips{display:flex;align-items:center}
+header{height:78px;gap:64px}
+.word{font:bold 31px Georgia;letter-spacing:-1.6px;display:flex;gap:12px;align-items:center}
+.seal{width:34px;height:34px;border:5px solid var(--ink);border-right:2px solid var(--ink);border-top-color:transparent;border-radius:53% 47% 51% 49%;transform:rotate(38deg);position:relative}
+.seal:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--orange);top:-6px;left:10px}
+nav{gap:32px;height:100%;font-size:14px}
+nav a,nav button{height:100%;display:grid;place-items:center;position:relative;white-space:nowrap}
+nav a:first-child{font-weight:700}
+nav a:first-child:after{content:"";position:absolute;bottom:14px;width:21px;height:3px;background:var(--orange)}
+.tools{margin-left:auto;gap:16px}
+.tools button{height:40px;display:flex;align-items:center;justify-content:center;gap:10px}
+#search{border:1px solid var(--line);padding:0 12px;border-radius:8px;color:var(--soft);font-size:13px}
+kbd{font:12px monospace;border:1px solid var(--line);padding:0 5px;border-radius:4px}
+.lens{width:14px;height:14px;border:1.8px solid currentColor;border-radius:50%;position:relative;margin-right:3px}
+.lens:after{content:"";width:7px;height:2px;position:absolute;right:-5px;bottom:-2px;transform:rotate(45deg);background:currentColor}
+#mode{width:34px;font:25px Georgia}
+.hero{position:relative;border-block:1px solid var(--line);isolation:isolate;overflow:hidden}
+.hero canvas{position:absolute;right:0;bottom:0;width:61%;height:100%;image-rendering:pixelated;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 28%)}
+#motion{position:absolute;right:3px;bottom:3px;width:44px;height:44px;display:grid;place-items:center;color:white}
+#motion span{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#211b32aa;border:1px solid #ffffff75;font:12px Arial}
+#motion:hover span,#motion:focus-visible span{background:#211b32}
+.copy{padding:43px 0 40px;width:56%}
+.eyebrow,.number,time,code,.rank,.score{font:13px/1.5 Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{letter-spacing:2px;font-size:12px;font-weight:bold;color:var(--accent)}
+.eyebrow:before{content:"";display:inline-block;width:27px;height:2px;background:var(--orange);vertical-align:middle;margin-right:11px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(34px,4vw,55px)/1.25 Georgia,"Songti SC",SimSun,serif;letter-spacing:-1.5px;margin:14px 0}
+h1 i{color:var(--orange);font-style:normal}
+.copy p{font-size:16px;color:var(--soft)}
+.stats{gap:25px;margin-top:24px;font-size:13px;color:var(--soft)}
+.stats b{font:600 21px Georgia;color:var(--ink);margin-right:6px}
+.stats span+span{border-left:1px solid var(--line);padding-left:23px}
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(330px,1fr);gap:50px;padding:34px 0}
+.flex{justify-content:space-between;gap:10px}
+h2{font-size:23px;letter-spacing:-.7px}
+h2 em{font:12px Consolas,monospace;color:var(--soft);letter-spacing:1.3px;margin-left:10px}
+h3{font-size:17px;margin:16px 0 5px}
+small,.meta,footer{font-size:13px;color:var(--soft)}
+.bar{gap:26px;border-bottom:1px solid var(--line);margin-top:9px}
+.bar button{font-size:14px;color:var(--soft);min-height:48px;border-bottom:2px solid transparent}
+.bar [aria-pressed=true]{border-color:var(--orange);color:var(--ink);font-weight:650}
+#original{accent-color:var(--accent);vertical-align:middle}
+#searchbox{margin-top:12px}
+#query{width:100%;border:1px solid var(--soft);border-radius:7px;padding:10px;background:var(--panel)}
+article{position:relative;border-bottom:1px solid var(--line);padding:23px 0 19px 56px;overflow-wrap:anywhere}
+.coin{position:absolute;left:0;top:23px;width:41px;height:41px;border-radius:50%;display:grid;place-items:center;background:#40354d;color:white;font:bold 20px Georgia}
+.coin.WEIGHTS{background:#24222b;letter-spacing:-3px;padding-right:3px;font:bold 21px Georgia}
+.coin.POIS{background:#d1907b;color:#321c31}.coin.CLAUDIA{background:#dbc4f6;color:#312144}.coin.LEAN{background:#c9dcd8;color:#122938}
+.chips,.meta{gap:10px;flex-wrap:wrap}
+.headline{font:700 20px Arial;letter-spacing:-.5px;text-align:left}
+time{margin-left:auto;color:var(--soft);font-size:12px}
+.label{font-size:12px;font-weight:550;color:var(--brand);background:var(--wash);padding:2px 8px;border-radius:5px}
+.up{color:var(--green);background:var(--mint)}.down{color:var(--accent);background:var(--pink)}
+article p{margin:8px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.8}
+.meta{font-size:12px}
+.meta button{margin-left:auto;font-size:13px;color:var(--brand);font-weight:600}
+.action,summary{color:var(--accent);font-size:14px;line-height:42px}
+.evidence{border-left:2px solid var(--orange);padding:4px 16px;margin:12px 0;white-space:pre-line;font-size:14px}
+aside section{padding:21px 23px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:22px}
+aside h2{font-size:19px;display:flex;align-items:center;gap:10px}
+.radar{width:20px;height:20px;border:1.6px solid var(--accent);border-radius:50%;position:relative;background:radial-gradient(circle,var(--accent) 1.5px,transparent 2px 4px,var(--accent) 4.5px 5px,transparent 5.5px)}
+.radar:after{content:"";background:var(--accent);position:absolute;left:50%;bottom:50%;height:12px;width:1.5px;transform-origin:bottom;transform:rotate(45deg)}
+.line{display:grid;grid-template-columns:24px 1fr 72px 37px;gap:9px;width:100%;text-align:left;min-height:49px;border-bottom:1px solid var(--line);font-size:14px}
+.line canvas{width:100%;height:29px}
+.rank{color:var(--soft)}.score{text-align:right;font-weight:bold;font-size:15px}
+.legend{font-size:12px;color:var(--soft);min-height:38px;margin-top:9px}
+.legend span:nth-child(3){text-align:center}
+aside .action{margin-top:8px;line-height:30px;font-size:13px}
+.review{background:var(--wash);border:0;position:relative}
+.review:after{content:"”";position:absolute;right:20px;top:-9px;font:bold 90px Georgia;color:var(--brand);opacity:.14}
+.review p{font:600 18px/1.7 Georgia,SimSun,serif;margin:12px 0}
+.review small{display:block;margin-top:14px}
+#writing{border-top:1px solid var(--ink);padding:24px 0}
+#writing a{display:block;padding:16px 0;border-bottom:1px solid var(--line);font-size:17px;font-weight:600}
+#writing small{display:block;font-weight:400}
+dialog{color:inherit;background:var(--panel);width:min(625px,95%);max-height:90dvh;border:1px solid var(--line);border-radius:12px;padding:0 24px 28px;overflow-wrap:anywhere}
+dialog::backdrop{background:#19131f75}
+dialog .flex{position:sticky;top:0;background:var(--panel);padding:14px 0;border-bottom:1px solid var(--line)}
+dialog p{white-space:pre-line}
+footer{border-top:1px solid var(--line);padding:26px 0}
+@media(max-width:1020px){header{gap:30px}nav{gap:18px}.grid{gap:25px}.tools{gap:6px}#search span:not(.lens),kbd{display:none}.copy p{max-width:380px}.hero canvas{width:55%}}
+@media(max-width:820px){.grid{grid-template-columns:1fr}header{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}nav{order:3;width:100%;height:48px;justify-content:space-between;gap:4px}nav a:first-child:after{bottom:0}.word{font-size:26px}.copy{width:100%;padding:24px 0 0}.copy p{font-size:14px}.hero canvas{position:relative;display:block;width:100%;height:auto;mask-image:linear-gradient(180deg,transparent,#000 15%);margin-top:-7px}.stats{margin-top:12px;gap:14px}.stats span+span{padding-left:13px}.grid{padding:22px 0}.bar{gap:18px}article{padding:18px 0}.coin{top:18px;width:33px;height:33px;font-size:16px}.chips{padding-left:43px;min-height:33px;gap:7px}.headline{font-size:17px}time{font-size:11px}.meta{gap:6px}.meta button{min-height:40px}h2 em{display:none}.intro{font-size:13px}aside section{padding:18px}.label{padding:2px 6px}h1{font-size:clamp(27px,7.8vw,39px)}.stats b{font-size:18px}#journal .flex small{font-size:12px}}
+@media(max-width:480px){.chips time{width:100%}.bar{justify-content:space-between;gap:4px}.bar button{font-size:13px}nav{font-size:13px}.stats{font-size:12px}.stats span+span{padding-left:10px}.eyebrow{font-size:11px}.meta button{margin-left:0}.meta{justify-content:space-between}}
+</style>
+<header id="top">
+<a class="word" href="#top"><span class="seal"></span>CryptoZen</a>
+<nav><a href="#top">首页</a><a href="#journal">研究日志</a><a href="#radar">叙事雷达</a><a href="#writing">文章</a><button id="about">关于我</button></nav>
+<div class="tools"><button id="search" aria-label="搜索研究"><span class="lens"></span><span>搜索研究</span><kbd>/</kbd></button><button id="mode" aria-label="切换深浅色">☾</button></div>
+</header>
+<main>
+<section class="hero">
+<div class="copy"><div class="eyebrow">CRYPTOZEN　/　独立研究</div>
+<h1>Memecoin 研究手记<i>.</i></h1>
+<p>我是 CryptoZen，记录链上叙事、个人判断和每一次复盘。</p>
+<div class="stats"><span><b>25</b>条判断</span><span><b>9</b>未复盘</span><span><b>16</b>已复盘</span></div></div>
+<canvas id="scene" width="360" height="144" role="img" aria-label="一只黑猫坐在松树下，望向远山和落日"></canvas>
+<button id="motion" aria-label="暂停风景动效"><span aria-hidden="true">Ⅱ</span></button>
+</section>
+<div class="grid">
+<section id="journal">
+<div class="flex"><h2>研究动态<em>RESEARCH LOG</em></h2><small><label><input type="checkbox" id="original"> 隐藏历史补录</label></small></div>
+<div id="searchbox" hidden><input type="search" id="query" placeholder="搜索币名、链或合约地址" aria-label="搜索币名、链或合约地址"><small id="count" aria-live="polite"></small></div>
+<div class="bar" id="filters"><button aria-pressed="true">全部动态</button><button aria-pressed="false">立场变化</button><button aria-pressed="false">已复盘</button><button aria-pressed="false">判断错误</button></div>
+<div id="feed"></div><button id="more" class="action">加载更多 ↓</button>
+</section>
+<aside>
+<section id="radar"><div class="flex"><h2><span class="radar"></span>叙事雷达</h2><small>演示数据</small></div>
+<div class="line legend"><span>#</span><span>叙事</span><span>24h 趋势</span><span>热度</span></div>
+<div id="trends"></div><button id="method" class="action">了解热度算法 ↗</button></section>
+<section class="review"><h2>我看错了什么</h2><small>SINGULARITY　·　2026.11.25</small>
+<p>“AI 互动叙事过多，社区已经审美疲劳了！”</p><button class="action" id="wrong">查看这次复盘 →</button></section>
+</aside></div>
+<section id="writing"><h2>研究文章<em>WRITING</em></h2><div id="posts"></div></section>
+</main>
+<footer>CryptoZen　/　@0CryptoZero　 ·　个人研究记录　 ·　2026.12.16 离线原型</footer>
+<dialog id="detail" aria-labelledby="name"><div class="flex"><h2 id="name"></h2><button id="close">关闭 ×</button></div><div id="body"></div></dialog>
+<script type="application/json" id="snapshot">[
+ {
+  "call": {
+   "symbol": "Huss",
+   "tokenName": "Huss",
+   "chain": "solana",
+   "contractAddress": "CUg7AzWL5p8imZVqqdjEPgRhUsXAkBMW5JxkSJ9fpump",
+   "thesis": "tiktok新梗，Huss Huss Huss",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-20T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-20T00:00",
+    "content": "现在得到交易量和持币量都不多，相对于其他代币，24h只有500K 只能博弈一下"
+   },
+   {
+    "at": "2026-11-20T00:00",
+    "content": "7月TikTok上出现Huss Valley模因：虚构一个混沌小镇，里面各种怪东西会不停追你，逼你只能“huss”（狂奔逃命）。类似Ohio/Folk Valley那种脑腐风格"
+   },
+   {
+    "at": "2026-11-20T21:01:00",
+    "content": "24h交易量达到了800K，虽然没有放量但尚可，买入大于卖出，净流入大约12K。持币地址增长20% 感觉可以过夜"
+   },
+   {
+    "at": "2026-11-24T06:36:00",
+    "content": "你有多久没有买tiktok梗了，7天，holder+100%"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-27T22:41:00",
+   "verdict": "correct",
+   "lessons": "判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n当时论点只有一句“tiktok新梗，Huss Huss Huss”，没有催化剂、风险、证伪条件和成功标准，判断依据极薄。实际走势从$0.000439涨到$0.0005961，收益率+35.79%，最高市值触及$1,100,000，说明梗叙事确实带动了资金。对在方向押对了TikTok梗的传播力；错在事前没有量化目标，无法判断何时该止盈，也没有止盈纪律。\n\n 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n过程记录里24h交易量从500K升到800K、买入大于卖出、净流入约12K、持币地址增长20%后继续+100%，这些是实际应验的正面信号。但材料中催化剂和风险均为“未填写”，证伪条件为“历史记录，未事前设定”，因此没有任何事前设定的条件被验证或触发。最低市值$475,000高于判断时$418,898，未出现深度回撤，但这只能事后确认，不能算事前风控生效。\n\n可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n下次遇到TikTok梗代币，在开仓时就必须写死三条数字：目标市值、止损市值、以及“持币地址增长停滞或24h净流入转负即离场”的量化证伪条件。本次过程记录仅4条且多条无价格，复盘粒度受限，规则要绑定可观测的链上指标而非感觉。",
+   "returnAtClose": 35.79
+  }
+ },
+ {
+  "call": {
+   "symbol": "DCTY",
+   "tokenName": "DacityCoin",
+   "chain": "solana",
+   "contractAddress": "9hjBLBrc7WZW2H8UQvBAvG5WiTZotXUv2Bdcn4f4pump",
+   "thesis": "这是一场典型的“游戏道具 → 社区复刻 → 精确 ticker 确认”叙事闭环。但当前市值已经高度依赖 GTA VI 热度、X 传播和持续关注，高波动、高投机，价格极易受情绪和热度影响。",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-19T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-19T00:00",
+    "content": "叙事已经从“预告片名字炒作”升级为“游戏内精确确认的正主”，这是市值能够快速抬升并维持在千万美元级别的关键。热度消退后可能出现 “sell the news”。"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-23T08:32:00",
+   "verdict": "wrong",
+   "lessons": "gta热度太多了，其实没必要盯着，要么快速结束，没有可以长期的标",
+   "returnAtClose": -87.3
+  }
+ },
+ {
+  "call": {
+   "symbol": "ANT",
+   "tokenName": "All Natural Tits",
+   "chain": "solana",
+   "contractAddress": "EadD2LMp6EbH9PrbXUFWcrZKMhoKVrZN1gpwRhH5pump",
+   "thesis": "纯名字驱动的早期情绪标，没有复杂故事，全靠传播和热度",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-18T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-18T00:00",
+    "content": "没有因为 anthropic上市而大幅炒作，短期标的结束关注"
+   },
+   {
+    "at": "2026-11-18T00:00",
+    "content": "当前榜一是 Cypsey，持有3.1%的筹码，一般他做榜一的代币都不会太高 这个叙事只是蹭了 anthropic 上市的热度，不应该作为长期持有的标的，短期博弈为主"
+   },
+   {
+    "at": "2026-11-18T00:00",
+    "content": "「26a1 AI 快速研报：ANT」 > ⚠️ 本文由 Grok（X 实时数据）+ DeepSeek 双模型基于公开信息自动生成（2026-11-18），叙事部分来自社区讨论、未经证实；非投资建议，请自行 DYOR。 # $ANT (All Natural Tits) 研报 > 数据快照时间：以提供数据为准｜链：Solana｜平台：PumpSwap ## 1. 项目概述 $ANT 是一个部署在 Solana 上、通过 PumpSwap 发射的 Memecoin，核心叙事直接取自代币名称本身的低俗/戏谑梗（\"All Natural Tits\"），属于典型的\"名称即叙事\"型 pump 类资产。发射背景与具体时间线暂无数据。当前市场定位为极小市值（约 32 万美元）、高换手、短线投机属性极强的高风险微盘 meme，24 小时涨幅 673% 显示处于短期爆发阶段，但缺乏可验证的长期叙事支撑。 ## 2. 叙事与 Meme 来源 - **叙事起源**：直接来源于代币名称的粗俗幽默/身体梗，属于 Solana pump 生态中常见的\"低俗直白命名\"流派，依赖名称的冲击力和传播性而非深层文化符号。是否有具体梗图、事件或人物原型：暂无数据。 - **与当前热门叙事的契合度**：低。该叙事不依附于任何当前主流 meme 赛道（如 AI、政治、动物、名人币等），属于独立自造梗，缺乏外部叙事借力。 - **叙事强度与可持续性**：弱至中等偏低。此类\"名称梗\"币的传播窗口通常极短，靠早期猎奇流量驱动，一旦热度消退缺乏二次叙事接力。可持续性评估为**低**，除非后续出现社区自创内容或 KOL 持续造梗。 ## 3. 社区氛围与情绪分析（重点） - **X 讨论热度**：极低。根据提供的 Grok 实时素材，X 上相关讨论\"极少\"，未形成可观测的讨论声量。 - **多空观点分布**：暂无数据（讨论样本不足，无法统计）。 - **关键 KOL 态度与参与度**：暂无数据，未见可识别 KOL 参与迹象。 - **TG/Discord 氛围**：暂无数据。 - **情绪变化趋势**：暂无数据。仅从价格行为（24H +673%、7D +294%）推断存在短期 FOMO 情绪，但缺乏社区文本层面的证据支撑。 - **代表性高赞讨论**：暂无数据。 **小结**：社区维度是本案最大短板——价格已大幅异动，但社交讨论几乎空白，二者明显背离。这通常意味着上涨由资金/交易行为驱动而非社区共识驱动，需警惕\"有价无市、有价无社区\"的脆弱结构。 ## 4. 链上与市场数据观察 - **持仓集中度与大户行为**：暂无数据（未提供持币分布）。鉴于市值仅约 32 万美元，pump 类代币普遍存在前排地址集中度高的问题，建议自行在链上工具核查。 - **交易活跃度与资金流向**：24H 成交量约 111.6 万美元，相对 32 万市值而言换手率极高（成交量/市值 ≈ 3.5 倍），显示短线博弈激烈、资金快进快出特征明显。净流入方向暂无数据。 - **流动性与发射状态**：流动性约 5.2 万美元，流动性/市值比约 16%，对微盘币属中等水平但绝对金额很小，大额买卖易造成剧烈滑点。发射平台为 PumpSwap，处于 pump 生态内。 - **异常交易或关键地址动向**：暂无数据。 ## 5. 风险与机会 **主要风险点** - 社区真空：价格暴涨但社交讨论极少，缺乏共识支撑，回调风险高。 - 流动性薄：5.2 万美元流动性下，大户出货即可引发踩踏。 - 叙事脆弱：名称梗传播窗口短，无二次叙事接力能力。 - 持仓集中度未知：微盘 pump 币常见前排地址控盘，存在砸盘隐患。 - 低俗命名可能限制部分平台曝光与合规渠道传播。 **潜在催化剂** - 若出现 KOL 或社区自发造梗、 meme 图传播，可能带来第二波流量。 - PumpSwap 生态整体热度外溢。 - 短线动量延续（但不可持续假设）。 **观察重点** - 短期：社交讨论量是否跟随价格放大、前排地址是否减持、流动性是否被抽离。 - 中期：能否形成稳定社区与持续内容产出，否则大概率回归均值。 ## 6. 综合评估 | 维度 | 评分 | 理由 | |---|---|---| | 社区氛围 | **2/10** | X 讨论极少，无 KOL、无 TG/Discord 数据，社区几乎不可观测，与价格异动严重背离 | | 叙事强度 | **3/10** | 名称梗直白但缺乏文化纵深与外部叙事借力，传播可持续性低 | | 风险等级 | **高** | 微盘 + 薄流动性 + 社区真空 + 持仓集中度未知，多重高风险叠加 | **一句话总结**：$ANT 是一个价格短期爆发但社区与叙事几乎空白的 Solana 微盘 pump 币，投机属性极强、共识基础薄弱，属于典型的高风险短线标的。 --- 以上内容仅供参考，不构成任何投资建议，请自行 DYOR。"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-18T00:00",
+   "verdict": "wrong",
+   "lessons": "历史迁移记录，未填写复盘。",
+   "returnAtClose": -62.92
+  }
+ },
+ {
+  "call": {
+   "symbol": "MORI",
+   "tokenName": "Mori Finance",
+   "chain": "solana",
+   "contractAddress": "MoR1whCWjcLiUqAan4GHLRcn8wK4Jktk2DyDryNmeta",
+   "thesis": "Mori Finance 是 Solana 上首个备兑看涨期权协议，创始人 Pavan Katepalli ，前 Consensys 架构师",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-17T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-18T00:00",
+    "content": "开启第一次建仓尝试"
+   },
+   {
+    "at": "2026-11-18T00:00",
+    "content": "「研究日志示例：mori finance 观察启动」 看到 mori 的 TVL 三天翻倍，先建档观察。待验证：①收入是否真实流向持有人 ②锁仓曲线。周末拉数据写正式研报。"
+   },
+   {
+    "at": "2026-11-23T07:40:00",
+    "content": "再一次涨到ath，但交易量依然偏低\n1，交易量和持有人数，依然偏低。上涨中散户离场，筹码集中化\n2，金库 NAV 一周增长 6.4%（$300.7K→$320.0K），说明协议在真实产生现金流；但收入/支出明细仍未披露\n\n所以完成减仓"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-12-02T14:10:00",
+   "verdict": "wrong",
+   "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n当时的核心论点是“Solana 上首个备兑看涨期权协议 + 前 Consensys 架构师”，但材料里没有任何关于协议收入流向持有人或锁仓曲线的验证数据，论点停留在叙事层面。实际走势从 $0.06983 跌到 $0.06064，收益率 -13.16%，判断后最高市值 $2,849,605 曾给出过盈利窗口，但未转化为有效退出。对的地方是减仓动作识别到了“交易量和持有人数偏低、上涨中散户离场”，错在初始判断把创始人背景当成了足够的安全边际。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n材料中催化剂与风险均为“未填写”，证伪条件为“历史记录，未事前设定”，因此没有事前设定的信号可供对照，这本身就是复盘的最大缺口。过程更新里唯一被验证的信号是“交易量偏低 + 持有人数偏低 + 筹码集中化”，减仓后价格继续下行，说明该信号有效。金库 NAV 一周增长 6.4%（$300.7K→$320.0K）被记录为“真实产生现金流”，但收入/支出明细未披露，无法确认是否流向持有人，该催化剂始终未兑现为可验证事实。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n建仓前必须写下至少一条可量化的证伪条件（例如“持有人数连续 N 天不增长”或“协议收入未披露则不加仓”），否则只允许观察仓、不允许加仓。本次判断的证伪条件栏是空的，导致价格从 $0.06983 跌到 $0.06064 的过程中没有客观触发点，只能靠主观感觉减仓。下次遇到“叙事强、数据弱”的 Solana DeFi 标的，把交易量与持有人数作为一票否决项，先于创始人背景做判断。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "returnAtClose": -13.16
+  }
+ },
+ {
+  "call": {
+   "symbol": "CHAR",
+   "tokenName": "Onchain Chars",
+   "chain": "solana",
+   "contractAddress": "9k2nqjUrSh9p2ZBnWxNE3QRWYiLocrWZfoDm3Vdxpump",
+   "thesis": "持币即玩的gamefi叙事，CHAR铸1个英雄NFT，组队打怪掉souls，souls直接兑换奖池里的 CHAR。风险点就是dev发过很多代币成功率低，gamefi成功率低",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-17T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-18T00:00",
+    "content": "取消关注，并没被炒作起来"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-18T00:00",
+   "verdict": "wrong",
+   "lessons": "历史迁移记录，未填写复盘。",
+   "returnAtClose": -68.02
+  }
+ },
+ {
+  "call": {
+   "symbol": ":3",
+   "tokenName": ":3",
+   "chain": "solana",
+   "contractAddress": "FSkyjfqB26u6c2GSgpACrjbxp9yQAR8rutxprVNppump",
+   "thesis": "mihao 是否能带来cat 季不好说，但是 :3 的形象比较被大家所熟知，且在受到了一些从目前和巨鲸的支持，小仓位试探",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-13T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-18T00:00",
+    "content": "完成清仓，原因是当前市场比较弱，:3 的ticker 传播性上弱了一些，虽然形象上人尽皆知。"
+   },
+   {
+    "at": "2026-11-18T00:00",
+    "content": "已经获利了结"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-18T00:00",
+   "verdict": "correct",
+   "lessons": "历史迁移记录，未填写复盘。",
+   "returnAtClose": 219.38
+  }
+ },
+ {
+  "call": {
+   "symbol": "Jacket",
+   "tokenName": "Just a jacket",
+   "chain": "bsc",
+   "contractAddress": "0xb82535e74b03ffe4910efea1c759b6bbbf0a7777",
+   "thesis": "何一推文，我穿皮衣，我不同意，引爆 Jacket，叠加黄仁勋热度，短时从70k上涨至2M",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-13T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-17T00:00",
+    "content": "主要又何一推文驱动，而非黄仁勋驱动上涨，动力已经不足，没有把叙事与黄结合到一起，不看好后续"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-17T00:00",
+   "verdict": "partly",
+   "lessons": "历史迁移记录，未填写复盘。",
+   "returnAtClose": -3.54
+  }
+ },
+ {
+  "call": {
+   "symbol": "NIO",
+   "tokenName": "Nigga Its Over",
+   "chain": "solana",
+   "contractAddress": "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump",
+   "thesis": "视觉载体是一个经典的 meme 图像：一个笑容灿烂的白人男子，额头上写着“NIGGA”，下方写着“IT’S OVER”。这个图像在“normie Twitter”（主流 Twitter）上广泛传播，后来被引入加密货币领域。极端幽默吸引注意力，等待下一个事件的爆发",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-13T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-20T00:00",
+    "content": "加密市场越熊，越有话题"
+   },
+   {
+    "at": "2026-11-20T00:00",
+    "content": "frank买入 NIO，另外 NIO 可以蹭上任何互联网热点"
+   },
+   {
+    "at": "2026-11-23T08:35:00",
+    "content": "我对于此代币的喜欢依然，虽然一直在100万上下波动，但其 tis over的梗，在熊市会更加加速传播"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-12-02T14:08:00",
+   "verdict": "wrong",
+   "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n当时论点认为极端幽默的 meme 图像能吸引注意力、等待下一个事件爆发，判断时市值 $1,318,170。实际判断后最高市值仅到 $3,000,000，随后回落至当前价格 $0.0007294，收益率 -47.26%。对的地方是话题确实一度推高市值，错在把“注意力”直接等同于“持续买盘”，没有为叙事退潮设定任何退出条件。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n过程更新中两次加仓的理由都是“熊市更利于梗传播”，但材料未填写催化剂、风险与证伪条件，事后无法对照任何预设信号。实际结果是市值从最高 $3,000,000 跌到最低 $700,000，说明“熊市加速传播”的假设没有转化为价格支撑。没有任何事前设定的证伪条件被记录，等于全程没有刹车。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n下次买入纯 meme 叙事代币时，必须在判断快照里写死一个可量化的证伪条件（例如市值跌破买入时市值的 -30% 即减仓或清仓），并在加仓前先检查该条件是否已被触发。没有证伪条件的加仓一律视为情绪加仓，不允许执行。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "returnAtClose": -47.26
+  }
+ },
+ {
+  "call": {
+   "symbol": "updog",
+   "tokenName": "whatsup dog",
+   "chain": "solana",
+   "contractAddress": "77HqxiDCgYfXUsDXDD6YVefPhTTz1Z2n8jX4gTxipump",
+   "thesis": "源自Solana官方系账号meme，与 mihao 配对，当前最好的mihao的beta",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-12T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-17T00:00",
+    "content": "没有因为mihao的爆发带来增长，叙事只能长期持有龙一，β标的只能做短期操作"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-17T00:00",
+   "verdict": "wrong",
+   "lessons": "历史迁移记录，未填写复盘。",
+   "returnAtClose": -27.95
+  }
+ },
+ {
+  "call": {
+   "symbol": "mihao",
+   "tokenName": "ni hao cat",
+   "chain": "solana",
+   "contractAddress": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+   "thesis": "PFP 项目已经形成大规模社区及 UGC 内容创作，大量 KOL 换头像支持。日成交量巨大。",
+   "invalidation": "历史记录，未事前设定",
+   "risks": [],
+   "isHistorical": true,
+   "calledAt": "2026-11-12T00:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-18T00:00",
+    "content": "「26a1 AI 快速研报：mihao」 > ⚠️ 本文由 Grok（X 实时数据）+ DeepSeek 双模型基于公开信息自动生成（2026-11-18），叙事部分来自社区讨论、未经证实；非投资建议，请自行 DYOR。 # $mihao（ni hao cat）研报 > 数据快照时间：以提供数据为准｜链：Solana｜发射平台：pump.swap ## 1. 项目概述 **核心叙事**：以\"ni hao cat\"（你好猫）为名的中文问候系 Meme 代币，走的是\"中文梗 + 猫咪\"的轻叙事路线。 **发射背景与时间线**：部署于 Solana 的 pump.fun 生态，当前交易对在 PumpSwap。具体发射时间暂无数据，但从\"近 7 日 -58.7%\"的跌幅结构看，代币大概率已过发射初期的高波动阶段，处于回调/降温期。 **当前市场定位**：市值约 848 万美元、流动性约 34.4 万美元，属于中小市值 Meme 标的；24H 成交 393 万美元，换手率相对市值偏高（约 46%），说明交易仍活跃但以短线资金为主。 ## 2. 叙事与 Meme 来源 **叙事起源**：\"ni hao cat\"属于典型的中文问候语 + 猫咪形象组合梗，此类叙事在 Solana Meme 生态中常见于\"中文社区情绪符号\"或\"跨文化打招呼\"类轻梗，缺乏明确的单一事件或人物锚点。具体原始梗图/出处暂无数据。 **与当前热门叙事的契合度**：猫咪题材与中文梗在 Meme 市场长期有受众基础，但\"ni hao\"本身并非当前强势热门叙事（如 AI、政治、动物类头部 IP）的核心分支，契合度中等偏弱。 **叙事强度与可持续性**：叙事强度偏弱——缺少可延展的故事线、角色设定或社区共创素材。此类\"问候语 + 动物\"梗的可持续性通常依赖社区二次创作能力，目前看支撑不足，属于易衰减型叙事。 ## 3. 社区氛围与情绪分析（重点） **X 讨论热度**：根据提供的 Grok 实时素材，**讨论极少**。这意味着代币在 X 上尚未形成有效的话题声量，缺乏自然传播。 **多空观点分布**：因讨论样本极少，无法统计多空比例，暂无数据。从价格行为（24H -24%、7D -58.7%）推断，持有者情绪偏悲观或观望。 **关键 KOL 态度与参与度**：暂无数据。未观察到有影响力的 KOL 公开讨论或背书。 **TG/Discord 氛围**：暂无数据。无法确认是否存在活跃社群及其情绪状态。 **情绪变化趋势**：结合\"讨论极少 + 连续下跌\"，情绪趋势判断为**冷淡—降温**，未见反弹性的情绪修复信号。 **代表性高赞讨论**：暂无数据（无足够讨论样本可提炼）。 **小结**：社区维度是本项目最明显的短板——不是\"负面情绪集中\"，而是\"没有情绪\"，即注意力缺失。对 Meme 币而言，这比短期 FUD 更值得警惕。 ## 4. 链上与市场数据观察 **持仓集中度与大户行为**：暂无数据（未提供持币分布）。建议自行在 Solscan / Bubblemaps 核查前 10 地址占比及是否存在关联钱包。 **交易活跃度与资金流向**：24H 成交 393 万美元，相对 848 万市值换手偏高，说明短线博弈资金仍在，但价格下跌伴随高成交，通常指向**净流出/派发**特征，需结合链上转账进一步确认。 **流动性与发射状态**：流动性 34.4 万美元，流动性/市值比约 4%，处于偏低水平，大额买卖易产生明显滑点。代币已在 PumpSwap 建立交易对，属于\"已毕业/迁移\"状态的 pump 系代币（具体毕业时间暂无数据）。 **异常交易或关键地址动向**：暂无数据。建议重点监控：部署者钱包、早期狙击地址、流动性池变动。 ## 5. 风险与机会 **主要风险点** - **注意力风险**：社交讨论近乎为零，Meme 币失去注意力即失去生命线。 - **趋势风险**：7 日 -58.7%，处于明确下跌趋势，未见企稳信号。 - **流动性风险**：34 万美元流动性偏薄，退出成本高。 - **叙事风险**：梗本身缺乏延展性，难以形成持续话题。 - **信息风险**：持币集中度、团队背景、社群情况均无数据，透明度低。 **潜在催化剂** - 猫咪/中文梗若被头部 KOL 或中文社区大 V 意外带火； - pump 系生态整体回暖带来的板块性资金回流； - 社区自发组织二创或活动（目前无迹象）。 **短期 vs 中期观察重点** - 短期：能否止跌企稳、成交量是否萎缩（缩量止跌 vs 放量下跌含义不同）、是否出现首批 KOL 讨论。 - 中期：持币地址数是否增长、社群是否从\"无\"到\"有\"、叙事是否出现二次创作延展。 ## 6. 综合评估 | 维度 | 评分 | 理由 | |---|---|---| | 社区氛围 | **2/10** | X 讨论极少，无 KOL 参与，社群数据缺失，注意力近乎为零 | | 叙事强度 | **3/10** | 猫咪 + 中文问候梗有基础受众，但缺乏锚点事件与延展性 | | 风险等级 | **高** | 下跌趋势 + 薄流动性 + 注意力缺失 + 信息不透明，多重叠加 | **一句话总结**：$mihao 是一个叙事轻、声量弱、处于回调期的中小市值猫咪梗代币，当前最大问题不是被看空，而是被忽视——在缺乏社区注意力与明确催化剂的情况下，风险显著高于机会。 --- 以上内容仅供参考，不构成任何投资建议，请自行 DYOR。"
+   },
+   {
+    "at": "2026-11-18T00:00",
+    "content": "「ansem 持续加仓，但未缓解下跌」 KOL blknoiz06 11月17日21点51分以 934 万美元市值的价格购买了价值 9.99K 美元的，今日市值已经来到 700万左右。当前要看前期暴涨形成的高位筹码，是否已经完成出清，以及 700万市值附近能否形成新的底部。"
+   },
+   {
+    "at": "2026-11-20T00:00",
+    "content": "「KFC 换头像」 KFC 换头像是市值暴涨，目前已经又回调回来，但从pfp叙事 的项目来说，可能会有下一个玩梗！关注7m守不守的住"
+   },
+   {
+    "at": "2026-11-24T06:33:00",
+    "content": "我知道很多人因为不喜欢ansem和pumpfun而fud一个绝妙的叙事，mihao 我仍然看到大量的workbager在发布推文，交易量和持续有人依然是表现最好的meme之一，我无法放弃继续持有和加仓"
+   },
+   {
+    "at": "2026-11-25T04:51:00",
+    "content": "因为ansem的卖出，价格出现大幅回落，目前看社区整体偏正向，继续hold一段时间看看"
+   },
+   {
+    "at": "2026-11-28T00:54:00",
+    "content": "猫赛道今天还在名单上。主池约 $0.00587、市值约 $553 万，24h 成交大约 $99 万，24h 约 +8.5%，6h 约 -5.9%。相对判断价 $0.01347 仍大约 -56%。同赛道的 CATE 流动性更深、涨幅更温和，只能当对照，不加新判断。暂不加仓。"
+   }
+  ],
+  "outcome": null
+ },
+ {
+  "call": {
+   "symbol": "SINGULARITY",
+   "tokenName": "Singularity",
+   "chain": "solana",
+   "contractAddress": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+   "thesis": "1，AI 约会+elon灵感，叙事好理解\n2，协议设计优雅，接入成本极低，契合\"agent 自主上网\"的叙事；\n3，24h交易量尚可，市值有回调",
+   "invalidation": "dev不在更新产品",
+   "risks": [
+    "产品热度依赖新鲜感，agent 社交实验类项目生命周期普遍较短，叙事退潮后缺乏留存机制。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-11-23T13:28:00",
+   "stance": "bullish",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [],
+  "outcome": {
+   "closedAt": "2026-11-25T04:48:00",
+   "verdict": "wrong",
+   "lessons": "ai互动叙事过多，社区已经审美疲劳了！",
+   "returnAtClose": -74.43
+  }
+ },
+ {
+  "call": {
+   "symbol": "RINGS",
+   "tokenName": "Rings",
+   "chain": "solana",
+   "contractAddress": "65iH8k736QNhuUHm1tt8X7yJXpJ517HPPq8BrVdwring",
+   "thesis": "1、首日卡位：与 Helius 协议主网上线同一天发布，是目前该协议上最完整的 C 端应用，吃「协议级首发生态位」\n2、用途：持有价值 ≥ 挂单费 80% 的 $RINGS 可免 OTC 挂单费，是直接的实用型需求钩子。\n3、Launchpad 费用定期（每 4 小时）在公开市场买入 $RINGS，一半销毁、一半注入 Meteora 上永久锁定的流动性池；",
+   "invalidation": "dev rug",
+   "risks": [
+    "飞轮规则在两周内改了至少四版（销毁→锁池→各半→费用分配），经济模型尚未定型。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-11-23T05:43:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [],
+  "outcome": {
+   "closedAt": "2026-12-02T14:10:00",
+   "verdict": "wrong",
+   "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n\n当时的核心论点是「协议级首发生态位＋实用型需求钩子＋Launchpad 回购销毁飞轮」，但实际走势是判断后最高市值仅 $2,616,323，连判断时的 $3,620,147 都没能触及，价格一路跌到 $0.001789，收益率 -52.28%。对的地方几乎没有：所谓「首日卡位」没有转化为任何买盘，实用型需求钩子也没能托住价格。错在把「产品矩阵完整度」和「叙事稀缺性」当成了买入理由，却忽略了代币本身没有可验证的需求侧数据支撑。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n\n应验的是风险项：飞轮规则两周内改了至少四版，经济模型未定型——这个风险最终主导了走势，规则频繁变动意味着回购销毁的力度和可预期性都无法定价。催化剂「隐私＋衍生品落地」在材料中没有任何落地记录，未应验。证伪条件写的是「dev rug」，材料未提供任何 rug 证据，因此证伪条件并未正式触发，但价格跌幅已远超止损标准，说明当时的证伪条件设置过窄，只防了极端恶意事件，没防「叙事冷却＋模型反复」这种更常见的慢性失血。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n\n当项目的代币经济模型在两周内改动≥2 版时，直接放弃或把仓位压到观察级，不因「首发生态位」等叙事加分而建仓。具体执行：把「飞轮规则版本数」列为硬性否决项，≥2 版即不建仓；同时证伪条件必须包含「判断后最高市值未超过判断时市值」这一价格类条件，而不只是 dev rug 这类极端事件。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "returnAtClose": -52.28
+  }
+ },
+ {
+  "call": {
+   "symbol": "JIMMY",
+   "tokenName": "Jimmy Rustles",
+   "chain": "solana",
+   "contractAddress": "38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump",
+   "thesis": "早期4chan “Zoo”成员（和Pepe、Wojak、Doge等同辈），但当年没跑起来的“被遗忘的大猩猩”，典型的怀旧+识别度高+低门槛的纯梗币，没有复杂叙事，靠经典形象本身吸流量。官方账号@JimmyRustlesSOL已建立，活跃发帖。",
+   "invalidation": "纯正的早期互联网反应梗复刻，但社区对此叙事已经疲劳",
+   "risks": [
+    "常见风险：高波动、流动性突然撤离、叙事疲劳。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-11-25T03:55:00",
+   "stance": "bullish",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-25T12:50:00",
+    "content": "6000+holder，是不错的数据，需要进一步关注与同系高市值meme的对比，能否引发链上参与者的fomo"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-27T21:27:00",
+   "verdict": "wrong",
+   "lessons": "判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n论点核心是“经典梗识别度高+早期热度”能吸流量，实际判断后最高市值只到$2.2M，随后跌到$400K，收益率-71.48%。对的地方仅在于确实有早期热度（6000+holder），但热度没有转化为持续买盘。错在把“识别度高”等同于“能引发链上fomo”，怀旧梗的认知度并不等于资金愿意追高。\n\n信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n风险项“叙事疲劳”明确应验：纯正早期互联网反应梗复刻，社区没有接力，市值从$2.2M高点回落至$400K。过程更新里自己提出的“能否引发链上参与者fomo”这一关键疑问，实际答案是否定的。催化剂“Solana memecoin情绪支撑”未能兑现为持续资金流入。6000+holder这个正面数据被误读为看涨信号，实际未带来市值突破。\n\n可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n对“怀旧/复刻类纯梗币”，在判断后24-48小时内若市值未能突破判断时市值的1.5倍（本例即约$2.4M），且holder增长未伴随价格新高，立即按止损/止盈处理，不因“识别度高”而继续持有。\n\n>本复盘由 AI 辅助起草，经人工确认。",
+   "returnAtClose": -71.48
+  }
+ },
+ {
+  "call": {
+   "symbol": "BASKET",
+   "tokenName": "Basket",
+   "chain": "solana",
+   "contractAddress": "3Tg6YnNrfPdFfsY14MaNsDMWLseAyrUDS3myJtbaJN6f",
+   "thesis": "1、基于 Raydium LaunchLab 的 Solana 发币平台\n2、每铸造一个 Basket NFT 需销毁 100,000 $BASKET；NFT 总量 1,000 个，理论上最多通过该渠道销毁总供应量的 10%",
+   "invalidation": "无任何采用，代币无炒作",
+   "risks": [
+    "1价值高度依赖发射台实际使用量和持续分红能力。如果没人持续用平台发币/交易，叙事会迅速冷却。",
+    "2、竞争激烈：Solana发射台赛道拥挤（pump.fun等），新平台存活率低。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-11-25T10:35:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-25T14:46:00",
+    "content": "立场调整 stance: bullish → watch"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-27T21:17:00",
+   "verdict": "wrong",
+   "lessons": "Solana launchpad作为竞争力非常大的产品，如果发现市值不稳，无极高的创新或者开发背景的话，多数情况为一波流，需要严格限制止盈止损",
+   "returnAtClose": -82.53
+  }
+ },
+ {
+  "call": {
+   "symbol": "TEXEL",
+   "tokenName": "Texel",
+   "chain": "robinhood",
+   "contractAddress": "0x0ddcab9ae04bda0c87ecc1640636fa11e8e613e8",
+   "thesis": "1、核心是把 GPU 算力和 AI 模型调用变成可直接用加密钱包购买的服务，主要面向开发者和 AI Agent\n2、模型调用、GPU 租赁、Serverless、Agent 基础设施 四种基础产品\n3、我实际检查了公开接口：目前能够返回 14 个模型和 28 种 GPU，说明项目并非只有静态宣传页；",
+   "invalidation": "如果产品没有带来真实收入和产品没有持续迭代开发",
+   "risks": [
+    "1、真实采用率很低：公开充值、付费消费和租赁次数尚不足以验证商业模式。",
+    "2、生态依赖较强：依赖 Robinhood Chain、USDG、Uniswap 流动性及代币化股票的可用性"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-11-26T05:43:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-26T13:50:00",
+    "content": "立场调整 stance: watch → bullish"
+   },
+   {
+    "at": "2026-11-27T06:06:00",
+    "content": "立场调整 stance: bullish → watch"
+   },
+   {
+    "at": "2026-11-27T14:00:00",
+    "content": "看来我最担心的推特的地理位置是东南亚，让我有点担心，真可能是园区盘"
+   }
+  ],
+  "outcome": {
+   "closedAt": "2026-11-27T06:12:00",
+   "verdict": "correct",
+   "lessons": "市场不支持有太高期待，获利了结",
+   "returnAtClose": 27.4
+  }
+ },
+ {
+  "call": {
+   "symbol": "LIQUIDV",
+   "tokenName": "LiquidV",
+   "chain": "elysium",
+   "contractAddress": "0xd12609Ddb1CD18280C7C14fB2CB5091CFEa37f2D",
+   "thesis": "1，Montra 持续新高，为 elysium 带来新的关注\n2，项目不是纯概念站，但仍属于极小规模主网试验，但还未达到 PMF。",
+   "invalidation": "elysium 无好的表现，生态无人问津",
+   "risks": [
+    "极端行情下，金库可能在目标钱包未被清算时先遭清算",
+    "交易员行为风险：历史盈利不代表未来表现；钱包所有者还可能通过其他账户交易、改变策略或停止交易。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-11-27T05:19:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-28T00:53:00",
+    "content": "开判后补一笔价格观察。DexScreener 约 $0.00342、市值约 $341 万，相对判断价 $0.002517 大约 +36%，24h 成交超过 $100 万，24h 约 +78%，但 6h 已转弱大约 -4%。波动大，先维持观望，不在这条笔记里改立场。"
+   }
+  ],
+  "outcome": null
+ },
+ {
+  "call": {
+   "symbol": "HEY",
+   "tokenName": "Hey Research Lab",
+   "chain": "robinhood",
+   "contractAddress": "0xb33eb16782776b4d738c0fd643577cb0284db610",
+   "thesis": "1、产品层面偏积极：定位清晰，产品已经上线，数据覆盖面较大，开发活跃，并且针对 API、MCP、AI Agent 做了较完整的机器接口。\n2、HEY 值得作为早期数据基础设施项目持续跟踪或试用，但现阶段不宜仅凭“开发活跃”推导出代币投资价值。",
+   "invalidation": "用户无采用，目前过于依赖代币带来的收入，但收入规模较小",
+   "risks": [
+    "收入高度依赖代币交易活跃度，可能与真正的企业数据收入脱节。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-11-27T17:54:00",
+   "stance": "bullish",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-27T22:40:00",
+    "content": "立场调整 stance: watch → bullish"
+   },
+   {
+    "at": "2026-11-28T00:52:00",
+    "content": "立场改为看多之后的第一段：主池约 $0.001355、市值约 $1.36M，相对判断价 $0.000989 大约 +37%，24h 约 +84%，6h 约 +32%，合计成交大约 $23 万。短线已经走得很快。产品向理由仍在，但涨幅本身不能证明「开发活跃」已经被市场正确定价。站点披露仍是无持仓，继续观察，不把这一跳写成加仓理由。"
+   }
+  ],
+  "outcome": null
+ },
+ {
+  "call": {
+   "symbol": "ORBIO",
+   "tokenName": "Orbio.so",
+   "chain": "robinhood",
+   "contractAddress": "0xAa07A0e9209e16aC99708C3EC70159c6eF3128A3",
+   "thesis": "折扣 AI 推理积分市场：开发者通过一个 API 密钥访问 400 余个模型（经由 OpenRouter 中继），以 5%–55% 的折扣购买用户挂售的积分。过去六周，项目经历了比首版报告预期更剧烈的”冷热分化”：产品侧指标爆发式增长，代币侧则彻底回吐投机溢价。",
+   "invalidation": "rhc链一直不火热，流动性一直匮乏",
+   "risks": [
+    "OpenRouter 仍是 Orbio 不可绕过的上游（年化收入 1.6 亿美元、800 万+ 开发者、千万亿级 token），单点依赖的结构风险"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-11-27T22:31:00",
+   "stance": "bullish",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-11-28T00:51:00",
+    "content": "开仓后第一个夜盘记录。DexScreener 主池 ORBIO/USDG 约 $0.01951、市值约 $18.5M，相对判断价 $0.02226 大约 -12%，相对成本 $0.015 仍是浮盈。24h 约 +5.4%，多池合计成交大约 $52 万，主池流动性大约 $54.5 万。产品侧没有新的反向证据，证伪条件（RHC 流动性枯竭）也还没有被触发。先跟踪，不加仓。"
+   }
+  ],
+  "outcome": null
+ },
+ {
+  "call": {
+   "symbol": "CLAUDIA",
+   "tokenName": "Claudia",
+   "chain": "solana",
+   "contractAddress": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+   "thesis": "1、elon多次提及，转发\n2、加入grok vioce 模型\n3、采用率正在提高",
+   "invalidation": "被其他ai 角色竞争",
+   "risks": [
+    "出现其他有利竞争者"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-12-02T14:04:00",
+   "stance": "bullish",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-12-03T13:22:00",
+    "content": "我相信现在的过去新高，是未来的最低点，加点仓！"
+   },
+   {
+    "at": "2026-12-04T21:15:00",
+    "content": "潜在核心催化剂：\n\nAI 电影/重磅短视频发布：手握 3,757+ SOL 的创作者资金库，只要 @anabology 放出高质量的 AI 电影预告片或爆款短视频，极易触发二波主升浪。\n\n马斯克/硅谷顶流二次互动：开源 AI 偶像完美契合马斯克（xAI / Grok 视频生成）的审美与传播偏好，具备“随时可能被再翻牌”的期权价值。\n\n头部 CEX 上币预期：目前持币人数已破 1.8 万、最高市值触及 $22.6M，已进入 Binance Alpha、Bybit、OKX 等主流交易所的常规观察射程。"
+   }
+  ],
+  "outcome": null
+ },
+ {
+  "call": {
+   "symbol": "CORPUS",
+   "tokenName": "Corpus",
+   "chain": "elysium",
+   "contractAddress": "0xa0d3c65d7de62931c1a0cf62fb9bbdac7af29215",
+   "thesis": "Corpus 在 4 月的 ETHGlobal Cannes 活动中成为决赛入围者\n产品方向有一定差异化，但仍处于早期验证阶段",
+   "invalidation": "无采用",
+   "risks": [
+    "商业化风险：免费测试已有，但付费市场、退款和争议处理仍待真实交易验证。",
+    "旧代码又指向 Velros，项目延续关系不够透明。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-12-02T14:42:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "sold",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [],
+  "outcome": {
+   "closedAt": "2026-12-04T12:23:00",
+   "verdict": "partly",
+   "lessons": "## 判断对照 —— 当时的论点 vs 实际走势，对在哪、错在哪\n判断时价格 $0.000283，当前/结束价格 $0.0002099，判断以来收益率 -25.83%，这是材料中唯一可确认的结果。当时论点是黑客松决赛入围、产品有差异化但处于早期验证，实际没有任何过程更新来证明采用或催化剂兑现。对在把商业化未验证和项目延续不透明列为风险；错在watch/holding仍承受了超过10%的跌幅，且成功标准和止损市值未填写，缺少退出约束。\n\n## 信号复盘 —— 哪些催化剂/风险/证伪条件应验了，哪些没有\n催化剂“跨所有者代理协作＋人工审核”在材料中没有过程更新验证，不能判定应验。商业化风险中“免费测试已有，但付费市场、退款和争议处理待验证”仍未被材料证实或推翻；旧代码指向 Velros 的延续关系不透明风险也没有后续说明。证伪条件“无采用”缺少采用数据，无法确认触发；可确认的信号只有价格下跌和0条过程更新。过程记录不足，复盘粒度受限。\n\n## 可执行规则 —— 下次遇到同类情况，一条可以立刻执行的具体规则\n下次同类情况，先在快照里写死成功标准、止损市值和至少两个可验证里程碑（如付费交易、退款/争议处理真实发生），否则不进入 holding。发布后若过程更新少于2条且收益率跌破-10%，按规则降级或退出，不用叙事补位。\n\n> 本复盘由 AI 辅助起草，经人工确认。",
+   "returnAtClose": -25.83
+  }
+ },
+ {
+  "call": {
+   "symbol": "WARREN",
+   "tokenName": "Warren Currency",
+   "chain": "solana",
+   "contractAddress": "F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4",
+   "thesis": "1 伯克希尔正式宣布巴菲特（96岁）去世\n2 巴菲特亲口说死后才能拥有的Warren Currency，现在他走了，我们真的可以持有了",
+   "invalidation": "热度消退，无持续热度",
+   "risks": [
+    "典型名人死亡meme：新闻周期一旦降温（通常几天），流量会快速枯竭，类似当年女王去世的$QUEEN。",
+    "流动性相对成交量偏薄，波动剧烈，容易出现大幅回撤。",
+    "纯事件驱动，催化不可重复，缺少持续新叙事来源。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-12-02T15:34:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [],
+  "outcome": {
+   "closedAt": "2026-12-04T12:21:00",
+   "verdict": "wrong",
+   "lessons": "风险清单中的新闻周期降温、流动性偏薄、纯事件驱动缺少持续新叙事，在结果上以 -86.44% 的深度回撤体现；证伪条件“热度消退，无持续热度”方向被触发。",
+   "returnAtClose": -86.44
+  }
+ },
+ {
+  "call": {
+   "symbol": "ICE",
+   "tokenName": "Iceberg",
+   "chain": "elysium",
+   "contractAddress": "0x49c08c6bb912f512a467a2973fb93cb2c91436de",
+   "thesis": "1、赔付透明度高于传统 prop firm：官方公布了 Arbitrum 赔付池、团队地址及 3-of-4 Safe 金库地址，可独立检查 USDC 流入、流出和已预留赔付。\n2、产品路径完整：即时账户、一步考核、推荐返佣和积分体系均已形成闭环。",
+   "invalidation": "生态大幅回调，无新增流动性",
+   "risks": [
+    "交易为模拟盘，赔付资金主要来自账户销售，而非真实交易收益。"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-12-02T16:17:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [],
+  "outcome": null
+ },
+ {
+  "call": {
+   "symbol": "POIS",
+   "tokenName": "Pois",
+   "chain": "solana",
+   "contractAddress": "CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump",
+   "thesis": "主打“失业但在区块链上”“无脑但好玩”的反智meme风格，与当前社会现象契合",
+   "invalidation": "大幅回调",
+   "risks": [
+    "已一年多"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-12-02T21:35:00",
+   "stance": "bullish",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-12-04T15:15:00",
+    "content": "X 上到处都是 Pois，文化已经初步形成，1年前发射的风险好像已经没有了"
+   },
+   {
+    "at": "2026-12-04T21:17:00",
+    "content": "1、破圈升级\t正式跨入 $2M+ 准中盘区间，当前从高点回撤约 34%\n2、地址数暴增超 3.6 倍，跨过 5,000 人的中盘核心门槛\n3、成交额超过总市值，市场关注度与换手极其充分\n操作建议：\n现在刚从 $3.77M 砸下来，不要在半山腰急着接。耐心等 1H/4H 回踩 $1.6M - $1.9M 区间（且出现缩量止跌或长下影线）再进底仓。"
+   }
+  ],
+  "outcome": null
+ },
+ {
+  "call": {
+   "symbol": "LEAN",
+   "tokenName": "Lean Client",
+   "chain": "solana",
+   "contractAddress": "B2HU7PEkoKmhkMhfZa5tFN3YJdwLeLq6Fg85saoo111",
+   "thesis": "代码、编译器、测试和构建流程均已公开，技术可检查性强于单纯概念型项目\nGitHub 仓库创建于 2026 年 11 月 26 日，截至调研时约有 20 个 Star、3 个 Fork，项目历史尚不足一周。",
+   "invalidation": "主网投票刚开始，出块和长期稳定性仍待验证",
+   "risks": [
+    "缺少明确价值捕获和资金用途披露机制"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-12-03T13:58:00",
+   "stance": "watch",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-12-04T12:16:00",
+    "content": "我增加了对 LEAN 的 V2 版本研报，lean 的叙事需要时间来证明其价值。耐心持有\nhttps://x.com/0CryptoZero/status/2128697325803696185"
+   }
+  ],
+  "outcome": null
+ },
+ {
+  "call": {
+   "symbol": "WEIGHTS",
+   "tokenName": "weights.sol",
+   "chain": "solana",
+   "contractAddress": "9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump",
+   "thesis": "项目 Dev 是 AI 框架 Eliza 在 GitHub 上仅次于创始人 Shaw 的第二大贡献者，且 Shaw 本人也在关注/支持该代币。",
+   "invalidation": "技术证伪",
+   "risks": [
+    "极早期高风险试错标的"
+   ],
+   "isHistorical": false,
+   "calledAt": "2026-12-14T16:31:00",
+   "stance": "bullish",
+   "disclosure": {
+    "position": "holding",
+    "sponsored": false,
+    "referral": false
+   }
+  },
+  "updates": [
+   {
+    "at": "2026-12-14T16:33:00",
+    "content": "立场调整 stance: watch → bullish"
+   }
+  ],
+  "outcome": null
+ }
+]</script>
+<script>
+const byId = id => document.getElementById(id);
+const records = JSON.parse(byId("snapshot").textContent);
+const stance = {bullish:"看多",bearish:"看空",watch:"观察",avoid:"回避"};
+const verdict = {correct:"判断正确",partly:"部分正确",wrong:"判断错误",unresolved:"未决"};
+const position = {holding:"持有",sold:"已卖出",none:"未持有",unknown:"未披露"};
+const latest = r => [r.call.calledAt,r.outcome?.closedAt,...r.updates.map(u=>u.at)].filter(Boolean).sort().at(-1);
+records.sort((a,b)=>latest(b).localeCompare(latest(a)));
+const change = u => u?.content.match(/stance:\s*(watch|bullish|bearish|avoid)\s*→\s*(watch|bullish|bearish|avoid)/);
+const date = value => value.slice(0,16).replace("T"," ");
+const disclosure = c => [position[c.disclosure?.position] || "未披露",c.disclosure?.sponsored && "有赞助",c.disclosure?.referral && "有返佣"].filter(Boolean).join(" · ");
+function add(parent,tag,value,cls=""){
+  const node=document.createElement(tag);
+  node.textContent=value;
+  node.className=cls;
+  parent.append(node);
+  return node;
+}
+function openRecord(r){
+  const c=r.call, o=r.outcome;
+  const panel=byId("body");
+  panel.replaceChildren();
+  byId("name").textContent=c.symbol+" · "+c.chain;
+  add(panel,"h3","记录所载披露 · "+disclosure(c));
+  add(panel,"code",c.contractAddress);
+  add(panel,"h3",date(c.calledAt)+"　原始判断"+(c.isHistorical?"（历史补录）":""));
+  add(panel,"p",c.thesis);
+  add(panel,"h3","证伪条件");
+  add(panel,"p",c.invalidation);
+  if(c.risks.length){add(panel,"h3","当时记录的风险");add(panel,"p",c.risks.join("\n"))}
+  const events=r.updates.map(u=>({at:u.at,title:"后续更新",text:u.content}));
+  if(o)events.push({at:o.closedAt,title:"复盘 · "+verdict[o.verdict],text:o.lessons+"\n记录至复盘价格变化 "+o.returnAtClose+"%"});
+  for(const event of events.sort((a,b)=>a.at.localeCompare(b.at))){
+    add(panel,"h3",date(event.at)+"　"+event.title);
+    add(panel,"p",event.text);
+  }
+  if(!o)add(panel,"h3","尚无复盘");
+  if(!byId("detail").open)byId("detail").showModal();
+  byId("detail").scrollTop=0;
+}
+let filter=0,limit=5;
+function render(){
+  const feed=byId("feed");
+  feed.replaceChildren();
+  const query=byId("query").value.trim();
+  const matches=records.filter(r=>{
+    const c=r.call;
+    if(byId("original").checked && c.isHistorical)return false;
+    const text=[c.symbol,c.tokenName,c.chain].join(" ").toLowerCase();
+    if(!text.includes(query.toLowerCase()) && !c.contractAddress.includes(query))return false;
+    return [true,r.updates.some(change),!!r.outcome,r.outcome?.verdict==="wrong"][filter];
+  });
+  byId("count").textContent=matches.length+" 条记录 · 最近活动优先";
+  byId("more").hidden=matches.length<=limit;
+  if(!matches.length){
+    add(feed,"p","没有匹配的研究记录。");
+    add(feed,"button","清除搜索和筛选","action").onclick=()=>{
+      byId("query").value="";
+      byId("original").checked=false;
+      byId("filters").firstElementChild.click();
+    };
+  }
+  for(const r of matches.slice(0,limit)){
+    const c=r.call,o=r.outcome;
+    const u=r.updates.filter(item=>filter!==1||change(item)).sort((a,b)=>b.at.localeCompare(a.at))[0];
+    const closed=filter!==1 && o && (!u||o.closedAt>=u.at);
+    const match=change(u);
+    const title=closed?verdict[o.verdict]:match?stance[match[1]]+" → "+stance[match[2]]:u?"后续更新":stance[c.stance];
+    const row=add(feed,"article","");
+    add(row,"span",c.symbol==="WEIGHTS"?"W":c.symbol[0],"coin "+c.symbol);
+    const chips=add(row,"div","","chips");
+    const button=add(chips,"button",c.symbol,"headline");
+    button.onclick=()=>openRecord(r);
+    add(chips,"span",title,"label "+(match&&match[2]==="bullish"?"up":closed&&o.verdict==="wrong"?"down":""));
+    add(chips,"time",date(closed?o.closedAt:u?.at||c.calledAt).slice(5).replace("-","/"));
+    const abstracts={
+      WEIGHTS:"我关注的是 Solana 上的开源权重模型，以及项目开发者在 Eliza 生态的贡献。技术能否得到验证，仍是这次判断的关键。",
+      POIS:"持币地址数突破 5,000，市值一度超过 $2M。热度上升之后，我更关心这波传播能持续多久。",
+      CLAUDIA:"AI 角色从静态图像走向短片。下一次内容发布，能否让创作者的影响力转化为持续关注？",
+      LEAN:"我补充了 Lean Client V2 研报。验证者客户端的技术叙事，还需要时间和实际运行数据来验证。"
+    };
+    add(row,"p",abstracts[c.symbol]||(closed?o.lessons:u?.content||c.thesis).replace(/^#+/,""));
+    const meta=add(row,"div","","meta");
+    add(meta,"span",c.chain[0].toUpperCase()+c.chain.slice(1)+"　·　"+disclosure(c)+(c.isHistorical?"　·　历史补录":""));
+    const expand=add(meta,"button","查看依据 ＋");
+    add(meta,"button","完整记录 →").onclick=()=>openRecord(r);
+    const details=add(row,"div","");
+    details.hidden=true;
+    expand.setAttribute("aria-expanded","false");
+    expand.onclick=()=>{
+      details.hidden=!details.hidden;
+      expand.textContent=details.hidden?"查看依据 ＋":"收起依据 −";
+      expand.setAttribute("aria-expanded",String(!details.hidden));
+    };
+    add(details,"div","原判断　"+c.thesis+"\n\n证伪条件　"+c.invalidation,"evidence");
+    add(details,"button","打开完整记录 →","action").onclick=()=>openRecord(r);
+  }
+}
+function reset(){limit=5;render()}
+Array.from(byId("filters").children).forEach((button,index)=>{
+  button.onclick=()=>{
+    filter=index;
+    for(const item of byId("filters").children)item.setAttribute("aria-pressed",String(item===button));
+    reset();
+  };
+});
+byId("query").oninput=reset;
+byId("original").onchange=reset;
+byId("more").onclick=()=>{limit+=5;render()};
+byId("wrong").onclick=()=>openRecord(records.find(r=>r.call.symbol==="SINGULARITY"));
+byId("close").onclick=()=>byId("detail").close();
+const readings=[
+  ["从 DOGE 到.xyz：Meme 文化的三次进化","meme-culture-evolution","从网络玩笑到社区身份，回看 Meme 文化的三个阶段。"],
+  ["如何研究一个早期信号？","early-signal-research","从信息源、传播路径和链上证据判断一个信号的价值。"],
+  ["我的 DYOR 检查清单","dyor-checklist","把项目研究拆成可以逐项验证的问题。"]
+];
+for(const [title,slug,summary] of readings){
+  const link=add(byId("posts"),"a",title+" ↗");
+  link.href="https://cryptozen.fun/zh/writing/"+slug;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  add(link,"small",summary);
+}
+function landscape(){
+  const ctx=byId("scene").getContext("2d");
+  let seed=21;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  const dark=document.body.classList.contains("dark");
+  const ink=dark?"#100f1c":"#2e253d";
+  function rect(x,y,w,h,color){
+    ctx.fillStyle=color;
+    ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));
+  }
+  function disk(x,y,r,color){
+    for(let i=-r;i<=r;i++){
+      const half=Math.round(Math.sqrt(r*r-i*i));
+      rect(x-half,y+i,half*2+1,1,color);
+    }
+  }
+  const sky=ctx.createLinearGradient(0,0,0,105);
+  const palette=dark?["#1b1921","#484165","#aa6481","#ffae83"]:["#faf9f5","#faf2ea","#f9d6bb","#ffbd91"];
+  palette.forEach((color,i)=>sky.addColorStop(i/3,color));
+  rect(0,0,360,144,sky);
+  disk(212,55,34,dark?"#ffe5bc":"#f7683e");
+  for(let i=0;i<29;i++){
+    const x=random()*360,y=15+random()*56;
+    for(let j=0;j<6;j++)rect(x+random()*27,y+random()*4,random()*34+5,1,dark?"#ffdcc12c":"#fffaf3a6");
+  }
+  function ridge(points,color,roughness){
+    let offset=0;
+    for(let i=1;i<points.length;i++){
+      const [a,b]=points[i-1], [x,y]=points[i];
+      for(let j=a;j<x;j++){
+        offset=offset*.84+(random()-.5)*roughness;
+        const top=Math.floor(b+(j-a)/(x-a)*(y-b)+offset);
+        rect(j,top,1,108-top,color);
+      }
+    }
+  }
+  ridge([[0,80],[61,68],[81,73],[127,48],[163,75],[177,70],[203,85],[248,64],[275,75],[320,44],[360,62]],dark?"#705579":"#d7afae",1.4);
+  ridge([[0,63],[62,80],[104,62],[151,84],[169,81],[199,95],[223,82],[250,87],[293,60],[311,65],[360,39]],dark?"#55486b":"#ae8b9e",1.8);
+  ridge([[0,82],[54,72],[121,95],[141,91],[181,103],[238,95],[269,81],[284,83],[333,61],[360,66]],dark?"#403658":"#816d8b",1.5);
+  function pine(x,y,h,color){
+    rect(x,y-h,Math.max(1,h/24),h,color);
+    for(let j=2;j<h*.88;j++){
+      const width=(j*.19+1)*(random()*.42+.58);
+      rect(x-width,y-h+j,width*2,1,color);
+      if(random()>.5)rect(x-width-1,y-h+j+1,width*2+3,1,color);
+    }
+  }
+  for(let i=0;i<210;i++){
+    const x=Math.floor(random()*360);
+    const height=Math.max(0,Math.abs(x-190)*.16-6);
+    if(height>0)pine(x,108,height+random()*7, dark?"#39304c":"#635476");
+  }
+  const lake=ctx.createLinearGradient(0,107,0,144);
+  lake.addColorStop(0,dark?"#b6788e":"#fbd5b9");
+  lake.addColorStop(1,dark?"#4a4268":"#aea0b7");
+  rect(0,107,360,37,lake);
+  for(let i=0;i<400;i++){
+    const x=random()*360,y=107+random()*37;
+    rect(x,y,random()*18,1,random()>.5?"#fff1ce54":"#76568030");
+  }
+  for(let i=0;i<105;i++)rect(212+(random()-.6)*44,107+random()*37,random()*13,1,"#fff0bfc4");
+  for(let i=0;i<42;i++){
+    const x=295+random()*70;
+    pine(x,119,10+random()*30,"#4c405e");
+  }
+  for(let x=0;x<360;x++){
+    const y= x<130?116+x*.22:Math.min(145,128+(264-x)*.36,118+(340-x)*.18)+Math.sin(x*.18)*1.5+random()*2;
+    if(y<144)rect(x,y,1,145-y,ink);
+  }
+  for(const [x,h] of [[332,98],[352,122],[313,62],[297,41],[57,42],[79,24],[31,55]])pine(x,x<100?133:124,h,ink);
+  // 湖岸上的猫，耳朵、背脊与尾巴分别按像素绘制。
+  const cat=["#       #","#      ##","###   ###","#########","#########","#########"," ####### ","  #####  ","  ###### "," ####### "," ########"," ########","##########","##########","##########"," #########"];
+  cat.forEach((line,y)=>[...line].forEach((p,x)=>{if(p==="#")rect(268+x*2,96+y*2,2,2,ink)}));
+  rect(272,110,11,2,"#e56a42");rect(281,112,3,4,"#e56a42");
+  // 把固定的山林与湖岸缓存下来，只在切换主题时重画。
+  const background=document.createElement("canvas");
+  background.width=360;
+  background.height=144;
+  background.getContext("2d").drawImage(ctx.canvas,0,0);
+  const stars=Array.from({length:30},()=>[75+random()*220,4+random()*28,random()*6]);
+  const ripples=Array.from({length:65},()=>[112+random()*135,108+random()*21,random()*6,3+random()*9]);
+  return function draw(seconds){
+    ctx.drawImage(background,0,0);
+    if(dark){
+      for(const [x,y,phase] of stars){
+        ctx.globalAlpha=.5+.35*Math.sin(seconds*1.4+phase);
+        rect(x,y,1,1,"#fff7dd");
+      }
+    }
+    for(const [x,y,phase,length] of ripples){
+      const wave=Math.sin(seconds*1.8+phase);
+      ctx.globalAlpha=.26+.21*wave;
+      rect(x+3*Math.cos(seconds+phase),y,length*(1+.35*wave),1,"#fff7dd");
+    }
+    ctx.globalAlpha=1;
+    // 鸟群以不同的翼拍穿过天空，靠近树梢时逐渐淡出。
+    for(const [start,height,phase] of [[135,28,0],[146,34,1],[158,24,2.5],[254,43,4]]){
+      const x=45+(start-45+seconds*5)%254;
+      const y=height+2*Math.sin(seconds*.9+phase);
+      ctx.globalAlpha=Math.min(1,(x-45)/18,(299-x)/22);
+      const wing=Math.cos(seconds*5+phase);
+      for(let i=-3;i<=3;i++)rect(x+i,y-Math.round(Math.abs(i)*wing*.75),1,1,ink);
+    }
+    ctx.globalAlpha=1;
+    // 尾根固定在背影左侧，尾尖在明亮的水面前轻轻摆动。
+    for(let i=0;i<=25;i++){
+      const t=i/25;
+      const lift=Math.sin(seconds*1.55-t*1.4);
+      rect(270-17*t,123+3*Math.sin(t*Math.PI)-t*t*(7+5*lift),3,3,ink);
+    }
+  };
+}
+let drawScene=landscape();
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+const motion=byId("motion");
+let paused=reducedMotion.matches;
+let visible=true;
+let elapsed=0;
+let frameTimer;
+function syncMotion(){
+  clearInterval(frameTimer);
+  motion.title=paused?"播放风景动效":"暂停风景动效";
+  motion.setAttribute("aria-label",motion.title);
+  motion.firstElementChild.textContent=paused?"▶":"Ⅱ";
+  drawScene(elapsed);
+  if(paused||document.hidden||!visible)return;
+  let previous=performance.now();
+  frameTimer=setInterval(()=>{
+    const now=performance.now();
+    elapsed+=Math.min(now-previous,200)/1000;
+    previous=now;
+    drawScene(elapsed);
+  },1000/12);
+}
+motion.onclick=()=>{paused=!paused;syncMotion()};
+reducedMotion.addEventListener("change",event=>{paused=event.matches;syncMotion()});
+document.addEventListener("visibilitychange",syncMotion);
+new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  syncMotion();
+}).observe(byId("scene"));
+syncMotion();
+function info(title,content){
+  byId("name").textContent=title;
+  byId("body").replaceChildren();
+  add(byId("body"),"p",content);
+  byId("detail").showModal();
+  byId("detail").scrollTop=0;
+}
+const radarData=[
+  ["AI Agent",92,[4,7,5,9,11,8,13,12,17,15,19,23,21,26],"CLAUDIA"],
+  ["动物梗",84,[6,9,8,12,8,11,13,17,16,20,15,18,21,24],"updog"],
+  ["Solana 生态",76,[22,19,23,17,15,18,12,14,10,11,6,9,5,8],"LEAN"],
+  ["互联网文化",69,[5,8,7,12,8,6,13,17,12,18,14,16,22,21],"POIS"],
+  ["DeFi",58,[22,19,20,13,16,11,13,15,10,12,6,9,5,4],"ICE"]
+];
+radarData.forEach(([name,score,values,symbol],index)=>{
+  const row=add(byId("trends"),"button","","line");
+  add(row,"span",String(index+1).padStart(2,"0"),"rank");
+  add(row,"span",name);
+  const graph=add(row,"canvas","");
+  graph.width=144;graph.height=58;
+  const ctx=graph.getContext("2d");
+  const color=values[0]<values.at(-1)?"#229873":"#d85c51";
+  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineJoin="round";
+  values.forEach((val,i)=>ctx.lineTo(i*11,56-val*2));
+  ctx.stroke();
+  ctx.lineTo(143,58);ctx.lineTo(0,58);
+  const shade=ctx.createLinearGradient(0,0,0,58);
+  shade.addColorStop(0,color+"40");shade.addColorStop(1,color+"00");
+  ctx.fillStyle=shade;ctx.fill();
+  add(row,"span",score,"score");
+  row.onclick=()=>{
+    info(name,"演示热度 "+score+" / 100。此处的趋势和关联仅用于预览布局。");
+    add(byId("body"),"button","阅读 "+symbol+" 研究记录 →","action").onclick=()=>openRecord(records.find(r=>r.call.symbol===symbol));
+  };
+});
+byId("method").onclick=()=>info("热度如何计算","热度衡量同一时点各叙事的相对活跃程度。实际榜单需要结合成交量、流动性、样本集中度和推广因素阅读。\n\n此原型的五条曲线和分值均为演示数据。");
+byId("about").onclick=()=>info("关于 CryptoZen","我是 @0CryptoZero，独立开发者和链上研究者。\n\n我关心一个梗从哪里来、如何形成社区，以及热度退去后还剩下什么。这里保存着我的原始判断、立场变化和事后复盘。\n\n日志里的持仓和观点均来自记录当时的披露。");
+function search(){
+  byId("searchbox").hidden=false;
+  byId("journal").scrollIntoView();
+  byId("query").focus();
+}
+byId("search").onclick=search;
+document.addEventListener("keydown",event=>{
+  if(event.key==="/" && event.target!==byId("query") && !byId("detail").open){event.preventDefault();search()}
+  if(event.key==="Escape" && event.target===byId("query")){
+    byId("query").value="";
+    byId("searchbox").hidden=true;
+    reset();
+    byId("search").focus();
+  }
+});
+byId("mode").onclick=event=>{
+  event.currentTarget.textContent=document.body.classList.toggle("dark")?"☀":"☾";
+  drawScene=landscape();
+  drawScene(elapsed);
+};
+render();
+</script>
+</html>

@@ -1,36 +1,25 @@
-/**
- * [locale]/page.tsx —— 首页（sabanna 手绘风单页）
- * 打字机 Hero → 方程式跑马灯 → 01/Track Record（calls 数据源） → 02/Writing 文章
- * → 03/Resources 推荐 → 理念区。
- */
-
 import Link from "next/link";
-import Image from "next/image";
 import Container from "@/components/Container";
-import NewsMarquee from "@/components/NewsMarquee";
-import HomeTrackRecord from "@/components/dashboard/HomeTrackRecord";
-import ArticlesSection from "@/components/ArticlesSection";
-import TypewriterHero from "@/components/TypewriterHero";
+import ResearchEventRow from "@/components/dashboard/ResearchEventRow";
+import { fmtCalledAt, getTr, verdictLabel } from "@/components/dashboard/tr";
 import { getAllPosts } from "@/lib/posts";
-import { getLinks } from "@/lib/links";
 import { readCallRecordsCached } from "@/lib/calls-store";
-import { activityAt } from "@/lib/calls-stats";
-import { fetchCoinData } from "@/lib/watchlist";
-import { fetchEqnNews } from "@/lib/eqn";
-import { HERO_LOGOS } from "@/lib/coin-images";
+import { callThesis, outcomeLessons } from "@/lib/calls-text";
+import { latestResearchEvent, sortRecordsByActivity } from "@/lib/research-events";
+import { getCoverageStats, getLeaderboard } from "@/lib/radar/queries";
 import { siteConfig } from "@/lib/siteConfig";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
+import { safeTokenSlug } from "@/lib/coin-format";
 
 export const revalidate = 300;
 
-/** 首页 SEO：canonical + 中英 hreflang 互指 */
-export function generateMetadata({
-  params,
-}: {
-  params: { locale: string };
-}): import("next").Metadata {
+export function generateMetadata({ params }: { params: { locale: string } }): import("next").Metadata {
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
   return {
+    title: locale === "zh" ? "我的 Memecoin 研究日志" : "My Memecoin Research Journal",
+    description: locale === "zh"
+      ? "CryptoZen 跟踪 Meme 叙事如何传播、资金何时进场，也公开记录哪些判断后来被推翻。"
+      : "CryptoZen tracks how memes spread and capital moves, and documents which judgments were later proven wrong.",
     alternates: {
       canonical: `/${locale}`,
       languages: { zh: "/zh", en: "/en", "x-default": "/zh" },
@@ -38,44 +27,50 @@ export function generateMetadata({
   };
 }
 
-export default async function HomePage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function HomePage({ params }: { params: { locale: string } }) {
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
   const t = getDictionary(locale);
-
+  const tr = getTr(locale);
   const posts = getAllPosts(locale);
-  const links = getLinks();
-  const [callRecords, news] = await Promise.all([
-    readCallRecordsCached(),
-    fetchEqnNews(3),
-  ]);
+  const records = sortRecordsByActivity(await readCallRecordsCached());
+  const latest = records.slice(0, 5);
+  const [leaderboard, coverage] = [getLeaderboard(), getCoverageStats()];
 
-  /* Track Record：最近最活跃的 5 条判断（更新会顶上来），并预取现价 */
-  const latestCalls = [...callRecords]
-    .sort((a, b) => activityAt(b).localeCompare(activityAt(a)))
-    .slice(0, 5);
-  const currentMap: Record<
-    string,
-    { priceUsd?: number; mcap?: number; imageUrl?: string }
-  > = {};
-  await Promise.all(
-    latestCalls.map(async (r) => {
-      if (r.outcome) return; // 已复盘的不需要现价
-      const d = await fetchCoinData(r.call.contractAddress, {
-        pairAddress: r.call.pairAddress,
-      }).catch(() => null);
-      if (d) {
-        currentMap[r.call.contractAddress] = {
-          priceUsd: d.priceUsd || undefined,
-          mcap: d.marketCap ?? d.fdv,
-          imageUrl: d.imageUrl,
-        };
-      }
-    })
+  const ranked = leaderboard.map((row, index) => ({ ...row, rank: index + 1 }));
+  const comparable = ranked.filter((row) => row.rankDelta24h !== null);
+  const radarRows = (comparable.length > 0 ? comparable : ranked)
+    .sort((a, b) =>
+      comparable.length > 0
+        ? (b.rankDelta24h ?? 0) - (a.rankDelta24h ?? 0) || b.heat - a.heat || a.slug.localeCompare(b.slug)
+        : b.heat - a.heat || a.slug.localeCompare(b.slug),
+    )
+    .slice(0, 3);
+
+  const firstId = latest[0]?.call.id;
+  const wrongReviews = records.filter((record) =>
+    record.outcome?.verdict === "wrong" && !record.call.isHistorical,
   );
+  const closedReviews = records.filter((record) => record.outcome && !record.call.isHistorical);
+  const review = wrongReviews.find((record) => record.call.id !== firstId) ?? wrongReviews[0] ?? closedReviews[0];
+
+  const relatedSlugs = [...latest, ...(review ? [review] : [])].flatMap((record) => record.call.relatedReports);
+  const featuredPosts = [
+    ...relatedSlugs.map((slug) => posts.find((post) => post.slug === slug)),
+    ...posts,
+  ].filter((post, index, array): post is NonNullable<typeof post> =>
+    Boolean(post) && array.findIndex((candidate) => candidate?.slug === post?.slug) === index,
+  ).slice(0, 2);
+
+  const snapshot = coverage.lastOkIngestAt
+    ? new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "Asia/Shanghai",
+      }).format(new Date(coverage.lastOkIngestAt * 1000))
+    : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -85,134 +80,134 @@ export default async function HomePage({
         name: "CryptoZen",
         url: siteConfig.url,
         inLanguage: ["zh-CN", "en"],
-        description:
-          locale === "en"
-            ? "Personal website of an independent developer. Research notes on Web3, on-chain analysis, and AI search visibility (GEO). Not a crypto investment platform."
-            : "独立开发者的个人网站。研究笔记覆盖 Web3、链上分析与 AI 搜索可见度（GEO）。本站不是加密投资平台。",
-        disambiguatingDescription:
-          locale === "en"
-            ? "A personal content and research website. It is not an exchange, wallet, token sale, airdrop, or any financial service, and never asks visitors to connect wallets or deposit funds."
-            : "个人内容与研究网站，不是交易所、钱包、代币发行、空投或任何金融服务，从不要求访客连接钱包或充值。",
+        description: locale === "en"
+          ? "CryptoZen's personal memecoin research journal, with dated theses, disclosures, updates and post-mortems."
+          : "CryptoZen 的个人 Memecoin 研究日志，公开带日期的判断依据、利益披露、更新与复盘。",
+        disambiguatingDescription: locale === "en"
+          ? "A personal content and research website. It is not an exchange, wallet, token sale, airdrop, or any financial service, and never asks visitors to connect wallets or deposit funds."
+          : "个人内容与研究网站，不是交易所、钱包、代币发行、空投或任何金融服务，从不要求访客连接钱包或充值。",
       },
       {
         "@type": "Person",
         name: "CryptoZen",
+        alternateName: "@0CryptoZero",
         url: siteConfig.url,
-        sameAs: [
-          siteConfig.social.twitter,
-          siteConfig.social.telegram,
-          "https://github.com/cryptozeroyz",
-          "https://peekgeolab.com/",
-        ],
-        jobTitle:
-          locale === "en"
-            ? "Independent Developer & Researcher"
-            : "独立开发者与研究员",
-        description:
-          locale === "en"
-            ? "Independent developer researching Web3 and AI search visibility (GEO)."
-            : "独立开发者，研究方向包括 Web3 与 AI 搜索可见度（GEO）。",
+        sameAs: [siteConfig.social.twitter, siteConfig.social.telegram, "https://github.com/cryptozeroyz", siteConfig.social.peekgeolab],
+        jobTitle: locale === "en" ? "Independent Developer & Researcher" : "独立开发者与研究员",
+        description: locale === "en"
+          ? "Independent researcher documenting memecoin narratives, on-chain evidence and research mistakes."
+          : "独立研究者，记录 Memecoin 叙事、链上依据与被验证推翻的判断。",
       },
     ],
   };
 
   return (
-    <div className="home-paper">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <TypewriterHero locale={locale} />
-        {/* 快讯跑马灯（点击进入 /news） */}
-        <Container>
-          <NewsMarquee items={news} href={`/${locale}/news`} />
-        </Container>
+    <div className="cz3-home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <Container>
+        <header className="cz-home-hero">
+          <div className="cz-eyebrow">CryptoZen · @0CryptoZero / {locale === "zh" ? "独立研究" : "Independent research"}</div>
+          <h1>{locale === "zh" ? "我的 Memecoin 研究日志" : "My Memecoin Research Journal"}</h1>
+          <p>{locale === "zh"
+            ? "我跟踪一个梗如何传播、资金何时进场，也记录哪些判断后来被推翻。"
+            : "I track how a meme spreads and when capital arrives, and record which judgments are later proven wrong."}</p>
+          <div className="cz-home-proof cz-mono">
+            <span>{records.length} {locale === "zh" ? "条判断" : "calls"}</span>
+            <span>{records.filter((record) => !record.outcome).length} {locale === "zh" ? "待复盘" : "open"}</span>
+            <span>{records.filter((record) => record.outcome).length} {locale === "zh" ? "已复盘" : "reviewed"}</span>
+          </div>
+        </header>
 
-      {/* ============ Track Record（最近 2 条判断 + 看板入口，完整看板见 /dashboard） ============ */}
-      {latestCalls.length > 0 && (
-        <section id="watchlist" className="scroll-mt-24">
-          <Container className="py-7 sm:py-8">
-            <div className="home-sh"><span className="no">01 / </span>Track Record</div>
-            <div className="mt-5">
-              <HomeTrackRecord
-                records={latestCalls}
-                locale={locale}
-                currentMap={currentMap}
-                viewAllHref={`/${locale}/dashboard`}
-                boardTitle={t.dashboard.title}
-              />
+        <div className="cz-home-grid">
+          <section id="watchlist" className="cz-home-recent" aria-labelledby="recent-research-title">
+            <div className="cz-section-head">
+              <h2 id="recent-research-title">{locale === "zh" ? "最近研究" : "Latest research"}</h2>
+              <Link href={`/${locale}/dashboard`}>{locale === "zh" ? "全部日志" : "All entries"} →</Link>
             </div>
-          </Container>
-        </section>
-      )}
+            {latest[0] ? (
+              <ResearchEventRow record={latest[0]} locale={locale} defaultExpanded />
+            ) : (
+              <p className="cz-empty">{locale === "zh" ? "暂无研究记录。" : "No research entries yet."}</p>
+            )}
+          </section>
 
+          <aside className="cz-home-radar cz-panel" aria-labelledby="home-radar-title">
+            <div className="cz-panel-heading">
+              <h2 id="home-radar-title">{locale === "zh" ? "叙事雷达" : "Narrative radar"}</h2>
+              <span>{comparable.length > 0 ? (locale === "zh" ? "24h 名次提升" : "24h rank gain") : (locale === "zh" ? "当前热度" : "Current heat")}</span>
+            </div>
+            {radarRows.length > 0 ? (
+              <ol className="cz-radar-list">
+                {radarRows.map((row) => (
+                  <li key={row.slug}>
+                    <Link href={`/${locale}/radar/narrative/${row.slug}`}>
+                      <span className="cz-radar-rank cz-mono">{String(row.rank).padStart(2, "0")}</span>
+                      <span className="cz-radar-name">{locale === "zh" ? row.name_zh : row.name_en}<small>{row.tokenCount} {locale === "zh" ? "个有效样本" : "tokens"}</small></span>
+                      <span className={`cz-radar-change cz-mono${(row.rankDelta24h ?? 0) > 0 ? " up" : (row.rankDelta24h ?? 0) < 0 ? " down" : ""}`}>
+                        {row.rankDelta24h === null ? "—" : `${row.rankDelta24h > 0 ? "↑" : row.rankDelta24h < 0 ? "↓" : "·"} ${Math.abs(row.rankDelta24h)}`}
+                      </span>
+                      <strong className="cz-mono">{row.heat.toFixed(0)}</strong>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="cz-empty">{locale === "zh" ? "行情暂不可用，仍可查看原始判断。" : "Market data is unavailable; original research remains readable."}</p>
+            )}
+            <div className="cz-radar-footer">
+              <span>{snapshot ? `${locale === "zh" ? "截至" : "As of"} ${snapshot}` : (locale === "zh" ? "等待下次采集" : "Awaiting collection")}</span>
+              <Link href={`/${locale}/radar/methodology`}>{locale === "zh" ? "热度方法" : "Method"} →</Link>
+            </div>
+          </aside>
 
-      {/* ============ 文章 ============ */}
-      <section id="articles" className="scroll-mt-24">
-        <Container className="py-7 sm:py-8">
-          <div className="home-sh"><span className="no">02 / </span>Writing</div>
-          <div className="mt-5">
-            <ArticlesSection posts={posts.slice(0, 2)} locale={locale} t={t} />
-          <div className="mt-6 flex justify-center gap-4">
-            <a href={`/${locale}/writing`} className="rounded-full border-2 border-dashed border-[#2a2230] bg-white px-6 py-2.5 font-mono text-[13px] text-[#2a2230] transition-all hover:border-solid hover:border-[#ff5b3a] hover:text-[#ff5b3a]">More writings →</a>
-          </div>
-          </div>
-        </Container>
-      </section>
+          <section className="cz-home-more-events" aria-label={locale === "zh" ? "更多研究动态" : "More research activity"}>
+            {latest.slice(1).map((record) => <ResearchEventRow key={record.call.id} record={record} locale={locale} />)}
+            {latest.length > 0 && (
+              <p className="cz-last-record">{locale === "zh" ? "最后记录" : "Last entry"} · <time dateTime={latestResearchEvent(latest[0]).at}>{fmtCalledAt(latestResearchEvent(latest[0]).at)}</time></p>
+            )}
+          </section>
 
-      {/* ============ 好物精选（首页 3+1，全集见 /resources） ============ */}
-      {links.length > 0 && (
-        <section id="links" className="scroll-mt-24">
-          <Container className="py-7 sm:py-8">
-            <div className="home-sh"><span className="no">03 / </span>Resources</div>
-            <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {links.slice(0, 3).map((l) => (
-                <Link
-                  key={l.url}
-                  href={`/${locale}/resources`}
-                  className="group flex flex-col overflow-hidden rounded-[4px_18px_4px_22px] border-[1.5px] border-dashed border-[#2a2230] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[#ff5b3a] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
-                >
-                  <div className="flex aspect-[16/9] items-center justify-center bg-codebg px-4">
-                    <span className="min-w-0 truncate text-sm font-semibold text-heading transition-colors group-hover:text-accent dark:group-hover:text-accent-mint">
-                      {l.type === "file" ? "📄 " : l.type === "book" ? "📖 " : l.type === "goods" ? "🎒 " : "🔧 "}
-                      {l.title}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <p className="line-clamp-2 text-[13px] leading-relaxed text-muted">
-                      {l.comment}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-
-              {/* 第 4 张：查看全部（Track Record 3+1 同款入口卡） */}
-              <Link
-                href={`/${locale}/resources`}
-                className="group flex min-h-[180px] flex-col rounded-[16px_20px_14px_22px] border-[1.5px] border-dashed border-[#5c2a52] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-solid hover:border-[#ff5b3a] hover:shadow-[6px_8px_0_rgba(92,42,82,.12)]"
-              >
-                <div className="font-serif text-[17px] font-bold text-[#5c2a52]">
-                  {locale === "zh" ? "好物推荐" : "Resources"}
-                </div>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                  {locale === "zh"
-                    ? "读过的书、用过的工具、踩过的坑。"
-                    : "Books, tools and hard-earned lessons."}
-                </p>
-                <div className="mt-auto w-full border-t border-dashed border-[#2a2230]/25 pt-3">
-                  <span className="inline-block font-mono text-[12px] text-[#ff5b3a] transition-transform duration-200 group-hover:translate-x-1">
-                    {locale === "zh" ? "查看全部" : "View all"} →
-                  </span>
-                </div>
+          {review?.outcome && (
+            <aside className="cz-home-review cz-panel">
+              <div className="cz-panel-heading"><h2>{locale === "zh" ? "我看错了什么" : "What I got wrong"}</h2></div>
+              <Link className="cz-review-token" href={`/${locale}/token/${safeTokenSlug(review.call.symbol)}#call-${review.call.id}`}>
+                {review.call.symbol} · {verdictLabel(review.outcome.verdict, tr)}
               </Link>
+              <p className="cz-review-date cz-mono">{fmtCalledAt(review.outcome.closedAt)} · {review.outcome.returnAtClose >= 0 ? "+" : ""}{review.outcome.returnAtClose}%</p>
+              <blockquote>“{callThesis(review.call, locale)}”</blockquote>
+              <p className="cz-review-lesson">{outcomeLessons(review.outcome, locale)}</p>
+              <Link className="cz-review-link" href={`/${locale}/token/${safeTokenSlug(review.call.symbol)}#call-${review.call.id}`}>
+                {locale === "zh" ? "查看这次复盘" : "Read the post-mortem"} →
+              </Link>
+            </aside>
+          )}
+
+          <section id="articles" className="cz-home-writing" aria-labelledby="home-writing-title">
+            <div className="cz-section-head">
+              <h2 id="home-writing-title">{locale === "zh" ? "深度文章" : "In-depth writing"}</h2>
+              <Link href={`/${locale}/writing`}>{locale === "zh" ? "全部文章" : "All articles"} →</Link>
             </div>
-          </Container>
-        </section>
-      )}
+            <div className="cz-writing-grid">
+              {featuredPosts.map((post) => (
+                <article key={post.slug}>
+                  <span className="cz-mono">{t.category[post.category]} · {post.date}</span>
+                  <h3><Link href={`/${locale}/writing/${post.slug}`}>{post.title}</Link></h3>
+                  <p>{post.excerpt}</p>
+                  <Link href={`/${locale}/writing/${post.slug}`}>{locale === "zh" ? "阅读研究" : "Read research"} →</Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
 
-      {/* ============ 关于我 ============ */}
-
-      <section className="home-philo"><div className="mx-auto max-w-[860px] px-6 py-20 text-center"><div className="font-serif text-[clamp(30px,5vw,48px)] font-bold leading-[1.3] text-[#5c2a52]">Stay curious.<br/>Stay skeptical.</div><p className="mt-5 text-[13px] tracking-[.1em] text-[#2a2230]/70">保持好奇 · 保持怀疑 · An Operator. A Trader. An Observer.</p></div></section>
+        <nav id="links" className="cz-home-explore" aria-label={locale === "zh" ? "继续探索" : "Explore more"}>
+          <span>{locale === "zh" ? "继续探索" : "Explore"}</span>
+          <Link href={`/${locale}/news`}>{t.nav.news}</Link>
+          <Link href={`/${locale}/resources`}>{t.nav.links}</Link>
+          <Link href={`/${locale}/alpha`}>{locale === "zh" ? "好运签" : "Daily Zen"}</Link>
+          <Link href={`/${locale}/bookmarks`}>{t.nav.bookmarks}</Link>
+        </nav>
+      </Container>
     </div>
   );
 }

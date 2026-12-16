@@ -65,16 +65,19 @@ export default function CallKline({
   chain,
   pair,
   marks,
+  endAt,
 }: {
   chain: string;
   pair: string;
   /** 时间戳（秒）+ 标记类型 */
   marks: Mark[];
+  /** 已复盘记录可将默认图表截止到复盘日 */
+  endAt?: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
-  const [range, setRange] = useState<Range>("7D");
+  const [range, setRange] = useState<Range>(endAt ? "ALL" : "7D");
   const [candles, setCandles] = useState<Candle[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -91,6 +94,7 @@ export default function CallKline({
           );
           const j: { candles?: Candle[] } = await res.json();
           let list = j.candles ?? [];
+          if (endAt) list = list.filter((candle) => candle.t <= endAt);
           /* 30m：GeckoTerminal 无此聚合，用 15m 合成 */
           if (r === "30m") list = aggregateCandles(list, 1800);
           if (cancelled) return;
@@ -110,7 +114,7 @@ export default function CallKline({
     return () => {
       cancelled = true;
     };
-  }, [chain, pair, range]);
+  }, [chain, pair, range, endAt]);
 
   /* 初始化图表（一次） */
   useEffect(() => {
