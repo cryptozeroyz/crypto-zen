@@ -1623,6 +1623,13 @@
     "at": "2026-12-16T16:22:00",
     "type": "thesis-change",
     "content": "立场调整 stance: watch → bearish"
+   },
+   {
+    "callId": "2026-12-03-lean",
+    "at": "2026-12-16T16:22:00",
+    "type": "note",
+    "content": "Lean Solana Client、leanc 编译器\t最核心、最具差异化的技术资产\n\n此处依然看多，保持耐心",
+    "contentEn": "Lean Solana Client, leanc compiler\tThe most core, most differentiated technical asset\n\nStill bullish here, stay patient"
    }
   ],
   "outcome": null
