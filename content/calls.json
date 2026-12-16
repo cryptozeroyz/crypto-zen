@@ -1573,7 +1573,7 @@
    "symbol": "LEAN",
    "contractAddress": "B2HU7PEkoKmhkMhfZa5tFN3YJdwLeLq6Fg85saoo111",
    "calledAt": "2026-12-03T13:58:00",
-   "stance": "watch",
+   "stance": "bearish",
    "priceAtCall": 0.000984,
    "mcapAtCall": 984018,
    "narrative": "Lean Client 是一个使用 Lean 4 编写、采用 MIT 许可证开源的 Solana 验证者客户端，同时提供自研编译器 leanc、本地 sBPF 虚拟机、区块回放、区块验证和链上状态执行等工具",
@@ -1617,6 +1617,12 @@
     "content": "我增加了对 LEAN 的 V2 版本研报，lean 的叙事需要时间来证明其价值。耐心持有\nhttps://x.com/0CryptoZero/status/2128697325803696185",
     "contentEn": "I have added a V2 research report on LEAN; the lean narrative needs time to prove its value. Hold patiently.\nhttps://x.com/0CryptoZero/status/2128697325803696185",
     "positionAction": "add"
+   },
+   {
+    "callId": "2026-12-03-lean",
+    "at": "2026-12-16T16:22:00",
+    "type": "thesis-change",
+    "content": "立场调整 stance: watch → bearish"
    }
   ],
   "outcome": null
@@ -1698,6 +1704,15 @@
    "narrativeType": "meme-culture",
    "horizon": "weeks",
    "invalidation": "大量相同叙事文案和 call 账号，存在协同推盘可能，但可能存在庄盘可能（概率较小）",
+   "narrativeEn": "Core narrative: \"the next WIF\"",
+   "thesisEn": "The classic dogwifhat lore itself (this is one of the most well-known narratives in the Solana dog meme sector)\nA version actively amplified by communities and call accounts on X, especially with multiple accounts in the Chinese-speaking circle copying almost verbatim the same \"narrative summary.\" There were previously older ACHI-related tokens paying tribute to WIF, but this time it is a brand-new pump.fun launch, restarting purely on narrative, so at this stage I am bearish",
+   "catalystsEn": [
+    "This is typical early-stage hype of \"narrative + synchronized shilling across multiple accounts,\" and has not yet reached breakout level"
+   ],
+   "risksEn": [
+    "Narrative fatigue"
+   ],
+   "invalidationEn": "A large amount of identical narrative copy and call accounts suggests possible coordinated shilling, but there may also be a market-maker operation (lower probability)",
    "disclosure": {
     "position": "none",
     "sponsored": false,
@@ -1707,16 +1722,7 @@
    "tags": [],
    "isHistorical": false,
    "priceSource": "auto",
-   "pairAddress": "FXKT46S6or8Y9UgFoEBCHNfRZZH5rqGzFcWmgcMEwthw",
-   "narrativeEn": "Core narrative: \"the next WIF\"",
-   "thesisEn": "The classic dogwifhat lore itself (this is one of the most well-known narratives in the Solana dog meme sector)\nA version actively amplified by communities and call accounts on X, especially with multiple accounts in the Chinese-speaking circle copying almost verbatim the same \"narrative summary.\" There were previously older ACHI-related tokens paying tribute to WIF, but this time it is a brand-new pump.fun launch, restarting purely on narrative, so at this stage I am bearish",
-   "invalidationEn": "A large amount of identical narrative copy and call accounts suggests possible coordinated shilling, but there may also be a market-maker operation (lower probability)",
-   "catalystsEn": [
-    "This is typical early-stage hype of \"narrative + synchronized shilling across multiple accounts,\" and has not yet reached breakout level"
-   ],
-   "risksEn": [
-    "Narrative fatigue"
-   ]
+   "pairAddress": "FXKT46S6or8Y9UgFoEBCHNfRZZH5rqGzFcWmgcMEwthw"
   },
   "updates": [],
   "outcome": null
