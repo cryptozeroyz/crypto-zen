@@ -1739,5 +1739,52 @@
   },
   "updates": [],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-17-pino",
+   "chain": "solana",
+   "tokenName": "Pino",
+   "symbol": "PINO",
+   "contractAddress": "6d9fD5SxvN4DAG4SHQD8pebm8TM6XeSbYezPDjdapump",
+   "calledAt": "2026-12-17T14:05:00",
+   "stance": "watch",
+   "priceAtCall": 0.003693,
+   "mcapAtCall": 3412444,
+   "narrative": "AI 角色实验，  Pino 是一只生活在 3D 虚拟小镇里的自主 AI 几维鸟（kiwi bird）。它有独立的认知系统（认知引擎）：",
+   "thesis": "1、被《卫报》等主流媒体报道\n2、Solana 上 AI 相关代币整体有热度，Pino 因为有真实可观察的自主行为（网站、X、日记都能验证），比普通 AI meme 更有深度和差异化。",
+   "catalysts": [
+    "技术升级落地：自定义引擎 + 微调 LLM 上线，提升流畅度、独特性，并更难被简单复制。",
+    "社交与内容增长：Instagram/TikTok/X 粉丝继续增加，更多病毒式日常内容。"
+   ],
+   "risks": [
+    "叙事依赖持续开发者投入和注意力维持"
+   ],
+   "narrativeType": "meme-culture",
+   "horizon": "weeks",
+   "invalidation": "整体是叙事关注 + 动量 + 社区传播驱动的典型微盘拉升，而不是基本面突然大变",
+   "disclosure": {
+    "position": "none",
+    "sponsored": false,
+    "referral": false
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "BHKyty1uDDxSwAkhkefn8ZwNQZjfQrmC672D2UW874dD",
+   "narrativeEn": "AI character experiment, Pino is an autonomous AI kiwi bird living in a 3D virtual small town. It has an independent cognitive system (cognitive engine):",
+   "thesisEn": "1. Covered by mainstream media such as The Guardian\n2. AI-related tokens on Solana are generally hot; because Pino has real, observable autonomous behavior (verifiable via the website, X, and diary), it has more depth and differentiation than ordinary AI memes.",
+   "invalidationEn": "Overall it is a typical micro-cap pump driven by narrative attention + momentum + community spread, rather than a sudden major change in fundamentals",
+   "catalystsEn": [
+    "Technical upgrade rollout: custom engine + fine-tuned LLM launch, improving fluency and uniqueness while making it harder to simply replicate.",
+    "Social and content growth: Instagram/TikTok/X followers continue to increase, with more viral daily content."
+   ],
+   "risksEn": [
+    "The narrative depends on sustained developer commitment and maintaining attention"
+   ]
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
