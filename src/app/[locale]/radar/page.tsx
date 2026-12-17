@@ -1,25 +1,18 @@
-/**
- * [locale]/radar —— MemeRadar 热度排行榜（公开首页即榜单）
- * 动态渲染（数据在 VPS 的 SQLite，构建机上不存在）；查询层有 30s 进程内缓存。
- * SEO：H1 含主题关键词 + 介绍段、ItemList 结构化数据、hreflang、独立 OG。
- */
-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Container from "@/components/Container";
-import LifecycleBadge from "@/components/radar/LifecycleBadge";
+import EditorialLineChart from "@/components/editorial/EditorialLineChart";
+import { Kicker, PageIntro, SectionHead, TextLink } from "@/components/editorial/EditorialPrimitives";
+import MiniSparkline from "@/components/dashboard/Sparkline";
 import RadarFooter from "@/components/radar/RadarFooter";
-import RadarNav from "@/components/radar/RadarNav";
+import HeatmapGrid from "@/components/radar/HeatmapGrid";
+import RotationMatrix from "@/components/radar/RotationMatrix";
+import MarketSocialMatrix from "@/components/radar/MarketSocialMatrix";
+import LifecycleBadge from "@/components/radar/LifecycleBadge";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
 import { getLeaderboard, getDataFreshness, getCoverageStats, getRotationMatrix, getMarketSocialMatrix, getSocialBadgeMap } from "@/lib/radar/queries";
-import MarketSocialMatrix from "@/components/radar/MarketSocialMatrix";
 import { SUPPORTED_CHAINS } from "@/lib/radar/chains";
-import CoverageBar from "@/components/radar/CoverageBar";
-import HeatmapGrid from "@/components/radar/HeatmapGrid";
-import RotationMatrix from "@/components/radar/RotationMatrix";
-import Sparkline from "@/components/radar/Sparkline";
 
 export const dynamic = "force-dynamic";
 
@@ -30,219 +23,114 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
   return {
     title,
     description: t.radar.intro,
-    alternates: {
-      canonical: `/${locale}/radar`,
-      languages: { zh: "/zh/radar", en: "/en/radar", "x-default": "/zh/radar" },
-    },
+    alternates: { canonical: `/${locale}/radar`, languages: { zh: "/zh/radar", en: "/en/radar", "x-default": "/zh/radar" } },
     twitter: { card: "summary_large_image" },
   };
 }
 
-function fmtCompact(n: number): string {
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
-  if (n >= 1e3) return `$${(n / 1e3).toFixed(1)}K`;
-  return `$${Math.round(n)}`;
+function fmtCompact(value: number): string {
+  if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
+  if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
+  if (value >= 1e3) return `$${(value / 1e3).toFixed(1)}K`;
+  return `$${Math.round(value)}`;
 }
 
 const CATEGORIES = ["ai", "animal", "culture", "people", "infra", "defi", "gaming"] as const;
 
-export default function RadarPage({
-  params,
-  searchParams,
-}: {
-  params: { locale: string };
-  searchParams: { cat?: string; chain?: string };
-}) {
+export default function RadarPage({ params, searchParams }: { params: { locale: string }; searchParams: { cat?: string; chain?: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale: Locale = params.locale;
   const t = getDictionary(locale);
   const r = t.radar;
-
   const cat = CATEGORIES.includes(searchParams.cat as (typeof CATEGORIES)[number]) ? searchParams.cat! : null;
-  const chain = (SUPPORTED_CHAINS as readonly string[]).includes(searchParams.chain ?? "")
-    ? searchParams.chain!
-    : null;
+  const chain = (SUPPORTED_CHAINS as readonly string[]).includes(searchParams.chain ?? "") ? searchParams.chain! : null;
   const all = getLeaderboard(chain);
-  const rows = cat ? all.filter((x) => x.category === cat) : all;
+  const rows = cat ? all.filter((row) => row.category === cat) : all;
   const freshness = getDataFreshness();
+  const coverage = getCoverageStats();
   const socialBadges = getSocialBadgeMap();
-
-  /* 组合筛选链接：保留另一个维度 */
+  const lead = rows[0];
   const qs = (next: { cat?: string | null; chain?: string | null }) => {
-    const c = next.cat === undefined ? cat : next.cat;
-    const ch = next.chain === undefined ? chain : next.chain;
-    const parts = [c ? `cat=${c}` : "", ch ? `chain=${ch}` : ""].filter(Boolean);
+    const nextCat = next.cat === undefined ? cat : next.cat;
+    const nextChain = next.chain === undefined ? chain : next.chain;
+    const parts = [nextCat ? `cat=${nextCat}` : "", nextChain ? `chain=${nextChain}` : ""].filter(Boolean);
     return `/${locale}/radar${parts.length ? `?${parts.join("&")}` : ""}`;
   };
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: r.title,
     description: r.intro,
     numberOfItems: rows.length,
-    itemListElement: rows.slice(0, 20).map((row, i) => ({
+    itemListElement: rows.slice(0, 20).map((row, index) => ({
       "@type": "ListItem",
-      position: i + 1,
+      position: index + 1,
       name: locale === "en" ? row.name_en : row.name_zh,
       url: `${siteConfig.url}/${locale}/radar/narrative/${row.slug}`,
     })),
   };
 
   return (
-    <Container className="py-10 sm:py-14">
+    <div className="ed-shell">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <RadarNav locale={locale} t={t} />
-
-      <p className="font-mono text-[11px] tracking-[0.2em] text-accent">{r.eyebrow}</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-heading sm:text-4xl">
-        {r.title}
-        <span className="mt-1 block text-base font-normal text-muted sm:text-lg">{r.h1Suffix.replace(/^—\s*/, "")}</span>
-      </h1>
-      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{r.intro}</p>
-
-      <CoverageBar stats={getCoverageStats()} t={t} />
-
-      {/* 筛选（服务端渲染，query 参数可索引）：叙事分类 × 链 */}
-      <div className="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="category filter">
-        <Link
-          href={qs({ cat: null })}
-          className={`inline-flex min-h-[28px] items-center rounded-full border px-3.5 py-1.5 text-xs transition-colors ${!cat ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
-        >
-          {r.filterAll}
-        </Link>
-        {CATEGORIES.map((c) => (
-          <Link
-            key={c}
-            href={qs({ cat: c })}
-            className={`inline-flex min-h-[28px] items-center rounded-full border px-3.5 py-1.5 text-xs transition-colors ${cat === c ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
-          >
-            {c}
-          </Link>
-        ))}
+      <PageIntro eyebrow="RADAR" title={locale === "zh" ? "叙事热度与研究账本" : "Narrative heat & research ledger"} lead={r.intro} />
+      <div className="ed-metrics">
+        <div className="ed-metric"><span>{locale === "zh" ? "追踪代币" : "Tokens tracked"}</span><strong>{coverage.tokens}</strong></div>
+        <div className="ed-metric"><span>{locale === "zh" ? "活跃叙事" : "Active narratives"}</span><strong>{coverage.narratives}</strong></div>
+        <div className="ed-metric"><span>{locale === "zh" ? "数据更新" : "Last update"}</span><strong>{coverage.lastOkIngestAt ? new Date(coverage.lastOkIngestAt * 1000).toISOString().slice(11, 16) : "—"}</strong></div>
+        <div className="ed-metric"><span>{locale === "zh" ? "采集状态" : "Collection"}</span><strong className={coverage.lastOkIngestAt ? "ed-up" : ""}>{coverage.lastOkIngestAt ? "NORMAL" : "WARMING"}</strong></div>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="chain filter">
-        <Link
-          href={qs({ chain: null })}
-          className={`inline-flex min-h-[28px] items-center rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors ${!chain ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
-        >
-          {r.chainAll}
-        </Link>
-        {SUPPORTED_CHAINS.map((c) => (
-          <Link
-            key={c}
-            href={qs({ chain: c })}
-            className={`inline-flex min-h-[28px] items-center rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors ${chain === c ? "border-accent font-bold text-accent" : "border-line text-muted hover:text-heading"}`}
-          >
-            {c}
-          </Link>
-        ))}
-        {chain && <span className="ml-1 text-[11px] text-muted">{r.chainNote}</span>}
-      </div>
-
-      {!cat && !chain && <HeatmapGrid rows={rows} locale={locale} t={t} />}
-
-      {rows.length === 0 ? (
-        <p className="mt-10 rounded-xl border border-line bg-white/60 px-4 py-10 text-center text-sm text-muted dark:bg-white/[0.03]">
-          {r.warming}
-        </p>
-      ) : (
-        <ol className="mt-6 space-y-2.5">
-          {rows.map((row, i) => (
-            <li key={row.slug}>
-              <Link
-                href={`/${locale}/radar/narrative/${row.slug}`}
-                aria-label={`${r.viewDetail}: ${locale === "en" ? row.name_en : row.name_zh}`}
-                className="group flex items-center gap-3 rounded-xl border border-line bg-white/60 px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-sm sm:gap-4 dark:bg-white/[0.03]"
-              >
-                <span className="w-6 shrink-0 text-center font-mono text-sm tabular-nums text-muted">{i + 1}</span>
-
-                {/* 代表代币头像叠放 */}
-                <span className="hidden shrink-0 -space-x-2 sm:flex" aria-hidden>
-                  {row.tokenImages.length > 0 ? (
-                    row.tokenImages.map((src) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={src} src={src} alt="" className="h-6 w-6 rounded-full border border-white object-cover dark:border-black" loading="lazy" />
-                    ))
-                  ) : (
-                    <span className="h-6 w-6 rounded-full bg-black/5 dark:bg-white/10" />
-                  )}
-                </span>
-
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-heading group-hover:text-accent sm:text-base">
-                    {locale === "en" ? row.name_en : row.name_zh}
-                  </span>
-                  <span className="mt-0.5 block text-[11px] text-muted">
-                    {row.tokenCount} {r.colTokens.toLowerCase()} · {fmtCompact(row.volume24h)} {r.colVolume}
-                    {(() => {
-                      const b = socialBadges.get(row.slug);
-                      if (!b || b.m24 <= 0) return null;
-                      return (
-                        <span className="ml-2" title={r.social.badgeTitle}>
-                          💬{b.m24}
-                          {b.up === null ? "" : b.up ? <span className="text-emerald-600">↗</span> : <span className="text-red-500">↘</span>}
-                        </span>
-                      );
-                    })()}
-                  </span>
-                </span>
-
-                {/* 排名变化（24h） */}
-                <span
-                  className="hidden w-9 shrink-0 text-center font-mono text-[11px] tabular-nums sm:block"
-                  title={r.rankChangeTitle}
-                  aria-label={r.rankChangeTitle}
-                >
-                  {row.rankDelta24h === null || row.rankDelta24h === 0 ? (
-                    <span className="text-muted">—</span>
-                  ) : row.rankDelta24h > 0 ? (
-                    <span className="text-emerald-600">▲{row.rankDelta24h}</span>
-                  ) : (
-                    <span className="text-red-500">▼{-row.rankDelta24h}</span>
-                  )}
-                </span>
-
-                {/* 7 天迷你走势 */}
-                <span className="hidden shrink-0 md:block">
-                  <Sparkline points={row.spark} />
-                </span>
-
-                <span className="hidden w-28 shrink-0 sm:block" aria-hidden>
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
-                    <span className="block h-full rounded-full bg-accent transition-all" style={{ width: `${Math.max(2, row.heat)}%` }} />
-                  </span>
-                </span>
-
-                <span className="w-14 shrink-0 text-right">
-                  <span className="block text-base font-bold tabular-nums text-heading">{row.heat.toFixed(1)}</span>
-                  {row.heatDelta24h !== null && (
-                    <span className={`block text-[11px] tabular-nums ${row.heatDelta24h >= 0 ? "text-emerald-600" : "text-red-500"}`}>
-                      {row.heatDelta24h >= 0 ? "+" : ""}
-                      {row.heatDelta24h.toFixed(1)}
-                    </span>
-                  )}
-                </span>
-
-                <span className="hidden w-16 shrink-0 justify-end sm:flex">
-                  <LifecycleBadge
-                    lifecycle={row.lifecycle}
-                    label={r.lifecycle[row.lifecycle]}
-                    title={r.lifecycleDesc[row.lifecycle]}
-                  />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+      {lead && (
+        <section className="ed-chart-wrap">
+          <div className="ed-chart-head"><h2>{locale === "zh" ? lead.name_zh : lead.name_en}</h2><span>HEAT {lead.heat.toFixed(1)} · 24H {lead.heatDelta24h === null ? "—" : `${lead.heatDelta24h >= 0 ? "+" : ""}${lead.heatDelta24h.toFixed(1)}`}</span></div>
+          <EditorialLineChart values={lead.spark} label={locale === "zh" ? `${lead.name_zh} 近 7 天热度` : `${lead.name_en} seven-day heat`} />
+        </section>
       )}
 
+      <div className="ed-archive-tools">
+        <div className="ed-tabs" role="group" aria-label="category filter">
+          <Link className="ed-tab" aria-pressed={!cat} href={qs({ cat: null })}>ALL</Link>
+          {CATEGORIES.map((category) => <Link key={category} className="ed-tab" aria-pressed={cat === category} href={qs({ cat: category })}>{category.toUpperCase()}</Link>)}
+        </div>
+        <div className="ed-tabs" role="group" aria-label="chain filter">
+          <Link className="ed-tab" aria-pressed={!chain} href={qs({ chain: null })}>{r.chainAll}</Link>
+          {SUPPORTED_CHAINS.map((item) => <Link key={item} className="ed-tab" aria-pressed={chain === item} href={qs({ chain: item })}>{item.toUpperCase()}</Link>)}
+        </div>
+      </div>
+      {chain && <p className="ed-method-note">{r.chainNote}</p>}
+
+      <section className="ed-section" aria-labelledby="narrative-ledger-title">
+        <SectionHead kicker="NARRATIVE LEDGER" title={locale === "zh" ? "叙事账本" : "Narrative ledger"} aside={<TextLink href={`/${locale}/radar/methodology`}>METHODOLOGY ↗</TextLink>} id="narrative-ledger-title" />
+        {rows.length === 0 ? <p className="ed-empty">{r.warming}</p> : (
+          <div className="ed-table-scroll">
+            <table className="ed-ledger-table">
+              <thead><tr><th>#</th><th>{r.colNarrative}</th><th>{r.colStage}</th><th>{r.colHeat}</th><th>{r.colVolume}</th><th>{r.colTokens}</th><th>7D</th></tr></thead>
+              <tbody>
+                {rows.map((row, index) => {
+                  const social = socialBadges.get(row.slug);
+                  return (
+                    <tr key={row.slug}>
+                      <td>{String(index + 1).padStart(2, "0")}</td>
+                      <td><Link className="ed-token" href={`/${locale}/radar/narrative/${row.slug}`}>{locale === "zh" ? row.name_zh : row.name_en}<small>{row.category}{social && social.m24 > 0 ? ` · ${social.m24} mentions` : ""}</small></Link></td>
+                      <td><LifecycleBadge lifecycle={row.lifecycle} label={r.lifecycle[row.lifecycle]} title={r.lifecycleDesc[row.lifecycle]} /></td>
+                      <td><strong>{row.heat.toFixed(1)}</strong><small className="ed-token">{row.rankDelta24h === null || row.rankDelta24h === 0 ? "—" : `${row.rankDelta24h > 0 ? "▲" : "▼"}${Math.abs(row.rankDelta24h)}`}</small></td>
+                      <td>{fmtCompact(row.volume24h)}</td>
+                      <td>{row.tokenCount}</td>
+                      <td><MiniSparkline values={row.spark} label={locale === "zh" ? `${row.name_zh} 近 7 天热度` : `${row.name_en} seven-day heat`} /></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {!cat && !chain && <HeatmapGrid rows={rows} locale={locale} t={t} />}
       {!cat && !chain && <RotationMatrix rows={getRotationMatrix()} locale={locale} t={t} />}
-
       {!cat && !chain && <MarketSocialMatrix rows={getMarketSocialMatrix()} locale={locale} t={t} />}
-
       <RadarFooter locale={locale} t={t} updatedAt={freshness} />
-    </Container>
+      <div className="ed-method-note"><TextLink href={`/${locale}/radar/briefs`}>{locale === "zh" ? "每日叙事简报" : "Daily narrative briefs"} ↗</TextLink><Kicker>{locale === "zh" ? "方法与数据说明" : "Methodology and data notes"}</Kicker></div>
+    </div>
   );
 }

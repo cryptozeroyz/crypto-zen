@@ -1,40 +1,61 @@
-/**
- * layout.tsx —— 根布局（最简 HTML 外壳）
- * 负责：主题初始化脚本、统计脚本。<html lang> 固定中文，
- * 跳转链接已下移到 [locale]/layout.tsx（按语言渲染）与 AdminShell（后台固定中文），
- * 公开站点的 Header/Footer 在 [locale]/layout.tsx 中按语言渲染，后台页面保持精简。
- */
-
 import type { Viewport } from "next";
+import { IBM_Plex_Mono, Instrument_Serif, Inter, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
+import "./editorial.css";
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem("theme");var m=window.matchMedia("(prefers-color-scheme: dark)");var apply=function(d){document.documentElement.classList.toggle("dark",d)};if(t==="light")apply(false);else if(t==="dark")apply(true);else{apply(m.matches);m.addEventListener("change",function(e){if(!localStorage.getItem("theme"))apply(e.matches)})}}catch(e){}})();`;
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-instrument-serif",
+});
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-inter",
+});
+const plexMono = IBM_Plex_Mono({
+  weight: ["400", "500", "600"],
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-plex-mono",
+});
+const notoSerif = Noto_Serif_SC({
+  weight: ["600", "700"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-noto-serif-sc",
+  preload: false,
+});
+const notoSans = Noto_Sans_SC({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-noto-sans-sc",
+  preload: false,
+});
 
-/* 移动端浏览器主题色：亮暗分别适配 */
+const themeInitScript = `(function(){try{var t=localStorage.getItem("theme");var m=window.matchMedia("(prefers-color-scheme: dark)");var apply=function(d){document.documentElement.classList.toggle("dark",d);document.documentElement.dataset.theme=d?"dark":"light"};if(t==="light")apply(false);else if(t==="dark")apply(true);else{apply(m.matches);m.addEventListener("change",function(e){if(!localStorage.getItem("theme"))apply(e.matches)})}}catch(e){}})()`;
+
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f6f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#141719" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F4EF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0F11" },
   ],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-CN">
-      <body className="flex min-h-screen flex-col">
-        {/* 主题初始化：必须在首个可见元素之前执行，避免暗色用户看到白屏闪烁 */}
+    <html lang="zh-CN" data-theme="light">
+      <body className={`flex min-h-screen flex-col ${instrumentSerif.variable} ${inter.variable} ${plexMono.variable} ${notoSerif.variable} ${notoSans.variable}`}>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-
-        {/* 自托管 Umami 统计（无 Cookie，仅统计 cryptozen.fun；面板 stats.cryptozen.fun） */}
         <script
           defer
           src="https://stats.cryptozen.fun/script.js"
           data-website-id="a42f1344-2402-45cf-9fa6-fdf06070b1c9"
           data-domains="cryptozen.fun"
         />
-
         {children}
       </body>
     </html>

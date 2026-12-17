@@ -33,23 +33,25 @@ export default function BookmarksPage({ locale, posts }: { locale: Locale; posts
   }, [locale]);
 
   return (
-    <div className="mx-auto w-full max-w-[760px] px-6 py-14">
-      <div className="home-sh">
-        <span className="no">★ /</span> Saved
-      </div>
+    <div className="ed-shell ed-section">
+      <header className="ed-page-intro">
+        <div className="ed-breadcrumb">CRYPTOZEN / SAVED</div>
+        <h1 className="ed-page-title">{locale === "zh" ? "我的收藏" : "Saved articles"}</h1>
+        <p className="ed-page-lead">{locale === "zh" ? "收藏只保存在本设备。" : "Saved on this device only."}</p>
+      </header>
       {saved === null ? null : saved.length === 0 ? (
-        <p className="rounded-[14px_18px_12px_20px] border-[1.5px] border-dashed border-[#2a2230] bg-white px-5 py-10 text-center font-mono text-[13px] text-[#2a2230]/70">
+        <p className="ed-empty">
           {locale === "zh" ? "还没有收藏。读文章时点星标即可收进来。" : "No saved articles yet."}
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="p-0 list-none">
           {saved.map((s) => (
             <li key={s.slug}>
-              <Link
-                href={`/${locale}/writing/${s.slug}`}
-                className="block rounded-[14px_18px_12px_20px] border-[1.5px] border-dashed border-[#2a2230] bg-white px-5 py-3.5 font-serif text-[15px] font-bold text-[#5c2a52] transition-all hover:-translate-y-0.5 hover:border-solid hover:border-[#ff5b3a]"
-              >
-                {s.title} <span className="ml-2 font-mono text-[11px] font-normal text-[#ff5b3a]">→</span>
+              <Link href={`/${locale}/writing/${s.slug}`} className="ed-archive-row">
+                <span className="ed-date">SAVED</span>
+                <span className="ed-category">{locale === "zh" ? "收藏" : "Saved"}</span>
+                <span className="ed-archive-title">{s.title}</span>
+                <span className="ed-readtime">→</span>
               </Link>
             </li>
           ))}

@@ -8,9 +8,9 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Container from "@/components/Container";
 import NewsBoard from "@/components/NewsBoard";
 import NewsList from "@/components/NewsList";
+import { PageIntro } from "@/components/editorial/EditorialPrimitives";
 import { getDictionary, isLocale, locales, type Locale } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -50,22 +50,14 @@ export default async function NewsPage({
   const mainItems = await fetchEqnNews(40);
 
   return (
-    <Container size="content" className="py-8 sm:py-10">
-      <h1 className="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-heading sm:text-4xl">
-        <span aria-hidden="true">⚡</span>
-        {t.news.title}
-      </h1>
-      <p className="mt-3 text-sm text-muted">{t.news.intro}</p>
-
-      <div className="mt-6">
-      <div className="mt-6 rounded-2xl border border-line bg-card p-3">
+    <div className="ed-shell">
+      <PageIntro eyebrow="EQUATION NEWS" title={t.news.title} lead={t.news.intro} />
+      <div className="ed-section">
         <NewsList items={mainItems} locale={locale} t={t} />
-        <p className="mt-2 text-right text-[11px] text-muted">以上为综合频道直出内容 · 全部 15 频道与搜索见下方</p>
-      </div>
+        <p className="ed-method-note">以上为综合频道直出内容 · 全部 15 频道与搜索见下方</p>
         <NewsBoard locale={locale} t={t} />
       </div>
-
-      <p className="mt-8 text-right text-xs text-muted">{t.news.source}</p>
-    </Container>
+      <p className="ed-method-note">{t.news.source}</p>
+    </div>
   );
 }

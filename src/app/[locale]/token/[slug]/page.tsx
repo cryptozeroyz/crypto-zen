@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Container from "@/components/Container";
 import CallKline from "@/components/dashboard/CallKline";
 import CopyCaButton from "@/components/dashboard/CopyCaButton";
 import DisclosureBadges from "@/components/dashboard/DisclosureBadges";
@@ -146,7 +145,7 @@ export default async function TokenPage({
   const dexUrl = data?.url ?? `https://dexscreener.com/${call.chain}/${call.contractAddress}`;
 
   return (
-    <Container size="site" className="cz-token-page py-8 sm:py-12">
+    <div className="ed-shell cz-token-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <Link href={`/${locale}/dashboard`} className="cz-token-back">{tr.back}</Link>
 
@@ -232,6 +231,6 @@ export default async function TokenPage({
         </aside>
       </div>
       <p className="cz-token-disclaimer">{tr.disclaimer}</p>
-    </Container>
+    </div>
   );
 }

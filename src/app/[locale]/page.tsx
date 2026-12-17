@@ -1,16 +1,14 @@
 import Link from "next/link";
-import Container from "@/components/Container";
-import LandscapeScene from "@/components/LandscapeScene";
-import HomeResearchFeed from "@/components/dashboard/HomeResearchFeed";
-import Sparkline from "@/components/dashboard/Sparkline";
-import { fmtCalledAt, getTr, verdictLabel } from "@/components/dashboard/tr";
+import EditorialArchive from "@/components/editorial/EditorialArchive";
+import EditorialLedgerTable from "@/components/editorial/EditorialLedgerTable";
+import { Kicker, SectionHead, TextLink } from "@/components/editorial/EditorialPrimitives";
+import { getTr, stanceLabel, verdictLabel } from "@/components/dashboard/tr";
 import { getAllPosts } from "@/lib/posts";
 import { readCallRecordsCached } from "@/lib/calls-store";
-import { callThesis, outcomeLessons } from "@/lib/calls-text";
-import { sortRecordsByActivity } from "@/lib/research-events";
+import { latestResearchEvent, sortRecordsByActivity } from "@/lib/research-events";
 import { getCoverageStats, getLeaderboard } from "@/lib/radar/queries";
 import { siteConfig } from "@/lib/siteConfig";
-import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
+import { isLocale, type Locale } from "@/lib/i18n";
 import { safeTokenSlug } from "@/lib/coin-format";
 
 export const dynamic = "force-dynamic";
@@ -32,47 +30,16 @@ export function generateMetadata({ params }: { params: { locale: string } }): im
 
 export default async function HomePage({ params }: { params: { locale: string } }) {
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
-  const t = getDictionary(locale);
   const tr = getTr(locale);
   const posts = getAllPosts(locale);
   const records = sortRecordsByActivity(await readCallRecordsCached());
   const latest = records.slice(0, 5);
   const [leaderboard, coverage] = [getLeaderboard(), getCoverageStats()];
-
-  const ranked = leaderboard.map((row, index) => ({ ...row, rank: index + 1 }));
-  const comparable = ranked.filter((row) => row.rankDelta24h !== null);
-  const radarRows = (comparable.length > 0 ? comparable : ranked)
-    .sort((a, b) =>
-      comparable.length > 0
-        ? (b.rankDelta24h ?? 0) - (a.rankDelta24h ?? 0) || b.heat - a.heat || a.slug.localeCompare(b.slug)
-        : b.heat - a.heat || a.slug.localeCompare(b.slug),
-    )
-    .slice(0, 3);
-
-  const firstId = latest[0]?.call.id;
-  const wrongReviews = records.filter((record) =>
-    record.outcome?.verdict === "wrong" && !record.call.isHistorical,
-  );
-  const closedReviews = records.filter((record) => record.outcome && !record.call.isHistorical);
-  const review = wrongReviews.find((record) => record.call.id !== firstId) ?? wrongReviews[0] ?? closedReviews[0];
-
-  const relatedSlugs = [...latest, ...(review ? [review] : [])].flatMap((record) => record.call.relatedReports);
-  const featuredPosts = [
-    ...relatedSlugs.map((slug) => posts.find((post) => post.slug === slug)),
-    ...posts,
-  ].filter((post, index, array): post is NonNullable<typeof post> =>
-    Boolean(post) && array.findIndex((candidate) => candidate?.slug === post?.slug) === index,
-  ).slice(0, 2);
-
+  const lead = leaderboard[0];
+  const relatedSlugs = latest.flatMap((record) => record.call.relatedReports);
+  const featuredPost = relatedSlugs.map((slug) => posts.find((post) => post.slug === slug)).find(Boolean) ?? posts[0];
   const snapshot = coverage.lastOkIngestAt
-    ? new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", {
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-        timeZone: "Asia/Shanghai",
-      }).format(new Date(coverage.lastOkIngestAt * 1000))
+    ? new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" }).format(new Date(coverage.lastOkIngestAt * 1000))
     : null;
 
   const jsonLd = {
@@ -105,106 +72,79 @@ export default async function HomePage({ params }: { params: { locale: string } 
   };
 
   return (
-    <div className="cz3-home">
+    <div className="ed-shell">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Container>
-        <header className="cz-home-hero">
-          <div className="cz-home-copy">
-            <div className="cz-eyebrow">CryptoZen · @0CryptoZero / {locale === "zh" ? "独立研究" : "Independent research"}</div>
-            <h1>{locale === "zh" ? "我的 Memecoin 研究日志" : "My Memecoin Research Journal"}<i>.</i></h1>
-            <p>{locale === "zh"
-              ? "我跟踪一个梗如何传播、资金何时进场，也记录哪些判断后来被推翻。"
-              : "I track how a meme spreads and when capital arrives, and record which judgments are later proven wrong."}</p>
-            <div className="cz-home-proof cz-mono">
-              <span><b>{records.length}</b>{locale === "zh" ? "条判断" : "calls"}</span>
-              <span><b>{records.filter((record) => !record.outcome).length}</b>{locale === "zh" ? "待复盘" : "open"}</span>
-              <span><b>{records.filter((record) => record.outcome).length}</b>{locale === "zh" ? "已复盘" : "reviewed"}</span>
-            </div>
-          </div>
-          <LandscapeScene locale={locale} />
-        </header>
+      <div className="ed-signal-strip" aria-label={locale === "zh" ? "叙事热度信号" : "Narrative heat signal"}>
+        <span className="ed-signal-label"><span className="ed-live-dot" />{locale === "zh" ? "叙事热度" : "Narrative heat"}</span>
+        <strong>{lead ? `${lead.heat.toFixed(0)} / 100` : "—"}</strong>
+        <span className="ed-signal-delta">24h {lead?.heatDelta24h === null || lead?.heatDelta24h === undefined ? "—" : `${lead.heatDelta24h >= 0 ? "+" : ""}${lead.heatDelta24h.toFixed(1)}`}</span>
+        <span className="ed-signal-source">{snapshot ? `${locale === "zh" ? "快照" : "Snapshot"} ${snapshot}` : (locale === "zh" ? "等待采集" : "Awaiting collection")}</span>
+        <Link href={`/${locale}/radar`}>RADAR →</Link>
+      </div>
 
-        <div className="cz-home-grid">
-          <HomeResearchFeed records={latest} locale={locale} />
-
-          <aside className="cz-home-radar cz-panel" aria-labelledby="home-radar-title">
-            <div className="cz-panel-heading">
-              <h2 id="home-radar-title"><span className="cz-radar-mark" aria-hidden="true" />{locale === "zh" ? "叙事雷达" : "Narrative radar"}</h2>
-              <span>{comparable.length > 0 ? (locale === "zh" ? "24h 名次提升" : "24h rank gain") : (locale === "zh" ? "当前热度" : "Current heat")}</span>
-            </div>
-            {radarRows.length > 0 ? (
-              <>
-                <div className="cz-radar-legend" aria-hidden="true"><span>#</span><span>{locale === "zh" ? "叙事" : "Narrative"}</span><span>{locale === "zh" ? "24h 趋势" : "24h trend"}</span><span>{locale === "zh" ? "热度" : "Heat"}</span></div>
-                <ol className="cz-radar-list">
-                {radarRows.map((row) => (
-                  <li key={row.slug}>
-                    <Link href={`/${locale}/radar/narrative/${row.slug}`}>
-                      <span className="cz-radar-rank cz-mono">{String(row.rank).padStart(2, "0")}</span>
-                      <span className="cz-radar-name">{locale === "zh" ? row.name_zh : row.name_en}<small className="sr-only">{row.tokenCount} {locale === "zh" ? "个有效样本" : "tokens"}</small></span>
-                      <span className="cz-radar-trend">
-                        {row.spark.length > 1 ? (
-                          <Sparkline values={row.spark} label={locale === "zh" ? `${row.name_zh} 近 7 天热度趋势` : `${row.name_en} seven-day heat trend`} />
-                        ) : (
-                          <span className={`cz-radar-change cz-mono${(row.rankDelta24h ?? 0) > 0 ? " up" : (row.rankDelta24h ?? 0) < 0 ? " down" : ""}`}>
-                            {row.rankDelta24h === null ? "—" : `${row.rankDelta24h > 0 ? "↑" : row.rankDelta24h < 0 ? "↓" : "·"} ${Math.abs(row.rankDelta24h)}`}
-                          </span>
-                        )}
-                      </span>
-                      <strong className="cz-mono">{row.heat.toFixed(0)}</strong>
-                    </Link>
-                  </li>
-                ))}
-                </ol>
-              </>
-            ) : (
-              <p className="cz-empty">{locale === "zh" ? "行情暂不可用，仍可查看原始判断。" : "Market data is unavailable; original research remains readable."}</p>
-            )}
-            <div className="cz-radar-footer">
-              <span>{snapshot ? `${locale === "zh" ? "截至" : "As of"} ${snapshot}` : (locale === "zh" ? "等待下次采集" : "Awaiting collection")}</span>
-              <Link href={`/${locale}/radar/methodology`}>{locale === "zh" ? "热度方法" : "Method"} →</Link>
-            </div>
-          </aside>
-
-          {review?.outcome && (
-            <aside className="cz-home-review cz-panel">
-              <div className="cz-panel-heading"><h2>{locale === "zh" ? "我看错了什么" : "What I got wrong"}</h2></div>
-              <Link className="cz-review-token" href={`/${locale}/token/${safeTokenSlug(review.call.symbol)}#call-${review.call.id}`}>
-                {review.call.symbol} · {verdictLabel(review.outcome.verdict, tr)}
-              </Link>
-              <p className="cz-review-date cz-mono">{fmtCalledAt(review.outcome.closedAt)} · {review.outcome.returnAtClose >= 0 ? "+" : ""}{review.outcome.returnAtClose}%</p>
-              <blockquote>“{callThesis(review.call, locale)}”</blockquote>
-              <p className="cz-review-lesson">{outcomeLessons(review.outcome, locale)}</p>
-              <Link className="cz-review-link" href={`/${locale}/token/${safeTokenSlug(review.call.symbol)}#call-${review.call.id}`}>
-                {locale === "zh" ? "查看这次复盘" : "Read the post-mortem"} →
-              </Link>
-            </aside>
+      <section className="ed-hero" aria-labelledby="featured-title">
+        <article className="ed-featured">
+          {featuredPost && (
+            <>
+              <Kicker>FEATURED RESEARCH · {featuredPost.date.replaceAll("-", ".")}</Kicker>
+              <h1 id="featured-title"><Link href={`/${locale}/writing/${featuredPost.slug}`}>{featuredPost.title}</Link></h1>
+              <p>{featuredPost.excerpt}</p>
+              <TextLink href={`/${locale}/writing/${featuredPost.slug}`}>READ ESSAY →</TextLink>
+            </>
           )}
-
-          <section id="articles" className="cz-home-writing" aria-labelledby="home-writing-title">
-            <div className="cz-section-head">
-              <h2 id="home-writing-title">{locale === "zh" ? "研究文章" : "Research writing"}<em>WRITING</em></h2>
-              <Link href={`/${locale}/writing`}>{locale === "zh" ? "全部文章" : "All articles"} →</Link>
-            </div>
-            <div className="cz-writing-list">
-              {featuredPosts.map((post) => (
-                <Link className="cz-writing-item" key={post.slug} href={`/${locale}/writing/${post.slug}`}>
-                  <span className="cz-writing-title">{post.title}<i aria-hidden="true">↗</i></span>
-                  <small>{post.excerpt}</small>
-                  <span className="cz-writing-meta cz-mono">{t.category[post.category]} · {post.date}</span>
-                </Link>
-              ))}
+        </article>
+        <aside className="ed-hero-side">
+          <section className="ed-identity">
+            <Kicker>INDEPENDENT · OPEN RECORD</Kicker>
+            <h2>{locale === "zh" ? "链上研究、独立判断，以及公开承认错误。" : "On-chain research, independent judgment, and mistakes left on record."}</h2>
+            <p>{locale === "zh"
+              ? "我是 CryptoZen（@0CryptoZero），独立 Web3 研究者、链上分析师，也是 PEEKGEO LAB 的开发者。这里保存原始依据、持仓披露与复盘，不用结果改写当时。"
+              : "I’m CryptoZen (@0CryptoZero), an independent Web3 researcher, on-chain analyst and builder of PEEKGEO LAB. Original theses, disclosures and post-mortems stay on record."}</p>
+            <div className="ed-identity-links">
+              <TextLink href={siteConfig.social.twitter} external>X ↗</TextLink>
+              <TextLink href={siteConfig.social.peekgeolab} external>PEEKGEO LAB ↗</TextLink>
+              <TextLink href="/llms.txt" external>LLMS.TXT ↗</TextLink>
             </div>
           </section>
-        </div>
+          <section className="ed-latest-signals" aria-labelledby="signals-title">
+            <Kicker><span id="signals-title">{locale === "zh" ? "最新信号" : "Latest signals"}</span></Kicker>
+            {latest.slice(0, 3).map((record) => {
+              const event = latestResearchEvent(record);
+              const { call } = record;
+              const stance = record.outcome
+                ? verdictLabel(record.outcome.verdict, tr)
+                : event.fromStance && event.toStance
+                  ? `${stanceLabel(event.fromStance, tr)} → ${stanceLabel(event.toStance, tr)}`
+                  : event.kind === "update"
+                    ? locale === "zh" ? "后续更新" : "Research update"
+                    : `${locale === "zh" ? "初始判断" : "Initial"} · ${stanceLabel(call.stance, tr)}`;
+              return (
+                <Link className="ed-signal-item" key={call.id} href={`/${locale}/token/${safeTokenSlug(call.symbol)}#call-${call.id}`}>
+                  <time dateTime={event.at}>{event.at.slice(5, 10)}<br />{event.at.slice(11, 16)}</time>
+                  <span>
+                    <strong>{call.symbol} · {stance}</strong>
+                    <small>{call.disclosure.position === "holding" ? tr["pos.holding"] : call.disclosure.position === "sold" ? tr["pos.sold"] : call.disclosure.position === "none" ? tr["pos.none"] : tr["pos.unknown"]}</small>
+                  </span>
+                </Link>
+              );
+            })}
+          </section>
+        </aside>
+      </section>
 
-        <nav id="links" className="cz-home-explore" aria-label={locale === "zh" ? "继续探索" : "Explore more"}>
-          <span>{locale === "zh" ? "继续探索" : "Explore"}</span>
-          <Link href={`/${locale}/news`}>{t.nav.news}</Link>
-          <Link href={`/${locale}/resources`}>{t.nav.links}</Link>
-          <Link href={`/${locale}/alpha`}>{locale === "zh" ? "好运签" : "Daily Zen"}</Link>
-          <Link href={`/${locale}/bookmarks`}>{t.nav.bookmarks}</Link>
-        </nav>
-      </Container>
+      <section className="ed-section" id="articles" aria-labelledby="writing-title">
+        <SectionHead kicker="THE ARCHIVE" title={locale === "zh" ? "研究与写作" : "Research & writing"} aside={<Link href={`/${locale}/writing`}>VIEW ALL →</Link>} id="writing-title" />
+        <EditorialArchive posts={posts.slice(0, 4)} locale={locale} />
+      </section>
+
+      <section className="ed-section ed-radar-section" aria-labelledby="ledger-title">
+        <SectionHead kicker="ON-CHAIN LEDGER" title={locale === "zh" ? "代币研究账本" : "Token research ledger"} aside={<Link href={`/${locale}/dashboard`}>VIEW FULL LEDGER →</Link>} id="ledger-title" />
+        <EditorialLedgerTable records={latest.slice(0, 4)} locale={locale} />
+        <div className="ed-method-note">
+          <span>{locale === "zh" ? "热度与价格只是核对观点的工具。缺失数据以 — 表示，不以估算值补齐。" : "Heat and price only help verify research. Missing values remain — rather than estimates."}</span>
+          <span>PERSONAL RESEARCH · NOT FINANCIAL ADVICE</span>
+        </div>
+      </section>
     </div>
   );
 }

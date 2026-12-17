@@ -44,7 +44,7 @@ docs/                设计文档（品牌 / MemeRadar / CZ2.0 升级计划）
 
 ## 设计规范
 
-视觉与交互规范见 [CryptoZen 3.0 设计规范](docs/brand/CZ3_DESIGN.md)：研究刊物版式、暖纸与深色主题、双语研究记录，以及对比度与无障碍基线（WCAG AA）。实施顺序与验收见 [改版执行计划](docs/brand/CZ3_ROADMAP.md)。
+视觉与交互规范见 [CryptoZen 3.0 设计规范](docs/brand/CZ3_DESIGN.md)：研究刊物版式、暖纸与深色主题、双语研究记录，以及对比度与无障碍基线（WCAG AA）。全站统一采用 Swiss Editorial × Japanese Ma × Print Broadsheet 风格，高保真原型见 [主页](docs/brand/CZ3_EDITORIAL_PROTOTYPE.html) 与 [内页](docs/brand/CZ3_INNER_PROTOTYPES.html)。实施顺序与验收见 [改版执行计划](docs/brand/CZ3_ROADMAP.md)。
 
 ## 声明
 

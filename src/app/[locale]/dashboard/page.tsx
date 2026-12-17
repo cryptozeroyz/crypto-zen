@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Container from "@/components/Container";
 import TrackRecordClient from "@/components/dashboard/TrackRecordClient";
+import { PageIntro } from "@/components/editorial/EditorialPrimitives";
 import { getTr } from "@/components/dashboard/tr";
 import { readCallRecordsCached } from "@/lib/calls-store";
 import { parseDashboardFilters } from "@/lib/dashboard-filters";
@@ -46,13 +46,9 @@ export default async function DashboardPage({
   const initialFilters = parseDashboardFilters(query);
 
   return (
-    <Container size="site" className="py-8 sm:py-12">
-      <header className="cz-dashboard-header">
-        <div className="cz-eyebrow">CryptoZen / Track Record</div>
-        <h1>{tr.title}</h1>
-        <p>{tr.subtitle}</p>
-      </header>
+    <div className="ed-shell">
+      <PageIntro eyebrow="RESEARCH JOURNAL" title={tr.title} lead={tr.subtitle} />
       <TrackRecordClient records={records} locale={locale} initialFilters={initialFilters} />
-    </Container>
+    </div>
   );
 }

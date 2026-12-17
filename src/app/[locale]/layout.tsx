@@ -7,9 +7,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { locales, isLocale, getDictionary } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
-import Footer from "@/components/Footer";
+import EditorialFooter from "@/components/editorial/EditorialFooter";
+import EditorialHeader from "@/components/editorial/EditorialHeader";
 import SkipLink from "@/components/SkipLink";
-import TopBar from "@/components/TopBar";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -60,14 +60,12 @@ export default function LocaleLayout({
 
   return (
     <>
-      <div className="noise" aria-hidden="true" />
       <SkipLink label={t.nav.skipToContent} />
-      <TopBar locale={locale} />
-      {/* pt-[64px] 为固定顶栏预留空间 */}
-      <main id="main-content" className="flex-1 pb-20 pt-16 md:pb-0">
+      <EditorialHeader locale={locale} />
+      <main id="main-content" className="ed-app flex-1 pt-16">
         {children}
       </main>
-      <Footer t={t} />
+      <EditorialFooter locale={locale} />
     </>
   );
 }

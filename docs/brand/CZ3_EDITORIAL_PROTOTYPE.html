@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CryptoZen 3.0 — Editorial Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg-canvas:#F6F4EF;--bg-surface:#FDFCF9;--ink-primary:#141413;--ink-secondary:#57554E;--ink-muted:#8A877E;--border-hairline:#DFDCD2;--border-strong:#141413;--accent:#002FA7;--market-up:#166534;--market-down:#991B1B;--risk-amber:#92400E}
+html[data-theme="dark"]{--bg-canvas:#0E0F11;--bg-surface:#15171A;--ink-primary:#ECEAE4;--ink-secondary:#9A9890;--ink-muted:#63615B;--border-hairline:#26282D;--border-strong:#ECEAE4;--accent:#5B8DEF;--market-up:#4ADE80;--market-down:#F87171;--risk-amber:#FBBF24}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg-canvas);color:var(--ink-primary);font-family:Inter,"Noto Sans SC",sans-serif;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;transition:background-color 160ms,color 160ms}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+::selection{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.shell{width:min(1160px,calc(100% - 48px));margin-inline:auto}
+.mono,.kicker,.date,.category,.readtime,.signal-strip,.nav,.theme-toggle,.lang-toggle,.signal-meta,.radar-table,.tab,.tag{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.masthead{height:64px;border-bottom:1px solid var(--border-strong)}
+.masthead-inner{height:100%;display:flex;align-items:center;gap:36px}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;letter-spacing:.12em}
+.brand-mark{position:relative;width:18px;height:18px;border:1.5px solid var(--ink-primary);transform:rotate(45deg)}
+.brand-mark::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;background:var(--accent);border-radius:50%}
+.nav{display:flex;align-items:center;gap:26px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.nav a,.text-link{position:relative}
+.nav a::after,.text-link::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 150ms}
+.nav a:hover::after,.text-link:hover::after{transform:scaleX(1)}
+.header-tools{display:flex;align-items:center;gap:14px;margin-left:12px}
+.lang-toggle,.theme-toggle{min-height:44px;padding:0;border:0;background:none;font-size:11px;letter-spacing:.08em}
+.theme-toggle{padding-left:14px;border-left:1px solid var(--border-hairline)}
+.signal-strip{height:40px;display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--border-hairline);font-size:10px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.signal-label{display:flex;align-items:center;gap:8px;color:var(--ink-secondary)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.signal-score{font-weight:600}
+.signal-delta{color:var(--ink-muted)}
+.signal-strip a{margin-left:auto;color:var(--accent)}
+.hero{display:grid;grid-template-columns:repeat(12,1fr);border-bottom:1px solid var(--border-strong)}
+.featured{grid-column:span 8;padding:52px 48px 48px 0;border-right:1px solid var(--border-hairline)}
+.kicker{display:block;color:var(--accent);font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.featured h1{max-width:690px;margin:18px 0 20px;font-family:"Instrument Serif","Noto Serif SC",serif;font-size:clamp(36px,4.1vw,48px);font-weight:600;line-height:1.2;letter-spacing:-.025em}
+.featured p{max-width:62ch;margin:0;color:var(--ink-secondary);font-size:16px;line-height:1.8}
+.read-link{display:inline-block;margin-top:28px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em}
+.hero-side{grid-column:span 4;display:flex;flex-direction:column}
+.identity{padding:34px 0 30px 32px}
+.identity h2{margin:10px 0 12px;font-family:"Instrument Serif","Noto Serif SC",serif;font-size:27px;font-weight:600;line-height:1.28;letter-spacing:-.02em}
+.identity p{margin:0;color:var(--ink-secondary);font-size:14px;line-height:1.85}
+.identity-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em}
+.latest-signals{margin-top:auto;padding:24px 0 20px 32px;border-top:1px solid var(--border-hairline)}
+.signals-title{margin-bottom:12px}
+.signal-item{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-hairline);font-size:13px;line-height:1.55}
+.signal-item:last-child{border-bottom:0}
+.signal-item time{color:var(--ink-muted);font-family:"IBM Plex Mono",monospace;font-size:10px}
+.signal-item strong{display:block;font-weight:600}
+.signal-item small{display:block;margin-top:3px;color:var(--ink-secondary);font-size:12px}
+.section{padding-top:42px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:16px;border-bottom:1px solid var(--border-strong)}
+.section-title{margin:0;font-family:"Instrument Serif","Noto Serif SC",serif;font-size:30px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.section-index{color:var(--ink-muted);font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em}
+.archive-tools{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:1px solid var(--border-hairline)}
+.tabs{display:flex;flex-wrap:wrap;gap:24px}
+.tab{min-height:36px;padding:0;border:0;border-bottom:1px solid transparent;background:none;color:var(--ink-muted);font-size:10px;letter-spacing:.08em}
+.tab[aria-pressed="true"]{border-bottom-color:var(--accent);color:var(--ink-primary)}
+.search{width:210px;padding:5px 0;border:0;border-bottom:1px solid var(--border-hairline);outline:0;background:transparent;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.06em}
+.search:focus{border-bottom-color:var(--accent)}
+.archive-row{display:grid;grid-template-columns:96px 118px minmax(0,1fr) 72px;gap:20px;align-items:center;min-height:76px;border-bottom:1px solid var(--border-hairline);transition:background-color 120ms}
+.archive-row:hover{background:var(--bg-surface)}
+.date,.category,.readtime{color:var(--ink-muted);font-size:10px;letter-spacing:.06em}
+.category{color:var(--ink-secondary);text-transform:uppercase}
+.archive-title{font-family:"Instrument Serif","Noto Serif SC",serif;font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.archive-subtitle{display:block;margin-top:2px;color:var(--ink-secondary);font-family:Inter,"Noto Sans SC",sans-serif;font-size:12px;font-weight:400;line-height:1.55}
+.readtime{text-align:right;white-space:nowrap}
+.archive-row:hover .archive-title,.archive-row:hover .readtime{color:var(--accent)}
+.radar-section{padding-bottom:46px}
+.radar-table{width:100%;border-collapse:collapse;font-size:11px}
+.radar-table th{padding:12px 14px 12px 0;border-bottom:1px solid var(--border-strong);color:var(--ink-muted);font-size:9px;font-weight:500;letter-spacing:.1em;text-align:left;text-transform:uppercase}
+.radar-table td{padding:16px 14px 16px 0;border-bottom:1px solid var(--border-hairline);vertical-align:top}
+.radar-table th:last-child,.radar-table td:last-child{padding-right:0}
+.token{font-family:Inter,"Noto Sans SC",sans-serif;font-size:14px;font-weight:600;white-space:nowrap}
+.token small{display:block;color:var(--ink-muted);font-family:"IBM Plex Mono",monospace;font-size:9px;font-weight:400}
+.copy-ca{max-width:130px;padding:0;border:0;border-bottom:1px dotted var(--ink-muted);background:none;color:var(--ink-muted);font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;padding-left:8px;border-left:1px solid var(--accent);font-size:9px;letter-spacing:.05em;text-transform:uppercase}
+.stage-watch{color:var(--risk-amber)}
+.stage-review{color:var(--ink-secondary)}
+.thesis{min-width:260px;max-width:390px;color:var(--ink-secondary);font-family:Inter,"Noto Sans SC",sans-serif;font-size:12px;line-height:1.65}
+.up{color:var(--market-up)}
+.down{color:var(--market-down)}
+.method-note{display:flex;justify-content:space-between;gap:24px;margin-top:16px;color:var(--ink-muted);font-size:11px;line-height:1.7}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 0 30px;border-top:1px solid var(--border-hairline);color:var(--ink-muted);font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.06em}
+.footer-links{display:flex;flex-wrap:wrap;gap:18px}
+.footer a:hover{color:var(--accent)}
+@media(max-width:900px){
+  .masthead-inner{gap:20px}.nav{gap:18px}.header-tools{gap:10px;margin-left:0}
+  .featured{grid-column:span 7;padding-right:30px}.hero-side{grid-column:span 5}.identity,.latest-signals{padding-left:26px}
+  .archive-row{grid-template-columns:86px 100px minmax(0,1fr) 60px;gap:14px}
+}
+@media(max-width:700px){
+  .shell{width:calc(100% - 32px)}
+  .masthead-inner{gap:14px}.brand{font-size:11px;letter-spacing:.08em}.brand-mark{width:15px;height:15px}
+  .nav{gap:13px;font-size:10px}.header-tools{gap:8px}.lang-toggle,.theme-toggle{font-size:10px}.theme-toggle{padding-left:8px}
+  .signal-strip{gap:12px;font-size:9px;overflow:hidden}.signal-strip .signal-source{display:none}.signal-strip a{white-space:nowrap}
+  .hero{display:block}
+  .featured{padding:34px 0 30px;border-right:0}
+  .featured h1{margin:14px 0 16px;font-size:32px}
+  .featured p{font-size:15px}
+  .hero-side{display:block}
+  .identity{padding:26px 0 24px;border-top:1px solid var(--border-hairline)}
+  .identity h2{font-size:25px}
+  .latest-signals{padding:22px 0 24px}
+  .section{padding-top:32px}.section-title{font-size:27px}
+  .archive-tools{display:block}.tabs{gap:18px}.search{width:100%;margin-top:10px}
+  .archive-row{grid-template-columns:76px 1fr 48px;gap:10px;min-height:82px}
+  .archive-row .category{display:none}.archive-title{font-size:18px}.archive-subtitle{font-size:11px}.readtime{font-size:9px}
+  .table-scroll{overflow-x:auto}.radar-table{min-width:720px}
+  .radar-table th:first-child,.radar-table td:first-child{position:sticky;left:0;z-index:1;background:var(--bg-canvas)}
+  .method-note{display:block}.method-note span{display:block;margin-top:8px}
+  .footer{display:block}.footer-links{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell masthead-inner">
+    <a class="brand" href="#top" aria-label="CryptoZen home"><span class="brand-mark" aria-hidden="true"></span>CRYPTOZEN</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#writing" data-zh="研究文章" data-en="Writing">研究文章</a>
+      <a href="#radar" data-zh="叙事雷达" data-en="Radar">叙事雷达</a>
+      <a href="#about" data-zh="关于我" data-en="About">关于我</a>
+    </nav>
+    <div class="header-tools">
+      <button class="lang-toggle" type="button" aria-label="Switch language">EN</button>
+      <button class="theme-toggle" type="button" aria-label="Switch theme">INK</button>
+    </div>
+  </div>
+</header>
+<main id="top" class="shell">
+  <div class="signal-strip" aria-label="Narrative heat signal">
+    <span class="signal-label"><span class="live-dot"></span><span data-zh="叙事热度" data-en="Narrative heat">叙事热度</span></span>
+    <span class="signal-score">83 / 100</span>
+    <span class="signal-delta">24h —</span>
+    <span class="signal-source" data-zh="快照 12.16 21:15" data-en="Snapshot 12.16 21:15">快照 12.16 21:15</span>
+    <a href="#radar">RADAR →</a>
+  </div>
+
+  <section class="hero" aria-labelledby="featured-title">
+    <article class="featured">
+      <span class="kicker">FEATURED RESEARCH · 2026.12.14</span>
+      <h1 id="featured-title" data-zh="Lean Client V2：技术交付之后，价值捕获仍待验证" data-en="Lean Client V2: delivery has outrun verification">Lean Client V2：技术交付之后，价值捕获仍待验证</h1>
+      <p data-zh="代码、编译器与测试流程已经公开，但主网稳定性、商业采用和代币价值捕获仍未同步成立。我把技术证据与尚未回答的问题分开记录。" data-en="Code, compiler and tests are public. Mainnet resilience, adoption and token value capture remain unverified. I separate technical evidence from unanswered questions.">代码、编译器与测试流程已经公开，但主网稳定性、商业采用和代币价值捕获仍未同步成立。我把技术证据与尚未回答的问题分开记录。</p>
+      <a class="text-link read-link" href="https://cryptozen.fun/zh/writing/lean-client-v2-v1" target="_blank" rel="noopener noreferrer">READ ESSAY →</a>
+    </article>
+    <aside class="hero-side">
+      <section class="identity" id="about">
+        <span class="kicker">INDEPENDENT · OPEN RECORD</span>
+        <h2 data-zh="链上研究、独立判断，以及公开承认错误。" data-en="On-chain research, independent judgment, and mistakes left on record.">链上研究、独立判断，以及公开承认错误。</h2>
+        <p data-zh="我是 CryptoZen（@0CryptoZero），独立 Web3 研究者、链上分析师，也是 PEEKGEO LAB 的开发者。这里保存原始依据、持仓披露与复盘，不用结果改写当时。" data-en="I’m CryptoZen (@0CryptoZero), an independent Web3 researcher, on-chain analyst and builder of PEEKGEO LAB. Original theses, disclosures and post-mortems stay on record.">我是 CryptoZen（@0CryptoZero），独立 Web3 研究者、链上分析师，也是 PEEKGEO LAB 的开发者。这里保存原始依据、持仓披露与复盘，不用结果改写当时。</p>
+        <div class="identity-links">
+          <a class="text-link" href="https://x.com/0CryptoZero" target="_blank" rel="noopener noreferrer">X ↗</a>
+          <a class="text-link" href="https://peekgeolab.com/" target="_blank" rel="noopener noreferrer">PEEKGEO LAB ↗</a>
+          <a class="text-link" href="https://cryptozen.fun/llms.txt" target="_blank" rel="noopener noreferrer">LLMS.TXT ↗</a>
+        </div>
+      </section>
+      <section class="latest-signals" aria-labelledby="signals-title">
+        <span class="kicker signals-title" id="signals-title" data-zh="最新信号" data-en="Latest signals">最新信号</span>
+        <a class="signal-item" href="#ledger"><time>12.16<br>16:23</time><span><strong>LEAN · <span class="down" data-zh="看空 → 看多" data-en="Bearish → Bullish">看空 → 看多</span></strong><small data-zh="调整理由未记录 · 持仓中" data-en="Reason unrecorded · Holding">调整理由未记录 · 持仓中</small></span></a>
+        <a class="signal-item" href="#ledger"><time>12.16<br>15:49</time><span><strong>ACHI · <span data-zh="初始判断 · 看空" data-en="Initial · Bearish">初始判断 · 看空</span></strong><small data-zh="经典 dogwifhat lore 的新发射" data-en="A new launch built on dogwifhat lore">经典 dogwifhat lore 的新发射</small></span></a>
+        <a class="signal-item" href="#ledger"><time>12.14<br>16:33</time><span><strong>WEIGHTS · <span class="up" data-zh="观望 → 看多" data-en="Watch → Bullish">观望 → 看多</span></strong><small data-zh="Eliza 生态的开源权重模型" data-en="Open-weight models in the Eliza ecosystem">Eliza 生态的开源权重模型</small></span></a>
+      </section>
+    </aside>
+  </section>
+
+  <section class="section" id="writing" aria-labelledby="writing-title">
+    <div class="section-head">
+      <div><span class="kicker">THE ARCHIVE</span><h2 class="section-title" id="writing-title" data-zh="研究与写作" data-en="Research & writing">研究与写作</h2></div>
+      <span class="section-index">ISSUE 03 / 2026</span>
+    </div>
+    <div class="archive-tools">
+      <div class="tabs" role="group" aria-label="Article category">
+        <button class="tab" type="button" data-filter="all" aria-pressed="true">ALL</button>
+        <button class="tab" type="button" data-filter="research" aria-pressed="false">RESEARCH</button>
+        <button class="tab" type="button" data-filter="essay" aria-pressed="false">NOTES</button>
+        <button class="tab" type="button" data-filter="ops" aria-pressed="false">OPS & GEO</button>
+      </div>
+      <input class="search" type="search" placeholder="SEARCH ARCHIVE" aria-label="Search archive">
+    </div>
+    <div id="archive-list">
+      <a class="archive-row" data-category="research" href="https://cryptozen.fun/zh/writing/two-twostrangers-omegle" target="_blank" rel="noopener noreferrer"><time class="date">2026.12.16</time><span class="category">Research</span><span class="archive-title" data-zh="$TWO：Omegle 精神续作，与零门槛匿名社交" data-en="$TWO: anonymous social networking after Omegle">$TWO：Omegle 精神续作，与零门槛匿名社交<small class="archive-subtitle" data-zh="无需注册、无需钱包，怀旧流量能否转化为持续使用？" data-en="Can Omegle nostalgia become sustained usage without accounts or wallets?">无需注册、无需钱包，怀旧流量能否转化为持续使用？</small></span><span class="readtime">08 MIN →</span></a>
+      <a class="archive-row" data-category="research" href="https://cryptozen.fun/zh/writing/lean-client-v2-v1" target="_blank" rel="noopener noreferrer"><time class="date">2026.12.14</time><span class="category">Research</span><span class="archive-title" data-zh="Lean Client V2：技术交付明显超出 V1 预期" data-en="Lean Client V2: delivery has outrun verification">Lean Client V2：技术交付明显超出 V1 预期<small class="archive-subtitle" data-zh="形式化验证的叙事，仍需真实运行数据证明。" data-en="Formal verification still needs production evidence.">形式化验证的叙事，仍需真实运行数据证明。</small></span><span class="readtime">12 MIN →</span></a>
+      <a class="archive-row" data-category="ops" href="https://cryptozen.fun/zh/writing/peekgeo-ai-geo" target="_blank" rel="noopener noreferrer"><time class="date">2026.12.08</time><span class="category">Ops & GEO</span><span class="archive-title" data-zh="我为什么开发 PEEKGEO：从个人网站到 AI 搜索" data-en="Why I built PEEKGEO: from a personal site to AI search">我为什么开发 PEEKGEO：从个人网站到 AI 搜索<small class="archive-subtitle" data-zh="内容如何被生成式引擎发现、理解与引用。" data-en="How content is discovered, understood and cited by generative engines.">内容如何被生成式引擎发现、理解与引用。</small></span><span class="readtime">09 MIN →</span></a>
+      <a class="archive-row" data-category="essay" href="https://cryptozen.fun/zh/writing/2026-11-29-market-observation" target="_blank" rel="noopener noreferrer"><time class="date">2026.11.29</time><span class="category">Notes</span><span class="archive-title" data-zh="Launchpad 退潮时，哪些信号仍值得记录？" data-en="What remains worth recording when launchpads recede?">Launchpad 退潮时，哪些信号仍值得记录？<small class="archive-subtitle" data-zh="一次关于叙事轮动、相关持仓与证据边界的市场观察。" data-en="A market note on narrative rotation, exposure and the limits of evidence.">一次关于叙事轮动、相关持仓与证据边界的市场观察。</small></span><span class="readtime">06 MIN →</span></a>
+    </div>
+  </section>
+
+  <section class="section radar-section" id="radar" aria-labelledby="radar-title">
+    <div class="section-head">
+      <div><span class="kicker">ON-CHAIN LEDGER</span><h2 class="section-title" id="radar-title" data-zh="代币研究账本" data-en="Token research ledger">代币研究账本</h2></div>
+      <a class="text-link section-index" href="https://cryptozen.fun/zh/dashboard" target="_blank" rel="noopener noreferrer">VIEW FULL LEDGER →</a>
+    </div>
+    <div class="table-scroll" id="ledger">
+      <table class="radar-table">
+        <thead><tr><th>Token / CA</th><th data-zh="叙事" data-en="Narrative">叙事</th><th data-zh="阶段" data-en="Stage">阶段</th><th>24h</th><th data-zh="研究命题" data-en="Research thesis">研究命题</th></tr></thead>
+        <tbody>
+          <tr><td><span class="token">LEAN <small>SOLANA</small></span><button class="copy-ca" type="button" data-ca="B2HU7PEkoKmhkMhfZa5tFN3YJdwLeLq6Fg85saoo111" title="Copy contract">B2HU…o111</button></td><td>AI / Solana</td><td><span class="tag stage-watch" data-zh="跟踪中" data-en="Watching">跟踪中</span></td><td>—</td><td class="thesis" data-zh="技术交付能否转化为主网稳定性与真实采用？" data-en="Can technical delivery become mainnet resilience and real adoption?">技术交付能否转化为主网稳定性与真实采用？</td></tr>
+          <tr><td><span class="token">ACHI <small>SOLANA</small></span><button class="copy-ca" type="button" data-ca="7vyEg5W8vQhk9fnu6TzXvTfmSncfdiWKjVWFxB4Fpump" title="Copy contract">7vyE…pump</button></td><td>Dogwifhat Lore</td><td><span class="tag stage-watch" data-zh="看空" data-en="Bearish">看空</span></td><td>—</td><td class="thesis" data-zh="经典叙事的新发射，是否仍只有复制与短期情绪？" data-en="Does a new launch of a classic meme offer more than replication and short-term sentiment?">经典叙事的新发射，是否仍只有复制与短期情绪？</td></tr>
+          <tr><td><span class="token">WEIGHTS <small>SOLANA</small></span><button class="copy-ca" type="button" data-ca="9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump" title="Copy contract">9vv3…pump</button></td><td>Open Weights</td><td><span class="tag" data-zh="看多" data-en="Bullish">看多</span></td><td>—</td><td class="thesis" data-zh="开源权重模型与 Eliza 开发者贡献能否被持续验证？" data-en="Can open-weight models and Eliza contributions sustain verification?">开源权重模型与 Eliza 开发者贡献能否被持续验证？</td></tr>
+          <tr><td><span class="token">WARREN <small>SOLANA</small></span><span class="token"><small data-zh="已复盘" data-en="Reviewed">已复盘</small></span></td><td>Event Driven</td><td><span class="tag stage-review" data-zh="判断错误" data-en="Wrong">判断错误</span></td><td>-86.44%</td><td class="thesis" data-zh="新闻周期与纯事件叙事，无法替代持续资金与社区接力。" data-en="News cycles and event narratives cannot replace sustained capital and community.">新闻周期与纯事件叙事，无法替代持续资金与社区接力。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="method-note"><span data-zh="热度与价格只是核对观点的工具。缺失数据以 — 表示，不以估算值补齐。" data-en="Heat and price only help verify research. Missing values remain — rather than estimates.">热度与价格只是核对观点的工具。缺失数据以 — 表示，不以估算值补齐。</span><span>PERSONAL RESEARCH · NOT FINANCIAL ADVICE</span></div>
+  </section>
+</main>
+<footer class="shell footer">
+  <span>© CRYPTOZEN · INDEPENDENT RESEARCH</span>
+  <div class="footer-links"><a href="https://x.com/0CryptoZero" target="_blank" rel="noopener noreferrer">X (@0CryptoZero)</a><a href="https://peekgeolab.com/" target="_blank" rel="noopener noreferrer">PEEKGEO LAB</a><a href="#writing">RSS</a><a href="https://cryptozen.fun/llms.txt" target="_blank" rel="noopener noreferrer">LLMS.TXT</a><span>NOT FINANCIAL ADVICE</span></div>
+</footer>
+<script>
+const root=document.documentElement;
+const langButton=document.querySelector('.lang-toggle');
+const themeButton=document.querySelector('.theme-toggle');
+let locale='zh';
+let theme='light';
+function renderLocale(){
+  root.lang=locale==='zh'?'zh-CN':'en';
+  document.querySelectorAll('[data-zh][data-en]').forEach(el=>{el.textContent=el.dataset[locale]});
+  langButton.textContent=locale==='zh'?'EN':'中文';
+  document.querySelector('.search').placeholder=locale==='zh'?'SEARCH ARCHIVE':'SEARCH ARCHIVE';
+}
+langButton.addEventListener('click',()=>{locale=locale==='zh'?'en':'zh';renderLocale()});
+function renderTheme(){root.dataset.theme=theme;themeButton.textContent=theme==='light'?'INK':'PAPER'}
+themeButton.addEventListener('click',()=>{theme=theme==='light'?'dark':'light';renderTheme()});
+const tabs=[...document.querySelectorAll('.tab')];
+const rows=[...document.querySelectorAll('.archive-row')];
+const search=document.querySelector('.search');
+let category='all';
+function filterRows(){
+  const query=search.value.trim().toLowerCase();
+  tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.filter===category)));
+  rows.forEach(row=>{row.hidden=(category!=='all'&&row.dataset.category!==category)||(query&&!row.textContent.toLowerCase().includes(query))});
+}
+tabs.forEach(tab=>tab.addEventListener('click',()=>{category=tab.dataset.filter;filterRows()}));
+search.addEventListener('input',filterRows);
+document.querySelectorAll('.copy-ca').forEach(button=>button.addEventListener('click',async()=>{
+  const previous=button.textContent;
+  try{await navigator.clipboard.writeText(button.dataset.ca);button.textContent='COPIED'}catch{button.textContent=button.dataset.ca}
+  setTimeout(()=>{button.textContent=previous},1800);
+}));
+renderTheme();
+</script>
+</body>
+</html>

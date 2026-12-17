@@ -5,11 +5,11 @@
 
 import type { TocItem } from "@/lib/posts";
 
-export default function Toc({ items, label }: { items: TocItem[]; label: string }) {
+export default function Toc({ items, label, className = "" }: { items: TocItem[]; label: string; className?: string }) {
   if (items.length === 0) return null;
 
   return (
-    <nav aria-label={label} className="w-44 shrink-0">
+    <nav aria-label={label} className={`w-44 shrink-0 ${className}`}>
       <p className="text-xs font-medium text-muted">{label}</p>
       <ul className="mt-3 space-y-2.5">
         {items.map((item) => (

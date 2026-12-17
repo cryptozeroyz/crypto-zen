@@ -5,9 +5,8 @@
  */
 
 import type { Metadata } from "next";
-import Container from "@/components/Container";
 import RadarFooter from "@/components/radar/RadarFooter";
-import RadarNav from "@/components/radar/RadarNav";
+import { PageIntro } from "@/components/editorial/EditorialPrimitives";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { notFound } from "next/navigation";
 
@@ -35,18 +34,15 @@ export default function MethodologyPage({ params }: { params: { locale: string }
   const en = locale === "en";
 
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <section className="mt-8">
-      <h2 className="text-lg font-bold text-heading">{title}</h2>
+    <section className="ed-section">
+      <h2 className="ed-section-title">{title}</h2>
       <div className="mt-3 space-y-3 text-sm leading-[1.8] text-body">{children}</div>
     </section>
   );
 
   return (
-    <Container className="max-w-[760px] py-10 sm:py-14">
-      <RadarNav locale={locale} t={t} />
-      <p className="font-mono text-[11px] tracking-[0.2em] text-accent">{r.eyebrow}</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-heading">{r.methodology.title}</h1>
-      <p className="mt-4 text-sm leading-relaxed text-muted">{r.methodology.intro}</p>
+    <div className="ed-shell ed-article-body">
+      <PageIntro eyebrow="RADAR / METHODOLOGY" title={r.methodology.title} lead={r.methodology.intro} />
 
       <Section title={r.methodology.sourcesTitle}>
         {en ? (
@@ -152,6 +148,6 @@ platformScore = 0.30×norm(growth) + 0.25×norm(log authors)
       </Section>
 
       <RadarFooter locale={locale} t={t} />
-    </Container>
+    </div>
   );
 }
