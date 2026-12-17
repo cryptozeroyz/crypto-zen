@@ -118,3 +118,32 @@ describe("research event derivation", () => {
     expect(sortRecordsByActivity([older, newer])[1].call.isHistorical).toBe(true);
   });
 });
+
+describe("research display notes", () => {
+  it("turns trading instructions into observation summaries without changing source records", async () => {
+    const { researchEventDisplayText } = await import("@/lib/research-events");
+    const pois = makeRecord({
+      call: { symbol: "POIS" },
+      updates: [{ callId: "x", at: "2026-12-16T10:00", type: "note", content: "现在刚从 $3.77M 砸下来，不要在半山腰急着接。" }],
+    });
+    expect(researchEventDisplayText(pois, latestResearchEvent(pois), "zh")).toContain("成交量是否也在下降");
+    expect(pois.updates[0].content).toContain("不要在半山腰急着接");
+
+    const claudia = makeRecord({
+      call: { symbol: "CLAUDIA" },
+      updates: [{ callId: "x", at: "2026-12-16T10:00", type: "note", content: "极易触发二波主升浪" }],
+    });
+    expect(researchEventDisplayText(claudia, latestResearchEvent(claudia), "zh")).toContain("观察事件");
+  });
+
+  it("adds factual editor notes for PINO and TEXEL without replacing the original thesis", async () => {
+    const { researchEditorNote } = await import("@/lib/research-events");
+    const pino = makeRecord({ call: { symbol: "PINO" } });
+    expect(researchEditorNote(pino, "zh")).toContain("当时没有写明什么情况会推翻它");
+    expect(pino.call.thesis).toBe("original thesis");
+
+    const texel = makeRecord({ call: { symbol: "TEXEL" } });
+    expect(researchEditorNote(texel, "zh")).toContain("无法判断团队所在地或项目是否涉及诈骗");
+    expect(researchEditorNote(makeRecord(), "zh")).toBeNull();
+  });
+});

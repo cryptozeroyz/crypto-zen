@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { getTr, verdictLabel } from "@/components/dashboard/tr";
 import { safeTokenSlug } from "@/lib/coin-format";
 import { statusOf } from "@/lib/calls-stats";
-import { latestResearchEvent, researchEventText } from "@/lib/research-events";
+import { latestResearchEvent, researchEventDisplayText } from "@/lib/research-events";
 import type { CallRecord } from "@/lib/calls";
 import type { Locale } from "@/lib/i18n";
 
@@ -69,7 +69,7 @@ export default function EditorialLedgerTable({ records, locale }: { records: Cal
                 <td>{call.narrativeType}</td>
                 <td><span className={`ed-tag${record.outcome ? " ed-stage-review" : " ed-stage-watch"}`}>{status}</span></td>
                 <td className={change === undefined ? "" : change >= 0 ? "ed-up" : "ed-down"}>{change === undefined ? "—" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`}</td>
-                <td className="ed-thesis">{researchEventText(record, event, locale) || (locale === "zh" ? "未记录调整原因" : "Reason unrecorded")}</td>
+                <td className="ed-thesis">{researchEventDisplayText(record, event, locale) || (locale === "zh" ? "本次调整未附说明" : "No reason given for this change")}</td>
               </tr>
             );
           })}

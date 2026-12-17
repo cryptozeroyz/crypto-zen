@@ -167,7 +167,7 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
       )}
 
       <details className="cz-stats">
-        <summary>{locale === "zh" ? "复盘统计" : "Post-mortem statistics"}<span>{locale === "zh" ? "当前筛选样本" : "Current filter sample"}</span></summary>
+        <summary>{locale === "zh" ? "复盘统计" : "Post-mortem statistics"}<span>{locale === "zh" ? "仅统计当前筛选范围内的记录" : "Only entries in the current filter scope"}</span></summary>
         <div className="cz-stats-body">
           <label className="cz-stats-history">
             <input type="checkbox" checked={filters.statsHistorical} onChange={(event) => navigate({ statsHistorical: event.target.checked }, { preservePage: true })} />
@@ -235,15 +235,15 @@ function FilterControls({ filters, onChange, chains, narratives, tr, locale, idP
         <span>{locale === "zh" ? "补录" : "History"}</span>
         <select value={filters.history} onChange={(event) => onChange({ history: event.target.value as DashboardFilters["history"] })}>
           <option value="all">{tr.all}</option>
-          <option value="exclude">{locale === "zh" ? "排除补录" : "Exclude historical"}</option>
-          <option value="only">{locale === "zh" ? "仅看补录" : "Historical only"}</option>
+          <option value="exclude">{locale === "zh" ? "隐藏事后补录" : "Hide backfilled entries"}</option>
+          <option value="only">{locale === "zh" ? "只看事后补录" : "Backfilled only"}</option>
         </select>
       </label>
       <label className="cz-select-filter">
         <span>{locale === "zh" ? "排序" : "Sort"}</span>
         <select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value as DashboardFilters["sort"] })}>
-          <option value="activity">{locale === "zh" ? "最近活动" : "Latest activity"}</option>
-          <option value="called">{locale === "zh" ? "首次记录" : "First recorded"}</option>
+          <option value="activity">{locale === "zh" ? "按最近更新" : "Latest update"}</option>
+          <option value="called">{locale === "zh" ? "按首次记录" : "First recorded"}</option>
         </select>
       </label>
     </div>

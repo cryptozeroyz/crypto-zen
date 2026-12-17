@@ -35,7 +35,7 @@ export default function CopyCaButton({ address, locale = "zh" }: { address: stri
           : "border-line text-muted hover:border-accent hover:text-accent-deep"
       }`}
     >
-      {copied ? (locale === "zh" ? "✓ 已复制 CA" : "✓ CA copied") : (locale === "zh" ? "📋 复制 CA" : "📋 Copy CA")}
+      {copied ? (locale === "zh" ? "✓ 已复制合约地址" : "✓ Contract copied") : (locale === "zh" ? "📋 复制合约地址" : "📋 Copy contract")}
     </button>
   );
 }

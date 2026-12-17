@@ -8,9 +8,9 @@ export default function EditorialFooter({ locale }: { locale: Locale }) {
       <div className="ed-footer-links">
         <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer">X (@0CryptoZero)</a>
         <a href={siteConfig.social.peekgeolab} target="_blank" rel="noopener noreferrer">PEEKGEO LAB</a>
-        <a href="/rss.xml">RSS</a>
-        <a href="/llms.txt">LLMS.TXT</a>
-        <span>{locale === "zh" ? "非投资建议" : "NOT FINANCIAL ADVICE"}</span>
+        <a href="/rss.xml">{locale === "zh" ? "订阅 RSS" : "RSS feed"}</a>
+        <a href="/llms.txt">{locale === "zh" ? "AI 阅读指南" : "LLMS.TXT"}</a>
+        <span>{locale === "zh" ? "仅代表个人观点，不构成投资建议" : "Personal views only. Not financial advice"}</span>
       </div>
     </footer>
   );

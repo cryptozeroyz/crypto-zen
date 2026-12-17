@@ -175,7 +175,9 @@ export default async function TokenPage({
         </div>
         <div className="cz-token-header-meta">
           <DisclosureBadges record={latest} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
-          <span>{locale === "zh" ? "研究时间" : "Research period"}: <time>{fmtCalledAt(firstRecorded)}</time> — <time>{fmtCalledAt(lastActivity)}</time></span>
+          <span>{firstRecorded === lastActivity
+            ? `${locale === "zh" ? "首次记录于" : "First recorded at"} ${fmtCalledAt(firstRecorded)}`
+            : `${locale === "zh" ? "首次记录" : "First recorded"}: ${fmtCalledAt(firstRecorded)} · ${locale === "zh" ? "最近更新" : "Latest update"}: ${fmtCalledAt(lastActivity)}`}</span>
         </div>
       </header>
 
@@ -191,15 +193,15 @@ export default async function TokenPage({
       )}
 
       <section className="cz-token-market" aria-label={locale === "zh" ? "行情快照" : "Market snapshot"}>
-        <div><span>{latest.outcome ? tr.closedAt : locale === "zh" ? "当前价格" : "Current price"}</span><strong className="cz-mono">{currentPrice !== undefined ? formatPrice(currentPrice) : "—"}</strong></div>
+        <div><span>{locale === "zh" ? "最新价" : "Latest price"}</span><strong className="cz-mono">{currentPrice !== undefined ? formatPrice(currentPrice) : "—"}</strong></div>
         <div><span>{tr.atCall}</span><strong className="cz-mono">{formatPrice(call.priceAtCall)}</strong></div>
-        <div><span>MCap</span><strong className="cz-mono">{formatMcap(call.mcapAtCall)}</strong></div>
+        <div><span>{locale === "zh" ? "记录时市值" : "Market cap at first entry"}</span><strong className="cz-mono">{formatMcap(call.mcapAtCall)}</strong></div>
         <div><span>{tr.performance}</span><strong className={`cz-mono${performance !== null ? performance >= 0 ? " positive" : " negative" : ""}`}>{performance === null ? "—" : `${performance >= 0 ? "+" : ""}${performance.toFixed(1)}%`}</strong></div>
       </section>
 
       {data?.pairAddress && data.chainId ? (
         <div className="cz-token-chart">
-          <CallKline chain={data.chainId} pair={data.pairAddress} marks={marks} endAt={latest.outcome ? Math.floor(Date.parse(`${latest.outcome.closedAt}+08:00`) / 1000) : undefined} />
+          <CallKline chain={data.chainId} pair={data.pairAddress} marks={marks} endAt={latest.outcome ? Math.floor(Date.parse(`${latest.outcome.closedAt}+08:00`) / 1000) : undefined} locale={locale} />
         </div>
       ) : (
         <p className="cz-chart-unavailable">{locale === "zh" ? "行情暂不可用，仍可查看原始判断。" : "Market data is unavailable; the original thesis remains readable."}</p>
@@ -208,8 +210,8 @@ export default async function TokenPage({
       <div className="cz-token-layout">
         <section className="cz-token-records">
           <div className="cz-section-head">
-            <h2>{locale === "zh" ? "独立判断与时间线" : "Independent calls & timeline"}</h2>
-            <span className="cz-mono">{records.length} {locale === "zh" ? "条" : "calls"}</span>
+            <h2>{locale === "zh" ? "研究时间线" : "Research timeline"}</h2>
+            <span className="cz-mono">{records.length} {locale === "zh" ? "条初始记录" : records.length === 1 ? "entry" : "entries"}</span>
           </div>
           {records.map((record, index) => <ResearchEventRow key={record.call.id} record={record} locale={locale} defaultExpanded={index === 0} />)}
         </section>
@@ -218,7 +220,7 @@ export default async function TokenPage({
           <section className="cz-panel">
             <h2>{tr.disclosure}</h2>
             <DisclosureBadges record={latest} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
-            <p>{locale === "zh" ? "按记录所载披露，不代表现时持仓。" : "Disclosure as recorded; not a representation of current holdings."}</p>
+            <p>{locale === "zh" ? "以下为记录当时的持仓与利益关系，当前情况可能已变化。" : "Position and interests as recorded at the time; the current situation may have changed."}</p>
             {call.disclosure.entryPrice && <p>{tr.entryPrice}: <strong className="cz-mono">{formatPrice(call.disclosure.entryPrice)}</strong></p>}
           </section>
           {relatedPosts.length > 0 && (

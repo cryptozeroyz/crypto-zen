@@ -328,3 +328,5 @@ html[data-theme="dark"] {
 .ed-factor-row strong { width: 42px; text-align: right; font-weight: 500; }
 .ed-research-section { padding: 22px 0; border-bottom: 1px solid var(--border-hairline); }
 .ed-research-section p { max-width: 72ch; margin: 10px 0; color: var(--ink-secondary); font-size: 15px; line-height: 1.85; white-space: pre-line; }
+
+.ed-editor-note { margin-top: 12px !important; padding-top: 12px; border-top: 1px dashed var(--border-hairline); color: var(--risk-amber) !important; font-size: 12px !important; }

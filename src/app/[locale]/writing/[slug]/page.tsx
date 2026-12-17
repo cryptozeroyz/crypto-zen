@@ -94,10 +94,9 @@ export default function PostPage({ params }: { params: { locale: string; slug: s
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <ReadingTracker slug={post.slug} />
       <header className="ed-article-head">
-        <div className="ed-breadcrumb"><Link href={`/${locale}/writing`}>WRITING</Link> / {post.category.toUpperCase()}</div>
+        <div className="ed-breadcrumb"><Link href={`/${locale}/writing`}>{locale === "zh" ? "文章" : "WRITING"}</Link> / {t.category[post.category]}</div>
         <Kicker>{t.category[post.category]} · {post.date.replaceAll("-", ".")} · {t.post.minRead.replace("{n}", String(post.readingTime))}</Kicker>
         <h1>{post.title}</h1>
-        <p className="ed-page-lead">{post.excerpt}</p>
         <div className="ed-article-actions">
           <Link className="ed-text-link" href={`/${locale}/#articles`}>{t.post.back}</Link>
           <a className="ed-text-link" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(locale === "en" ? post.title : `【${post.title}】`)}&url=${encodeURIComponent(`${siteConfig.url}/${locale}/writing/${post.slug}`)}`} target="_blank" rel="noopener noreferrer">{t.post.shareToX}</a>
@@ -108,7 +107,7 @@ export default function PostPage({ params }: { params: { locale: string; slug: s
 
       {post.excerpt && (
         <aside className="ed-takeaways">
-          <h2>{locale === "en" ? "Key takeaways" : "结论前置"}</h2>
+          <h2>{locale === "en" ? "Key takeaways" : "内容提要"}</h2>
           <p>{post.excerpt}</p>
         </aside>
       )}
@@ -118,7 +117,7 @@ export default function PostPage({ params }: { params: { locale: string; slug: s
         <div>
           {relatedCalls.length > 0 && (
             <div className="ed-article-related">
-              <span>{locale === "en" ? "Related calls:" : "相关判断："}</span>
+              <span>{locale === "en" ? "Related research entries:" : "查看相关投研记录"}</span>
               {relatedCalls.map((record) => (
                 <Link key={record.symbol} href={`/${locale}/token/${safeTokenSlug(record.symbol)}`}>{record.tokenName}（{record.symbol}）→</Link>
               ))}
@@ -126,7 +125,9 @@ export default function PostPage({ params }: { params: { locale: string; slug: s
           )}
           {isResearch && post.dexScreener && <DexChart url={post.dexScreener} title={post.title} liveLabel={t.post.liveChart} />}
           <div className="ed-article-body" dangerouslySetInnerHTML={{ __html: post.html }} />
-          <aside className="ed-risk">{t.disclosure.content}</aside>
+          <aside className="ed-risk">{locale === "zh"
+            ? "本文记录我在写作时的判断。加密资产价格波动剧烈，可能归零。请自行核实资料，独立决策。"
+            : "This article records my view at the time of writing. Crypto assets can go to zero. Verify independently and make your own decisions."}</aside>
           <nav aria-label="prev/next" className="ed-article-related">
             {prev ? <Link href={`/${locale}/writing/${prev.slug}`}>{t.post.prev} {prev.title}</Link> : <span />}
             {next && <Link href={`/${locale}/writing/${next.slug}`}>{t.post.next} {next.title}</Link>}

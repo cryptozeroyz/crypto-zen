@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import RadarFooter from "@/components/radar/RadarFooter";
 import { PageIntro } from "@/components/editorial/EditorialPrimitives";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
-import { getBriefs, getDataFreshness } from "@/lib/radar/queries";
+import { getBriefs, getDataFreshness, getLeaderboard } from "@/lib/radar/queries";
+import { briefTitle } from "@/lib/radar/display";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export default function BriefsPage({ params }: { params: { locale: string } }) {
   const r = t.radar;
   const briefs = getBriefs(locale);
   const freshness = getDataFreshness();
+  const [leader, follower] = getLeaderboard();
 
   return (
     <div className="ed-shell">
@@ -34,7 +36,7 @@ export default function BriefsPage({ params }: { params: { locale: string } }) {
           <time className="ed-date">{brief.brief_date.replaceAll("-", ".")}</time>
           <span className="ed-category">Brief</span>
           <span className="ed-archive-title">
-            {locale === "zh" ? "每日叙事简报" : "Daily narrative brief"}
+            {briefTitle(brief.brief_date, leader, follower, locale)}
             <small className="ed-archive-subtitle">{brief.content.slice(0, 220)}{brief.content.length > 220 ? "…" : ""}</small>
           </span>
           <span className="ed-readtime">{r.briefs.readMore} →</span>

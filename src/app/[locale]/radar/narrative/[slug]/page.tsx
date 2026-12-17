@@ -103,7 +103,7 @@ export default function NarrativePage({ params }: { params: { locale: string; sl
           [r.detail.liquiditySum, fmtCompact(d.liquiditySum)],
         ].map(([label, value]) => <div className="ed-metric" key={label}><span>{label}</span><strong>{value}</strong></div>)}
       </div>
-      <div className="ed-method-note"><span>{r.detail.tokenCount} · {r.detail.scored}</span><span>{d.scoredCount}/{d.tokens.length}</span></div>
+      <div className="ed-method-note"><span>{locale === "zh" ? `共关联 ${d.tokens.length} 个代币，其中 ${d.scoredCount} 个计入评分` : `${d.tokens.length} linked tokens; ${d.scoredCount} included in scoring`}</span></div>
 
       {d.series.length >= 2 && (
         <section className="ed-chart-wrap">
@@ -123,8 +123,8 @@ export default function NarrativePage({ params }: { params: { locale: string; sl
           </div>
           {(d.credibility || d.concentration) && (
             <div className="ed-metrics">
-              {d.credibility && <div className="ed-metric"><span>{r.detail.credibility} {d.algo}</span><strong>{Math.round(d.credibility.dexShare * 100)}% / {Math.round(d.credibility.nullVolShare * 100)}%</strong><small>{r.detail.credibilityHint}</small></div>}
-              {d.concentration && <div className="ed-metric"><span>{r.detail.concentration}</span><strong>Top1 {Math.round(d.concentration.top1 * 100)}% · Top3 {Math.round(d.concentration.top3 * 100)}%</strong><small>{r.detail.concentrationHint}</small></div>}
+              {d.credibility && <div className="ed-metric"><span>{locale === "zh" ? "数据覆盖情况" : "Data coverage"} {d.algo}</span><strong>{locale === "zh" ? `DexScreener 直接覆盖率 ${Math.round(d.credibility.dexShare * 100)}% · 缺失率 ${Math.round(d.credibility.nullVolShare * 100)}%` : `DexScreener direct coverage ${Math.round(d.credibility.dexShare * 100)}% · Missing ${Math.round(d.credibility.nullVolShare * 100)}%`}</strong><small>{r.detail.credibilityHint}</small></div>}
+              {d.concentration && <div className="ed-metric"><span>{r.detail.concentration}</span><strong>{locale === "zh" ? `成交量占比最高的代币占 ${Math.round(d.concentration.top1 * 100)}%，前三名合计占 ${Math.round(d.concentration.top3 * 100)}%` : `Top token ${Math.round(d.concentration.top1 * 100)}% · Top three ${Math.round(d.concentration.top3 * 100)}%`}</strong><small>{r.detail.concentrationHint}</small></div>}
             </div>
           )}
           <p className="ed-method-note">{r.detail.whyNote}</p>
@@ -132,7 +132,7 @@ export default function NarrativePage({ params }: { params: { locale: string; sl
       )}
 
       <section className="ed-section">
-        <SectionHead kicker="NARRATIVE NOTE" title={r.detail.summaryTitle} aside={summary ? <span>{r.detail.aiGenerated}{d.summary_asof ? ` · ${r.detail.dataAsof} ${d.summary_asof}` : ""}</span> : undefined} />
+        <SectionHead kicker="NARRATIVE NOTE" title={r.detail.summaryTitle} aside={summary ? <span>{locale === "zh" ? `AI 解读基于 ${d.summary_asof ?? "当日"}（UTC+8）的快照，上方行情会继续更新。` : `AI analysis uses the ${d.summary_asof ?? "daily"} (UTC+8) snapshot; market data above continues to update.`}</span> : undefined} />
         <div className="ed-research-section">
           {summary ? <p>{summary}</p> : desc ? <p>{desc}</p> : <p className="ed-empty">{r.detail.noSummary}</p>}
         </div>

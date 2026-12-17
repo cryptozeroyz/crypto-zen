@@ -10,7 +10,8 @@ import Container from "@/components/Container";
 import RadarFooter from "@/components/radar/RadarFooter";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
-import { getBriefByDate } from "@/lib/radar/queries";
+import { getBriefByDate, getLeaderboard } from "@/lib/radar/queries";
+import { briefTitle } from "@/lib/radar/display";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,7 @@ export default function BriefDetailPage({
   const r = t.radar;
   const brief = getBriefByDate(locale, params.date);
   if (!brief) notFound();
+  const [leader, follower] = getLeaderboard();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -83,6 +85,7 @@ export default function BriefDetailPage({
             {r.detail.aiGenerated} · {r.detail.dataAsof} {brief.data_asof} · {r.attribution}
           </p>
         </header>
+        <p className="ed-page-lead">{briefTitle(params.date, leader, follower, locale)}{follower ? (locale === "zh" ? `；${follower.name_zh}有 ${follower.tokenCount} 个代币计入，解读时要留意样本量。` : `; ${follower.name_en} has ${follower.tokenCount} scored tokens, so sample size matters.`) : ""}</p>
         <p className="mt-6 whitespace-pre-line text-[15px] leading-[1.9] text-body">{brief.content}</p>
       </article>
       <RadarFooter locale={locale} t={t} />

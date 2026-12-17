@@ -17,7 +17,7 @@ export const revalidate = 0;
 export function generateMetadata({ params }: { params: { locale: string } }): import("next").Metadata {
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
   return {
-    title: locale === "zh" ? "我的 Memecoin 研究日志" : "My Memecoin Research Journal",
+    title: locale === "zh" ? "CryptoZen｜Meme 币研究、叙事雷达与投研日志" : "CryptoZen — Memecoin Research, Narrative Radar & Journal",
     description: locale === "zh"
       ? "CryptoZen 跟踪 Meme 叙事如何传播、资金何时进场，也公开记录哪些判断后来被推翻。"
       : "CryptoZen tracks how memes spread and capital moves, and documents which judgments were later proven wrong.",
@@ -75,7 +75,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
     <div className="ed-shell">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="ed-signal-strip" aria-label={locale === "zh" ? "叙事热度信号" : "Narrative heat signal"}>
-        <span className="ed-signal-label"><span className="ed-live-dot" />{locale === "zh" ? "叙事热度" : "Narrative heat"}</span>
+        <span className="ed-signal-label"><span className="ed-live-dot" />{lead ? (locale === "zh" ? lead.name_zh : lead.name_en) : (locale === "zh" ? "叙事热度" : "Narrative heat")}</span>
         <strong>{lead ? `${lead.heat.toFixed(0)} / 100` : "—"}</strong>
         <span className="ed-signal-delta">24h {lead?.heatDelta24h === null || lead?.heatDelta24h === undefined ? "—" : `${lead.heatDelta24h >= 0 ? "+" : ""}${lead.heatDelta24h.toFixed(1)}`}</span>
         <span className="ed-signal-source">{snapshot ? `${locale === "zh" ? "快照" : "Snapshot"} ${snapshot}` : (locale === "zh" ? "等待采集" : "Awaiting collection")}</span>
@@ -86,20 +86,20 @@ export default async function HomePage({ params }: { params: { locale: string } 
         <article className="ed-featured">
           {featuredPost && (
             <>
-              <Kicker>FEATURED RESEARCH · {featuredPost.date.replaceAll("-", ".")}</Kicker>
+              <Kicker>{locale === "zh" ? `精选研究 · ${featuredPost.date.replaceAll("-", ".")}` : `FEATURED RESEARCH · ${featuredPost.date.replaceAll("-", ".")}`}</Kicker>
               <h1 id="featured-title"><Link href={`/${locale}/writing/${featuredPost.slug}`}>{featuredPost.title}</Link></h1>
               <p>{featuredPost.excerpt}</p>
-              <TextLink href={`/${locale}/writing/${featuredPost.slug}`}>READ ESSAY →</TextLink>
+              <TextLink href={`/${locale}/writing/${featuredPost.slug}`}>{locale === "zh" ? "阅读全文 →" : "READ REPORT →"}</TextLink>
             </>
           )}
         </article>
         <aside className="ed-hero-side">
           <section className="ed-identity">
-            <Kicker>INDEPENDENT · OPEN RECORD</Kicker>
-            <h2>{locale === "zh" ? "链上研究、独立判断，以及公开承认错误。" : "On-chain research, independent judgment, and mistakes left on record."}</h2>
+            <Kicker>{locale === "zh" ? "独立研究 · 公开复盘" : "INDEPENDENT RESEARCH · OPEN RECORD"}</Kicker>
+            <h2>{locale === "zh" ? "我研究 Meme 币，也记录自己看错的时候。" : "I research memecoins and keep a record of where I go wrong."}</h2>
             <p>{locale === "zh"
-              ? "我是 CryptoZen（@0CryptoZero），独立 Web3 研究者、链上分析师，也是 PEEKGEO LAB 的开发者。这里保存原始依据、持仓披露与复盘，不用结果改写当时。"
-              : "I’m CryptoZen (@0CryptoZero), an independent Web3 researcher, on-chain analyst and builder of PEEKGEO LAB. Original theses, disclosures and post-mortems stay on record."}</p>
+              ? "我是 CryptoZen（@0CryptoZero）。我跟踪 Meme 怎么传开、资金何时进场，也记录当时的持仓和后来改变看法的原因。我还在做 AI 搜索研究工具 PEEKGEO LAB。"
+              : "I’m CryptoZen (@0CryptoZero). I follow how memes spread, when money moves in and what changes my mind. I also build PEEKGEO LAB to study how AI search describes brands."}</p>
             <div className="ed-identity-links">
               <TextLink href={siteConfig.social.twitter} external>X ↗</TextLink>
               <TextLink href={siteConfig.social.peekgeolab} external>PEEKGEO LAB ↗</TextLink>
@@ -107,7 +107,7 @@ export default async function HomePage({ params }: { params: { locale: string } 
             </div>
           </section>
           <section className="ed-latest-signals" aria-labelledby="signals-title">
-            <Kicker><span id="signals-title">{locale === "zh" ? "最新信号" : "Latest signals"}</span></Kicker>
+            <Kicker><span id="signals-title">{locale === "zh" ? "最新研究动态" : "RESEARCH UPDATES"}</span></Kicker>
             {latest.slice(0, 3).map((record) => {
               const event = latestResearchEvent(record);
               const { call } = record;
@@ -133,15 +133,15 @@ export default async function HomePage({ params }: { params: { locale: string } 
       </section>
 
       <section className="ed-section" id="articles" aria-labelledby="writing-title">
-        <SectionHead kicker="THE ARCHIVE" title={locale === "zh" ? "研究与写作" : "Research & writing"} aside={<Link href={`/${locale}/writing`}>VIEW ALL →</Link>} id="writing-title" />
+        <SectionHead kicker="THE ARCHIVE" title={locale === "zh" ? "最新文章" : "Latest articles"} aside={<Link href={`/${locale}/writing`}>{locale === "zh" ? "查看全部文章 →" : "ALL ARTICLES →"}</Link>} id="writing-title" />
         <EditorialArchive posts={posts.slice(0, 4)} locale={locale} />
       </section>
 
       <section className="ed-section ed-radar-section" aria-labelledby="ledger-title">
-        <SectionHead kicker="ON-CHAIN LEDGER" title={locale === "zh" ? "代币研究账本" : "Token research ledger"} aside={<Link href={`/${locale}/dashboard`}>VIEW FULL LEDGER →</Link>} id="ledger-title" />
+        <SectionHead kicker="RESEARCH JOURNAL" title={locale === "zh" ? "投研日志" : "Research journal"} aside={<Link href={`/${locale}/dashboard`}>{locale === "zh" ? "查看全部记录 →" : "OPEN JOURNAL →"}</Link>} id="ledger-title" />
         <EditorialLedgerTable records={latest.slice(0, 4)} locale={locale} />
         <div className="ed-method-note">
-          <span>{locale === "zh" ? "热度与价格只是核对观点的工具。缺失数据以 — 表示，不以估算值补齐。" : "Heat and price only help verify research. Missing values remain — rather than estimates."}</span>
+          <span>{locale === "zh" ? "涨跌幅反映代币价格变化，不代表我的收益。「—」表示暂无数据。" : "Price change is not my personal return. — means no data is available."}</span>
           <span>PERSONAL RESEARCH · NOT FINANCIAL ADVICE</span>
         </div>
       </section>

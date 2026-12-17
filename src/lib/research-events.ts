@@ -113,3 +113,33 @@ export function researchEventText(
   }
   return callThesis(record.call, locale);
 }
+
+export function researchEventDisplayText(record: CallRecord, event: ResearchEvent, locale: Locale): string {
+  const symbol = record.call.symbol.toUpperCase();
+  if (symbol === "POIS" && event.kind === "update") {
+    return locale === "zh"
+      ? "当时我关注市值从 377 万美元高点回落后，成交量是否也在下降，以及价格能否企稳。"
+      : "I was watching whether volume would fall after the $3.77M peak and whether the price could stabilize.";
+  }
+  if (symbol === "CLAUDIA" && event.kind === "update") {
+    return locale === "zh"
+      ? "当时我把新视频发布列为观察事件，想看看关注度能否持续，以及成交量会不会跟上。"
+      : "I was watching new video releases to see whether attention and volume could be sustained.";
+  }
+  return researchEventText(record, event, locale);
+}
+
+export function researchEditorNote(record: CallRecord, locale: Locale): string | null {
+  const symbol = record.call.symbol.toUpperCase();
+  if (symbol === "PINO") {
+    return locale === "zh"
+      ? "编者注：原记录描述了我对上涨原因的理解，当时没有写明什么情况会推翻它。"
+      : "Editor’s note: the original entry explained the rise but did not state what would disprove that interpretation.";
+  }
+  if (symbol === "TEXEL") {
+    return locale === "zh"
+      ? "补充说明：当时的担忧来自账号显示的地区。仅凭这一点无法判断团队所在地或项目是否涉及诈骗。"
+      : "Additional note: the concern came from the region shown on the account. That alone does not establish the team’s location or whether the project is fraudulent.";
+  }
+  return null;
+}

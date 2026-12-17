@@ -26,8 +26,8 @@ export default function WritingPage({ params }: { params: { locale: string } }) 
         eyebrow="WRITING"
         title={locale === "zh" ? "研究与写作" : "Research & writing"}
         lead={locale === "zh"
-          ? "把项目研究、市场观察和构建方法放在同一份档案里。标题写下问题，正文保留证据与反例。"
-          : "Project research, market observations and building notes in one archive. Each title asks a question; each essay keeps evidence and counterexamples."}
+          ? "这里有我对加密项目的研究、看盘时记下的想法，也有用 AI 做产品、研究 AI 搜索的实践。"
+          : "I write about crypto projects, market trends and what I learn building tools with AI."}
       />
       <EditorialArchive posts={posts} locale={locale} groupByYear />
       <div className="ed-method-note"><Kicker>{locale === "zh" ? "文章分类" : "Categories"}</Kicker><span>RESEARCH · NOTES · OPS & GEO</span></div>

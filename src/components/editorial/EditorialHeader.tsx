@@ -43,7 +43,8 @@ export default function EditorialHeader({ locale }: { locale: Locale }) {
           CRYPTOZEN
         </Link>
         <nav className="ed-nav" aria-label={locale === "zh" ? "主导航" : "Main navigation"}>
-          <Link href={`/${locale}/writing`}>{locale === "zh" ? "研究文章" : "Writing"}</Link>
+          <Link href={`/${locale}/writing`}>{locale === "zh" ? "文章" : "Writing"}</Link>
+          <Link href={`/${locale}/dashboard`}>{locale === "zh" ? "投研日志" : "Journal"}</Link>
           <Link href={`/${locale}/radar`}>{locale === "zh" ? "叙事雷达" : "Radar"}</Link>
           <Link href={`/${locale}/about`}>{locale === "zh" ? "关于我" : "About"}</Link>
         </nav>

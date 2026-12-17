@@ -9,6 +9,36 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createChart, type IChartApi, type ISeriesApi, type UTCTimestamp } from "lightweight-charts";
+import type { Locale } from "@/lib/i18n";
+
+const CHART_COPY = {
+  zh: {
+    call: "首次判断",
+    note: "补充记录",
+    thesis: "修正依据",
+    add: "加仓",
+    reduce: "减仓或修正",
+    exit: "清仓",
+    outcome: "复盘",
+    source: "K 线来自 GeckoTerminal。标记对应时间最接近的 K 线，时间均为 UTC+8。",
+    fallback: "该链暂不支持站内 K 线，已加载 DexScreener 图表（判断标记不可用）",
+    aria: "K 线走势图（标记为判断与更新时间点）",
+    iframe: "DexScreener K线",
+  },
+  en: {
+    call: "Initial view",
+    note: "Note",
+    thesis: "Thesis revised",
+    add: "Added",
+    reduce: "Reduced or revised",
+    exit: "Exited",
+    outcome: "Review",
+    source: "Candles from GeckoTerminal. Each marker appears on the nearest candle. Times are shown in UTC+8.",
+    fallback: "Interactive candles are unavailable on this chain. DexScreener is shown instead (research markers unavailable).",
+    aria: "Candlestick chart with research markers",
+    iframe: "DexScreener chart",
+  },
+} as const;
 
 type Range = "5m" | "15m" | "30m" | "24H" | "7D" | "30D" | "ALL";
 
@@ -66,6 +96,7 @@ export default function CallKline({
   pair,
   marks,
   endAt,
+  locale = "zh",
 }: {
   chain: string;
   pair: string;
@@ -73,7 +104,9 @@ export default function CallKline({
   marks: Mark[];
   /** 已复盘记录可将默认图表截止到复盘日 */
   endAt?: number;
+  locale?: Locale;
 }) {
+  const copy = CHART_COPY[locale];
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
@@ -214,7 +247,7 @@ export default function CallKline({
           position: st.position,
           color: st.color,
           shape: st.shape,
-          text: st.text,
+          text: copy[m.kind],
         };
       })
       /* 同一时间多个标记去重（保留第一个） */
@@ -222,7 +255,7 @@ export default function CallKline({
       .sort((a, b) => a.time - b.time);
     series.setMarkers(markers);
     chart.timeScale().fitContent();
-  }, [candles, marks]);
+  }, [candles, marks, copy]);
 
   return (
     <div>
@@ -245,11 +278,11 @@ export default function CallKline({
           ))}
         </div>
         <div className="flex items-center gap-3 text-[11px] text-muted">
-          <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-0.5 bg-[#ff5b3a]" /> 判断</span>
-          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#059669]" /> 加</span>
-          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#d97706]" /> 减/修</span>
-          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#2a2230]" /> 记</span>
-          <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-0.5 bg-[#5c2a52]" /> 复盘</span>
+          <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-0.5 bg-[#ff5b3a]" /> {copy.call}</span>
+          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#059669]" /> {copy.add}</span>
+          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#d97706]" /> {copy.reduce}</span>
+          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#2a2230]" /> {copy.note}</span>
+          <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-0.5 bg-[#5c2a52]" /> {copy.outcome}</span>
         </div>
       </div>
 
@@ -258,16 +291,16 @@ export default function CallKline({
         <div key="fallback">
           <iframe
             src={`https://dexscreener.com/${chain}/${pair}?embed=1&trades=0&info=0`}
-            title="DexScreener K线"
+            title={copy.iframe}
             className="h-[340px] w-full rounded-lg border border-line"
             loading="lazy"
           />
-          <p className="mt-2 text-[11px] text-muted">该链暂不支持站内 K 线，已加载 DexScreener 图表（判断标记不可用）</p>
+          <p className="mt-2 text-[11px] text-muted">{copy.fallback}</p>
         </div>
       ) : (
         <div key="chart">
-          <div ref={containerRef} className="w-full" style={{ height: 320 }} aria-label="K 线走势图（标记为判断与更新时间点）" role="img" />
-          <p className="mt-2 text-[11px] text-muted">K 线数据来自 GeckoTerminal · 标记已对齐到最近时间粒度（UTC+8）</p>
+          <div ref={containerRef} className="w-full" style={{ height: 320 }} aria-label={copy.aria} role="img" />
+          <p className="mt-2 text-[11px] text-muted">{copy.source}</p>
         </div>
       )}
     </div>

@@ -16,6 +16,8 @@ import { avatarHue, formatPrice, safeTokenSlug } from "@/lib/coin-format";
 import { callInvalidation, callThesis, updateContent } from "@/lib/calls-text";
 import {
   latestResearchEvent,
+  researchEventDisplayText,
+  researchEditorNote,
   researchEventText,
   type ResearchEvent,
 } from "@/lib/research-events";
@@ -59,7 +61,8 @@ export default function ResearchEventRow({
   }, [call.id]);
   const detailHref = `/${locale}/token/${safeTokenSlug(call.symbol)}#call-${call.id}`;
   const evidenceId = `evidence-${call.id}`;
-  const summary = researchEventText(record, event, locale);
+  const summary = researchEventDisplayText(record, event, locale);
+  const editorNote = researchEditorNote(record, locale);
   const currentPrice = record.outcome ? record.outcome.priceAtClose : price?.priceUsd;
   const performance = currentPrice === undefined ? null : (currentPrice / call.priceAtCall - 1) * 100;
 
@@ -69,9 +72,9 @@ export default function ResearchEventRow({
     if (event.kind === "update") {
       return event.update?.type === "position-change"
         ? locale === "zh" ? "持仓更新" : "Position update"
-        : locale === "zh" ? "后续更新" : "Research update";
+        : locale === "zh" ? "跟踪更新" : "Research update";
     }
-    return `${locale === "zh" ? "初始判断" : "Initial thesis"} · ${stanceLabel(call.stance, tr)}`;
+    return `${locale === "zh" ? "首次判断" : "Initial view"} · ${stanceLabel(call.stance, tr)}`;
   })();
   const eventTone = record.outcome?.verdict === "wrong" && event.kind === "outcome"
     ? " wrong"
@@ -113,7 +116,7 @@ export default function ResearchEventRow({
           </div>
 
           <p className={`cz-event-summary${summary ? "" : " missing"}`}>
-            {summary || (locale === "zh" ? "未记录调整原因；原始判断仍保留在依据中。" : "No reason was recorded for this adjustment; the original thesis remains available.")}
+            {summary || (locale === "zh" ? "本次调整未附说明；展开「查看依据」可读到最初的判断。" : "No reason was given for this change. Open “View evidence” to read the original thesis.")}
           </p>
 
           <div className="cz-event-meta">
@@ -133,7 +136,7 @@ export default function ResearchEventRow({
               <span aria-hidden="true">{expanded ? " −" : " +"}</span>
             </button>
             <Link href={detailHref} className="cz-full-record" onClick={() => onNavigate?.(call.id)}>
-              {locale === "zh" ? "完整记录" : "Full record"} →
+              {locale === "zh" ? "查看完整记录" : "View full record"} →
             </Link>
           </div>
         </div>
@@ -148,6 +151,7 @@ export default function ResearchEventRow({
           <section>
             <h3>{tr.invalidation}</h3>
             <p>{callInvalidation(call, locale)}</p>
+            {editorNote && <p className="ed-editor-note">{editorNote}</p>}
           </section>
         </div>
 
@@ -179,7 +183,7 @@ export default function ResearchEventRow({
             <code ref={addressRef}>{call.contractAddress}</code>
           </div>
           <div className="cz-contract-actions">
-            <button type="button" onClick={() => void copyAddress()}>{locale === "zh" ? "复制地址" : "Copy address"}</button>
+            <button type="button" onClick={() => void copyAddress()}>{locale === "zh" ? "复制合约地址" : "Copy contract"}</button>
             <ShareCallButton id={call.id} symbol={call.symbol} locale={locale} labels={tr.share} compact />
             {call.proofUrl && <a href={call.proofUrl} target="_blank" rel="noopener noreferrer">{locale === "zh" ? "原始来源" : "Original source"} ↗</a>}
           </div>
