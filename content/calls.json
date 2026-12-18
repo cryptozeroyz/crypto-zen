@@ -1790,6 +1790,13 @@
     "at": "2026-12-18T15:03:00",
     "type": "thesis-change",
     "content": "立场调整 stance: watch → bullish"
+   },
+   {
+    "callId": "2026-12-17-pino",
+    "at": "2026-12-18T15:03:00",
+    "type": "note",
+    "content": "1、充分回调\t较峰值回撤近 40%，短线乖离与获利盘已大幅消化\n2、冲高回落中净增超 1,600 个地址，筹码充分换手分散\n3、观察底仓买入",
+    "contentEn": "1. Sufficient pullback\tNearly 40% drawdown from the peak; short-term deviation and profit-taking positions have been largely absorbed\n2. Net increase of over 1,600 addresses during the rally-and-pullback, indicating sufficient turnover and dispersion of holdings\n3. Consider buying a base position"
    }
   ],
   "outcome": null
