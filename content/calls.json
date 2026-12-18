@@ -1774,7 +1774,9 @@
    ],
    "invalidationEn": "Overall it is a typical micro-cap pump driven by narrative attention + momentum + community spread, rather than a sudden major change in fundamentals",
    "disclosure": {
-    "position": "none",
+    "position": "holding",
+    "entryPrice": 0.0023,
+    "sizeTier": "small",
     "sponsored": false,
     "referral": false
    },
