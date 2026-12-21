@@ -7,6 +7,8 @@
    ============================================================ */
 
 :root {
+  --font-noto-sans-sc: "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC";
+  --font-noto-serif-sc: "Noto Serif SC Variable", "Songti SC", SimSun, "Noto Serif CJK SC";
   --bg: #f7f6f1;
   --card: #ffffff;
   --text: #202527;
