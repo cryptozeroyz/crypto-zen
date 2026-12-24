@@ -1,0 +1,85 @@
+/* ============================================================
+   tokens.css —— 第三代设计基线（P0）
+
+   新组件（src/components/ui）与新页面（外壳 / 首页 / 作品）只用这组变量。
+   旧 ed-* / cz-* 页面在 P2 / P3 迁移前继续用 editorial.css 与 globals.css，
+   两套变量互不覆盖，迁移完再删旧层。
+
+   规则：
+   - 全站禁止小于 12px 的字号（scripts/check-style.mjs 会检查）
+   - 颜色只用语义变量，不写死色值
+   - 间距走 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96
+   ============================================================ */
+
+:root {
+  /* 表面与墨色 */
+  --ui-bg: #FBFAF7;
+  --ui-surface: #FFFFFF;
+  --ui-line: #E7E5DF;
+  --ui-ink: #0C0C0D;
+  --ui-mid: #5A5852;
+  --ui-soft: #8C8A83;
+
+  /* 唯一强调色（克莱因蓝，沿用现有 OG 品牌色） */
+  --ui-accent: #002FA7;
+  --ui-on-accent: #FFFFFF;
+
+  /* 语义色：与投研数据口径一致 */
+  --ui-up: #166534;
+  --ui-down: #991B1B;
+  --ui-warn: #92400E;
+
+  /* 圆角 */
+  --ui-radius-card: 12px;
+  --ui-radius-control: 8px;
+  --ui-radius-pill: 999px;
+
+  /* 字体：界面无衬线，长文标题与引用用衬线，数据标签用等宽 */
+  --ui-font-sans: var(--font-inter), var(--font-noto-sans-sc), system-ui, sans-serif;
+  --ui-font-serif: var(--font-noto-serif-sc), var(--font-instrument-serif), Georgia, serif;
+  --ui-font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* 字号阶梯：12 是下限 */
+  --ui-text-xs: 12px;
+  --ui-text-sm: 13px;
+  --ui-text-base: 14px;
+  --ui-text-md: 16px;
+  --ui-text-lg: 18px;
+  --ui-text-xl: 22px;
+  --ui-text-2xl: 28px;
+  --ui-text-3xl: 36px;
+  --ui-text-4xl: 48px;
+
+  --ui-leading-body: 1.75;
+  --ui-leading-tight: 1.25;
+
+  /* 间距 */
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 24px;
+  --ui-space-6: 32px;
+  --ui-space-7: 48px;
+  --ui-space-8: 64px;
+  --ui-space-9: 96px;
+
+  /* 版心与外壳 */
+  --ui-shell: 1160px;
+  --ui-header-h: 64px;
+  --ui-ease: 150ms;
+}
+
+html[data-theme="dark"] {
+  --ui-bg: #0E0F11;
+  --ui-surface: #15171A;
+  --ui-line: #26282D;
+  --ui-ink: #ECEAE4;
+  --ui-mid: #9A9890;
+  --ui-soft: #6E6C66;
+  --ui-accent: #6E8BFF;
+  --ui-on-accent: #0E0F11;
+  --ui-up: #4ADE80;
+  --ui-down: #F87171;
+  --ui-warn: #FBBF24;
+}

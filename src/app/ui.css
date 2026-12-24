@@ -1,0 +1,247 @@
+/* ============================================================
+   ui.css —— 基础组件层（P0）
+   Button / Tag / Card / Input / Select / Table / Prose
+   页面只组装这些组件，不在页面里写零散样式。
+   ============================================================ */
+
+/* 新设计系统的页面根：自带背景、字体与最小高度，盖住 main 上的旧 ed-app 底色 */
+.ui-app {
+  min-height: calc(100vh - var(--ui-header-h));
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-sans);
+  font-size: var(--ui-text-md);
+  line-height: var(--ui-leading-body);
+}
+
+.ui-shell {
+  width: min(var(--ui-shell), calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.ui-app :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Button ---------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font-size: var(--ui-text-md);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--ui-ease), background-color var(--ui-ease), color var(--ui-ease);
+}
+
+.ui-btn:hover {
+  border-color: var(--ui-ink);
+}
+
+.ui-btn--primary {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+
+.ui-btn--primary:hover {
+  border-color: var(--ui-accent);
+  opacity: 0.92;
+}
+
+.ui-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.ui-btn--ghost:hover {
+  border-color: var(--ui-line);
+}
+
+.ui-btn--sm {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: var(--ui-text-base);
+}
+
+/* ---------- Tag ---------- */
+.ui-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-pill);
+  color: var(--ui-mid);
+  font-size: var(--ui-text-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.ui-tag--live {
+  border-color: var(--ui-up);
+  color: var(--ui-up);
+}
+
+/* ---------- Card ---------- */
+.ui-card {
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-surface);
+}
+
+/* ---------- Input / Select ---------- */
+.ui-input,
+.ui-select {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font-family: inherit;
+  font-size: var(--ui-text-md);
+}
+
+.ui-input::placeholder {
+  color: var(--ui-soft);
+}
+
+/* ---------- Table ---------- */
+.ui-table-scroll {
+  overflow-x: auto;
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-text-base);
+}
+
+.ui-table th {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--ui-ink);
+  color: var(--ui-mid);
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ui-table td {
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--ui-line);
+  vertical-align: top;
+}
+
+.ui-table th:last-child,
+.ui-table td:last-child {
+  padding-right: 0;
+}
+
+/* ---------- Prose（长文阅读） ---------- */
+.ui-prose {
+  max-width: 68ch;
+  font-size: var(--ui-text-lg);
+  line-height: 1.8;
+}
+
+.ui-prose p {
+  margin: 0 0 1em;
+}
+
+.ui-prose h2 {
+  margin: 1.6em 0 0.5em;
+  font-family: var(--ui-font-serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ui-prose h3 {
+  margin: 1.4em 0 0.4em;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ui-prose blockquote {
+  margin: 1.4em 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--ui-ink);
+  font-family: var(--ui-font-serif);
+  font-size: 22px;
+  line-height: 1.55;
+}
+
+.ui-prose a {
+  color: var(--ui-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ui-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5em 0;
+  border-radius: var(--ui-radius-control);
+}
+
+.ui-prose pre {
+  overflow-x: auto;
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-sm);
+  line-height: 1.7;
+}
+
+.ui-prose code {
+  font-family: var(--ui-font-mono);
+  font-size: 0.9em;
+}
+
+.ui-prose table {
+  width: 100%;
+  margin: 1.5em 0;
+  border-collapse: collapse;
+  font-size: var(--ui-text-base);
+}
+
+.ui-prose th,
+.ui-prose td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--ui-line);
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .ui-shell {
+    width: calc(100% - 32px);
+  }
+
+  .ui-prose {
+    font-size: var(--ui-text-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-app *,
+  .ui-app *::before,
+  .ui-app *::after {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "peekgeo-lab",
+    "name": "PEEKGEO LAB",
+    "kind": "service",
+    "status": "live",
+    "url": "https://peekgeolab.com/",
+    "summary": "让 AI 和搜索更容易找到你的品牌：测量 AI 怎么描述你，建机器读得懂的网站，持续监测。",
+    "summaryEn": "Make your company easier for search and AI to find: measure how AI answers describe your brand, build sites machines can read, and keep them monitored.",
+    "tags": ["服务与工具", "AI 搜索"],
+    "tagsEn": ["Service & tools", "AI search"],
+    "cover": "/works/peekgeo-lab.jpg",
+    "coverAlt": "PEEKGEO LAB 首页：Make your company easier for search and AI to find",
+    "coverAltEn": "PEEKGEO LAB homepage: Make your company easier for search and AI to find",
+    "order": 1
+  },
+  {
+    "id": "oncebuilt",
+    "name": "OnceBuilt",
+    "kind": "site",
+    "status": "live",
+    "url": "https://oncebuilt.xyz/",
+    "summary": "一座关于创业的数字博物馆：收藏存在过的产品、建造它们的人，和值得再来一次的想法。",
+    "summaryEn": "A digital museum of entrepreneurship: products that once existed, the people who built them, and the ideas that deserve another chance.",
+    "tags": ["网站", "内容"],
+    "tagsEn": ["Website", "Content"],
+    "cover": "/works/oncebuilt.jpg",
+    "coverAlt": "OnceBuilt 首页：Every attempt deserves to be remembered",
+    "coverAltEn": "OnceBuilt homepage: Every attempt deserves to be remembered",
+    "order": 2
+  },
+  {
+    "id": "xiaoman-letters",
+    "name": "小满信笺",
+    "nameEn": "Xiao Man Letters",
+    "kind": "miniapp",
+    "status": "live",
+    "summary": "一个属于你的心事邮局：每天领一张心情卡片，写一封给 TA 或自己的信，把说不出口的话慢慢写下。",
+    "summaryEn": "A post office for the things you can't say out loud: pick up a daily mood card, write a letter to someone or to yourself, and let the words settle.",
+    "tags": ["微信小程序", "记录"],
+    "tagsEn": ["WeChat mini program", "Journaling"],
+    "cover": "/works/xiaoman-letters.jpg",
+    "coverAlt": "小满信笺小程序海报：把说不出口的话，慢慢寄出去",
+    "coverAltEn": "Xiao Man Letters poster: send the words you can't say out loud, slowly",
+    "order": 3
+  }
+]

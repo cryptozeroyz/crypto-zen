@@ -8,6 +8,7 @@ import DexChart from "@/components/DexChart";
 import Toc from "@/components/Toc";
 import RandomPostButton from "@/components/RandomPostButton";
 import ReadingTracker from "@/components/ReadingTracker";
+import ReadingProgress from "@/components/shell/ReadingProgress";
 import BookmarkButton from "@/components/BookmarkButton";
 import { Kicker } from "@/components/editorial/EditorialPrimitives";
 
@@ -92,6 +93,7 @@ export default function PostPage({ params }: { params: { locale: string; slug: s
     <article className="ed-shell">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <ReadingProgress />
       <ReadingTracker slug={post.slug} />
       <header className="ed-article-head">
         <div className="ed-breadcrumb"><Link href={`/${locale}/writing`}>{locale === "zh" ? "文章" : "WRITING"}</Link> / {t.category[post.category]}</div>

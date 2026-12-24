@@ -8,7 +8,8 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:style": "node scripts/check-style.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

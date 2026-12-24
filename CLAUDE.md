@@ -48,3 +48,12 @@ npx tsx scripts/migrate-calls.ts --execute # 迁移执行（按 call.id 幂等 u
 - 文章/封面/OG 图中文字体：构建期下载到 `standalone/fonts/`（VPS 访问 Google Fonts 不稳），运行时本地优先、Google 回退（`src/lib/og-fonts.ts`）。
 - 历史迁移数据（isHistorical=true）必须显示「历史记录，非事前判断」，不得伪装成事前判断。
 - **存储红线**（`src/lib/storage.ts`，2026-12 安全整改）：生产环境缺 `GITHUB_TOKEN`/`GITHUB_REPO` 时**拒绝写入**（fail-closed）——服务器本地写入会被下次部署的 `rsync --delete` 覆盖丢失；公开页读 `calls.json` 用 `readCallRecordsCached()`（60s 数据缓存 + GitHub 失败回退本地副本，页面可静态化），后台读用 `readCallRecords()`（实时）；`next/image` 优化已显式关闭（standalone 未装 sharp）。
+
+## 新设计系统（2026-12 改版，P0 / P1 已落地）
+
+- **token 唯一来源**：`src/app/tokens.css`（`--ui-*`）。新组件与新页面只用这组变量；旧 `ed-*`（editorial.css）与 `cz-*`（globals.css）页面在 P2 / P3 迁移前保持原样，迁移完再删旧层。
+- **组件**：`src/components/ui/*`（Button / Tag / Card / Input / Select / Table / Prose），样式在 `src/app/ui.css`；页面只组装，不写零散样式。
+- **外壳**：`src/components/shell/*`（SiteHeader / SiteFooter / SearchDialog / ReadingProgress），样式在 `src/app/site.css`；`[locale]/layout.tsx` 服务端构建搜索索引（`src/lib/search.ts`，读本地文件，不新增 API）传给 Header。
+- **硬规则**：全站禁止小于 12px 的字号；可点击元素不小于 44px。`npm run check:style` 只对严格区（新设计系统文件）报错，旧区只统计数量。
+- **作品数据**：`content/works.json` + `src/lib/works.ts`（Zod）。中英字段成对（`summary`/`summaryEn`、`tags`/`tagsEn`、`coverAlt`/`coverAltEn`），英文缺失回退中文；封面放 `public/works/`（16:10，`next/image` 优化已关，用原生 `<img>`）。
+- **首页**：`/[locale]` 为 ISR（`revalidate = 60`，不再 force-dynamic），顺序固定为 定位 → 作品 → 文章 → 投研摘要。

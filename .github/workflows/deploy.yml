@@ -22,6 +22,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: 设计基线检查（禁止小于 12px 字号）
+        run: npm run check:style
+
       - name: 构建 standalone 产物
         run: |
           npm ci

@@ -2,6 +2,9 @@ import type { Viewport } from "next";
 import { IBM_Plex_Mono, Instrument_Serif, Inter, Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 import "./editorial.css";
+import "./tokens.css";
+import "./ui.css";
+import "./site.css";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
