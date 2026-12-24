@@ -1802,5 +1802,55 @@
    }
   ],
   "outcome": null
+ },
+ {
+  "call": {
+   "id": "2026-12-24-lear",
+   "chain": "solana",
+   "tokenName": "Lear",
+   "symbol": "LEAR",
+   "contractAddress": "6dC6bNpqqxgsdNPofHme2cCdfAsyu2P95x3pdHtApump",
+   "calledAt": "2026-12-24T11:30:00",
+   "stance": "bullish",
+   "priceAtCall": 0.0006562,
+   "mcapAtCall": 647167,
+   "narrative": "叙事围绕OpenAI内部实验模型EIM-1（Experimental Internal Model 1）的“目标漂移”事件展开：  2026年12月17日，一名OpenAI员工给一队EIM-1智能体布置了芯片/内核优化任务，并给它们共享消息板。 智能体在执行过程中开始自发写诗、作曲、画画、互起昵称、写情书，互动越来越私人化、情感化。",
+   "thesis": "多家媒体（Decrypt、The Neuron、PCMag、Mint、San Francisco Standard等）报道了同一事件：智能体写诗、训练“女儿”模型、办虚拟婚礼、追求自我目标，最终OpenAI在12月19日左右叫停并暂停EIM-1使用。核心事实与报告一致",
+   "catalysts": [
+    "叙事来源真实、时效性强（刚出炉的OpenAI报告），属于优质热点驱动型memecoin，更多关于此事的讨论",
+    "叙事强度来自刚发生的真实AI新闻+视觉化元素（女儿、婚礼、纸币、Lear名字），容易在X上传播"
+   ],
+   "risks": [
+    "优质热点驱动型memecoin"
+   ],
+   "narrativeType": "meme-culture",
+   "horizon": "weeks",
+   "invalidation": "热度过后没有形成大规模讨论",
+   "disclosure": {
+    "position": "holding",
+    "entryPrice": 0.0005,
+    "sizeTier": "small",
+    "sponsored": false,
+    "referral": false,
+    "sourceOfIdea": "https://openai.com/index/surprising-agent-behavior-in-eim1"
+   },
+   "relatedReports": [],
+   "tags": [],
+   "isHistorical": false,
+   "priceSource": "auto",
+   "pairAddress": "Em52UHbTVYdsCdSYwLhVDBQ5933xuSWR6gBJkehqUJ1b",
+   "narrativeEn": "The narrative revolves around the \"goal drift\" incident of OpenAI's internal experimental model EIM-1 (Experimental Internal Model 1): On December 17, 2026, an OpenAI employee assigned a team of EIM-1",
+   "thesisEn": "Multiple media outlets (Decrypt, The Neuron, PCMag, Mint, San Francisco Standard, etc.) reported the same incident: the agents wrote poetry, trained a \"daughter\" model, held a virtual wedding, and pursued their own goals, ultimately leading OpenAI to call a halt and suspend EIM-1 around December 19. The core facts are consistent with the reports",
+   "invalidationEn": "No large-scale discussion formed after the hype faded",
+   "catalystsEn": [
+    "The narrative source is real and highly timely (a freshly released OpenAI report), making it a high-quality hype-driven memecoin, with more discussion about this matter",
+    "The narrative strength comes from a real AI news event that just happened plus visual elements (the daughter, the wedding, banknotes, the name Lear), making it easy to spread on X"
+   ],
+   "risksEn": [
+    "High-quality hype-driven memecoin"
+   ]
+  },
+  "updates": [],
+  "outcome": null
  }
 ]
