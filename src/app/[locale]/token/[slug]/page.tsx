@@ -99,6 +99,11 @@ export default async function TokenPage({
   const records = selected.records;
   const latest = records[0];
   const { call } = latest;
+  /* 快照（首次记录价 / 记录时市值）一律取最早一条判断：同一币有多次判断时，
+     不能标着「首次」却显示最近一条的价格与市值。 */
+  const snapshot = [...records].sort(
+    (a, b) => a.call.calledAt.localeCompare(b.call.calledAt) || a.call.id.localeCompare(b.call.id)
+  )[0].call;
   const data = await fetchCoinData(call.contractAddress, { pairAddress: call.pairAddress }).catch(() => null);
 
   const addressSet = new Set(records.map((record) => normalizedAddress(record.call.chain, record.call.contractAddress)));
@@ -112,12 +117,11 @@ export default async function TokenPage({
     .filter((post): post is NonNullable<typeof post> => Boolean(post));
 
   const currentPrice = latest.outcome ? latest.outcome.priceAtClose : data?.priceUsd;
+  /* 涨跌幅一律以「首次记录价」为起点（复盘价或现价 ÷ 首次记录价），不沿用最近一条判断自己的收益率 */
   const performance = currentPrice !== undefined
-    ? latest.outcome
-      ? latest.outcome.returnAtClose
-      : (currentPrice / call.priceAtCall - 1) * 100
+    ? (currentPrice / snapshot.priceAtCall - 1) * 100
     : null;
-  const firstRecorded = [...records].sort((a, b) => a.call.calledAt.localeCompare(b.call.calledAt))[0].call.calledAt;
+  const firstRecorded = snapshot.calledAt;
   const lastActivity = activityAt(latest);
 
   const marks = records.flatMap((record) => [
@@ -178,6 +182,9 @@ export default async function TokenPage({
           <span>{firstRecorded === lastActivity
             ? `${locale === "zh" ? "首次记录于" : "First recorded at"} ${fmtCalledAt(firstRecorded)}`
             : `${locale === "zh" ? "首次记录" : "First recorded"}: ${fmtCalledAt(firstRecorded)} · ${locale === "zh" ? "最近更新" : "Latest update"}: ${fmtCalledAt(lastActivity)}`}</span>
+          {records.length > 1 && (
+            <span>{locale === "zh" ? `快照取最早一条判断（共 ${records.length} 条）` : `Snapshot from the earliest of ${records.length} calls`}</span>
+          )}
         </div>
       </header>
 
@@ -194,8 +201,8 @@ export default async function TokenPage({
 
       <section className="cz-token-market" aria-label={locale === "zh" ? "行情快照" : "Market snapshot"}>
         <div><span>{locale === "zh" ? "最新价" : "Latest price"}</span><strong className="cz-mono">{currentPrice !== undefined ? formatPrice(currentPrice) : "—"}</strong></div>
-        <div><span>{tr.atCall}</span><strong className="cz-mono">{formatPrice(call.priceAtCall)}</strong></div>
-        <div><span>{locale === "zh" ? "记录时市值" : "Market cap at first entry"}</span><strong className="cz-mono">{formatMcap(call.mcapAtCall)}</strong></div>
+        <div><span>{tr.atCall}</span><strong className="cz-mono">{formatPrice(snapshot.priceAtCall)}</strong></div>
+        <div><span>{locale === "zh" ? "记录时市值" : "Market cap at first entry"}</span><strong className="cz-mono">{formatMcap(snapshot.mcapAtCall)}</strong></div>
         <div><span>{tr.performance}</span><strong className={`cz-mono${performance !== null ? performance >= 0 ? " positive" : " negative" : ""}`}>{performance === null ? "—" : `${performance >= 0 ? "+" : ""}${performance.toFixed(1)}%`}</strong></div>
       </section>
 

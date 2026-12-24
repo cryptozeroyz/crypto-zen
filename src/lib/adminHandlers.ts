@@ -38,7 +38,8 @@ import {
 import { parseMarkdown, isValidSlug } from "@/lib/frontmatter";
 import { translateMarkdown } from "@/lib/translate";
 import { fetchCoinData } from "@/lib/watchlist";
-import { fetchGeckoOhlcvCandles, fetchGeckoSpark } from "@/lib/gecko";
+import { fetchGeckoSpark } from "@/lib/gecko";
+import { fetchPostCallExtremes } from "@/lib/calls-extremes";
 import { aiConfigured, chatCompletion } from "@/lib/ai";
 import { normalizeAddress } from "@/lib/radar/schema";
 
@@ -1118,33 +1119,89 @@ export async function callsUpdatePOST(req: Request) {
   }
 }
 
-/** POST /api/admin/calls/close —— 复盘关闭（returnAtClose 由数据层计算，不可手填） */
+/**
+ * POST /api/admin/calls/close —— 复盘关闭
+ * returnAtClose 由数据层计算，不可手填；
+ * 判断后最高/最低市值与最大回撤由服务端按 K 线重算（口径见 calls-extremes.ts），
+ * K 线不可用时保留表单填写的高低点，最大回撤留空（null）而不是 0。
+ */
 export async function callsClosePOST(req: Request) {
   if (!isAuthed()) return unauthorized();
   try {
     const body = await req.json();
-    const { returnAtClose: _omit, ...rest } = stripNulls(body.outcome ?? body) as Partial<Outcome> & {
+    const { returnAtClose: _omit, maxDrawdown: _omitDd, ...rest } = stripNulls(body.outcome ?? body) as Partial<Outcome> & {
       callId: string;
     };
     if (!rest.callId) throw new Error("缺少 callId");
-    const input = rest as Omit<Outcome, "returnAtClose">;
     /* 先查存在性/是否已复盘，避免为必然失败的写入白等一次翻译 */
     const current = await readCallRecords();
-    const record = current.find((r) => r.call.id === input.callId);
-    if (!record) throw new CallNotFoundError(input.callId);
-    if (record.outcome) throw new CallAlreadyClosedError(input.callId);
+    const record = current.find((r) => r.call.id === rest.callId);
+    if (!record) throw new CallNotFoundError(rest.callId);
+    if (record.outcome) throw new CallAlreadyClosedError(rest.callId);
+    const extremes = await fetchPostCallExtremes(
+      record.call,
+      String(rest.closedAt ?? ""),
+      Number(rest.priceAtClose) || undefined
+    );
+    const input = {
+      ...(rest as Omit<Outcome, "returnAtClose" | "maxDrawdown">),
+      ...(extremes
+        ? {
+            maxMcapAfterCall: extremes.maxMcapAfterCall,
+            minMcapAfterCall: extremes.minMcapAfterCall,
+            maxDrawdown: extremes.maxDrawdown,
+          }
+        : { maxDrawdown: null }),
+    } as Omit<Outcome, "returnAtClose">;
     const en = await tryTranslate(`复盘 ${input.callId}`, () => translateLessons(input.lessons));
     await closeCall(en.value ? { ...input, ...en.value } : input);
     return NextResponse.json({
       ok: true,
       translated: Boolean(en.value?.lessonsEn),
       translateError: en.error ?? undefined,
+      market: extremes
+        ? { source: "ohlcv", ...extremes }
+        : { source: "none", maxDrawdown: null },
     });
   } catch (e) {
     if (e instanceof CallNotFoundError || e instanceof CallAlreadyClosedError)
       return NextResponse.json({ ok: false, message: e.message }, { status: 409 });
     return NextResponse.json(
       { ok: false, message: `校验失败：${schemaMessage(e)}` },
+      { status: 400 }
+    );
+  }
+}
+
+/**
+ * POST /api/admin/calls/extremes —— 按 K 线算判断后高低点与最大回撤（复盘表单「⚡ 从 K 线计算」用，不写库）
+ * body: { id, closedAt? }；K 线不可用时返回 available:false，由人工填写高低点。
+ */
+export async function callsExtremesPOST(req: Request) {
+  if (!isAuthed()) return unauthorized();
+  try {
+    const body = await req.json();
+    const id = String(body.id ?? "").trim();
+    if (!id) throw new Error("缺少 id");
+    const records = await readCallRecords();
+    const record = records.find((r) => r.call.id === id);
+    if (!record) return NextResponse.json({ ok: false, message: "判断不存在" }, { status: 404 });
+    const closedAt = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(body.closedAt ?? ""))
+      ? String(body.closedAt)
+      : new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 16) + ":00";
+    const extremes = await fetchPostCallExtremes(record.call, closedAt);
+    if (!extremes) {
+      return NextResponse.json({
+        ok: true,
+        available: false,
+        closedAt,
+        message: "K 线不可用（链未收录 / 池子无数据 / 窗口内无日线），请手填高低点；最大回撤将留空",
+      });
+    }
+    return NextResponse.json({ ok: true, available: true, closedAt, ...extremes });
+  } catch (e) {
+    return NextResponse.json(
+      { ok: false, message: `计算失败：${e instanceof Error ? e.message : e}` },
       { status: 400 }
     );
   }
@@ -1327,21 +1384,13 @@ export async function callsReviewPOST(req: Request) {
 
     /* 行情：优先用表单已填值，否则服务端抓取补齐 */
     let priceAtClose = Number(body.priceAtClose) || 0;
-    let maxMcap = Number(body.maxMcapAfterCall) || 0;
-    let minMcap = Number(body.minMcapAfterCall) || 0;
     const data = await fetchCoinData(call.contractAddress, { pairAddress: call.pairAddress }).catch(() => null);
     if (!priceAtClose && data?.priceUsd) priceAtClose = data.priceUsd;
-    if ((!maxMcap || !minMcap) && data?.pairAddress && data.chainId) {
-      const candles = await fetchGeckoOhlcvCandles(data.chainId, data.pairAddress, "ALL").catch(() => []);
-      const from = Date.parse(`${call.calledAt}+08:00`) / 1000;
-      const slice = candles.filter((c) => c.t >= from);
-      const closes = (slice.length >= 2 ? slice : candles).map((c) => c.c);
-      if (closes.length >= 2) {
-        const ratio = closes.map((c) => c / call.priceAtCall);
-        if (!maxMcap) maxMcap = Math.round(call.mcapAtCall * Math.max(...ratio));
-        if (!minMcap) minMcap = Math.round(call.mcapAtCall * Math.min(...ratio));
-      }
-    }
+    /* 高低点与最大回撤与正式复盘同一口径（calls-extremes.ts），窗口终点取当前时间 */
+    const asOf = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 16) + ":00";
+    const extremes = await fetchPostCallExtremes(call, asOf, priceAtClose || undefined);
+    const maxMcap = extremes?.maxMcapAfterCall ?? (Number(body.maxMcapAfterCall) || 0);
+    const minMcap = extremes?.minMcapAfterCall ?? (Number(body.minMcapAfterCall) || 0);
     const returnPct = priceAtClose ? Math.round(((priceAtClose / call.priceAtCall - 1) * 100) * 100) / 100 : null;
 
     const fmtU = (n: number | null | undefined) => (n ? `$${Math.round(n).toLocaleString()}` : "未知");
@@ -1362,7 +1411,7 @@ export async function callsReviewPOST(req: Request) {
         ? updates.map((u) => `- ${u.at}｜${u.type}${u.positionAction ? `(${u.positionAction})` : ""}｜${u.priceAt ? `$${u.priceAt}` : "无价格"}｜${u.content}`)
         : ["（无任何过程更新）"]),
       ``,
-      `【结果数据】当前/结束价格 ${priceAtClose ? `$${priceAtClose}` : "未知"}｜判断以来收益率 ${returnPct !== null ? `${returnPct}%` : "未知"}｜判断后最高市值 ${fmtU(maxMcap)}｜判断后最低市值 ${fmtU(minMcap)}`,
+      `【结果数据】当前/结束价格 ${priceAtClose ? `$${priceAtClose}` : "未知"}｜判断以来收益率 ${returnPct !== null ? `${returnPct}%` : "未知"}｜判断后最高市值 ${fmtU(maxMcap)}｜判断后最低市值 ${fmtU(minMcap)}${extremes ? `｜区间最大回撤 ${extremes.maxDrawdown}%（${extremes.samples} 根日线）` : "｜区间最大回撤 未知（K 线不可用）"}`,
     ].join("\n");
 
     const prompt = `${material}
@@ -1404,6 +1453,7 @@ export async function callsReviewPOST(req: Request) {
         priceAtClose: priceAtClose || null,
         maxMcapAfterCall: maxMcap || null,
         minMcapAfterCall: minMcap || null,
+        maxDrawdown: extremes?.maxDrawdown ?? null,
         returnPct,
       },
     });

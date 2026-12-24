@@ -13,6 +13,7 @@ import {
   verdictLabel,
 } from "@/components/dashboard/tr";
 import { avatarHue, formatPrice, safeTokenSlug } from "@/lib/coin-format";
+import { statusOf } from "@/lib/calls-stats";
 import { callInvalidation, callThesis, updateContent } from "@/lib/calls-text";
 import {
   latestResearchEvent,
@@ -123,6 +124,9 @@ export default function ResearchEventRow({
             <span className="cz-event-chain cz-mono">{call.chain}</span>
             <span className="cz-event-meta-dot" aria-hidden="true">·</span>
             <DisclosureBadges record={record} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
+            {statusOf(record) === "expired" && (
+              <span className="cz-badge">{tr["status.expired"]}</span>
+            )}
             {performance !== null && (
               <span className={`cz-event-performance cz-mono${performance >= 0 ? " positive" : " negative"}`}>
                 {tr.performance} {performance >= 0 ? "+" : ""}{performance.toFixed(1)}%

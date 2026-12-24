@@ -585,7 +585,7 @@ const zh = {
   "pos.unknown": "当时未披露",
   sponsored: "有合作",
   referral: "含返佣",
-  historical: "事后补录，非事前判断",
+  historical: "历史记录，非事前判断",
   // 详情页
   back: "← 返回投研日志",
   callSnapshot: "首次判断",
@@ -1204,7 +1204,7 @@ const en: typeof zh = {
   "pos.unknown": "Not disclosed at the time",
   sponsored: "Sponsored",
   referral: "Referral",
-  historical: "Backfilled — not a pre-call",
+  historical: "Historical record — not a pre-call",
   back: "← Back to research journal",
   callSnapshot: "Initial view",
   updates: "Research updates",

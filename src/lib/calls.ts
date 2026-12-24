@@ -193,7 +193,8 @@ export const OutcomeSchema = z.object({
   maxMcapAfterCall: z.number().positive(),
   minMcapAfterCall: z.number().positive(),
   returnAtClose: z.number(),
-  maxDrawdown: z.number(),
+  /** 峰谷最大跌幅 %（0–100）；K 线不可用时为 null——null 表示「未知」，0 表示「从未跌破峰值」 */
+  maxDrawdown: z.number().nullable(),
   invalidationTriggered: z.boolean(),
   lessons: z.string().min(1).max(4000),
   /** 英文译文（可选，自动生成） */

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ResearchEventRow, { type ResearchPrice } from "@/components/dashboard/ResearchEventRow";
-import { getTr, ntLabel, stanceLabel, verdictLabel, type Tr } from "@/components/dashboard/tr";
+import { getTr, mistakeLabel, ntLabel, stanceLabel, verdictLabel, type Tr } from "@/components/dashboard/tr";
 import { computeStats } from "@/lib/calls-stats";
 import { STANCES, VERDICTS, type CallRecord } from "@/lib/calls";
 import {
@@ -29,6 +29,11 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
   const filters = initialFilters;
   const query = dashboardSearch(filters).slice(1);
   const filtered = useMemo(() => applyDashboardFilters(records, filters), [records, filters]);
+  /* 列表与统计口径不同（统计默认排除历史记录），标题下直接说明，避免两处数字对不上 */
+  const historicalInList = useMemo(
+    () => filtered.filter((record) => record.call.isHistorical).length,
+    [filtered]
+  );
   const totalPages = Math.max(1, Math.ceil(filtered.length / DASHBOARD_PAGE_SIZE));
   const safePage = Math.min(filters.page, totalPages);
   const pageItems = useMemo(
@@ -144,6 +149,13 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
         <h2>{locale === "zh" ? `${filtered.length} 条研究记录` : `${filtered.length} research entries`}</h2>
         {(query.length > 0) && <button type="button" onClick={() => router.push(pathname, { scroll: false })}>{tr.clear}</button>}
       </div>
+      {historicalInList > 0 && (
+        <p className="cz-stats-sample">
+          {locale === "zh"
+            ? `列表含 ${historicalInList} 条历史记录（非事前判断）；复盘统计默认不含，勾选「统计中纳入历史记录」后计入。`
+            : `The list includes ${historicalInList} historical entries (not pre-calls); statistics exclude them unless you tick “Include historical entries”.`}
+        </p>
+      )}
 
       {pageItems.length === 0 ? (
         <div className="cz-empty-results">
@@ -171,12 +183,12 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
         <div className="cz-stats-body">
           <label className="cz-stats-history">
             <input type="checkbox" checked={filters.statsHistorical} onChange={(event) => navigate({ statsHistorical: event.target.checked }, { preservePage: true })} />
-            {locale === "zh" ? "统计中纳入历史补录" : "Include historical entries in statistics"}
+            {locale === "zh" ? "统计中纳入历史记录" : "Include historical entries in statistics"}
           </label>
           <p className="cz-stats-sample">
             {locale === "zh"
-              ? `当前样本 n=${statsRecords.length}${historicalExcluded > 0 ? `，已排除 ${historicalExcluded} 条历史补录` : ""}。`
-              : `Current sample n=${statsRecords.length}${historicalExcluded > 0 ? `; ${historicalExcluded} historical entries excluded` : ""}.`}
+              ? `当前样本 n=${statsRecords.length}${historicalExcluded > 0 ? `，已排除 ${historicalExcluded} 条历史记录` : ""}${stats.since ? `；${tr.since.replace("{d}", stats.since)}` : ""}。`
+              : `Current sample n=${statsRecords.length}${historicalExcluded > 0 ? `; ${historicalExcluded} historical entries excluded` : ""}${stats.since ? `; ${tr.since.replace("{d}", stats.since)}` : ""}.`}
           </p>
           <div className="cz-stats-grid">
             <Stat label={tr.statTotal} value={stats.total} />
@@ -191,7 +203,8 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
           {resolved >= 5 ? (
             <div className="cz-stats-derived">
               <span>{tr.statWinRate}: <strong>{stats.winRate === null ? "—" : `${stats.winRate}%`}</strong> (n={resolved})</span>
-              <span>{tr.statMedianReturn}: <strong>{stats.medianReturn === null ? "—" : `${stats.medianReturn >= 0 ? "+" : ""}${stats.medianReturn}%`}</strong> (n={statsRecords.filter((record) => record.outcome && Number.isFinite(record.outcome.returnAtClose)).length})</span>
+              <span>{tr.statMedianReturn}: <strong>{stats.medianReturn === null ? "—" : `${stats.medianReturn >= 0 ? "+" : ""}${stats.medianReturn}%`}</strong> (n={stats.nReturn})</span>
+              <span>{tr.statMedianDD}: <strong>{stats.nDrawdown >= 5 && stats.medianMaxDrawdown !== null ? `${stats.medianMaxDrawdown}%` : "—"}</strong> (n={stats.nDrawdown}{stats.nDrawdown < 5 ? (locale === "zh" ? "，样本不足" : ", small sample") : ""})</span>
             </div>
           ) : (
             <p className="cz-stats-small">{resolved === 0 ? (locale === "zh" ? "暂无已判定样本" : "No decided outcomes") : `${tr.smallSample} (n=${resolved})`}</p>
@@ -199,10 +212,12 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
           {Object.keys(mistakeCounts).length > 0 && (
             <div className="cz-mistakes">
               <h3>{locale === "zh" ? "误判类型" : "Mistake types"}</h3>
-              {Object.entries(mistakeCounts).map(([type, count]) => <span key={type}>{type} · {count}</span>)}
+              {Object.entries(mistakeCounts).map(([type, count]) => <span key={type}>{mistakeLabel(type, locale)} · {count}</span>)}
             </div>
           )}
-          <p className="cz-stats-note">{locale === "zh" ? "价格变化、方向判断与个人实际盈亏分列；未决记录不进入命中率分母。" : "Price change, directional correctness and personal P&L are separate; unresolved outcomes are excluded from the hit-rate denominator."}</p>
+          <p className="cz-stats-note">{locale === "zh"
+            ? "价格变化、方向判断与个人实际盈亏分列；未决记录不进入命中率分母。涨跌幅 = 复盘价 ÷ 判断时价 − 1；回撤 = 判断至复盘区间日线收盘序列的峰谷最大跌幅（峰值从判断时价起算），K 线不可用的记录不计入回撤样本。"
+            : "Price change, directional correctness and personal P&L are separate; unresolved outcomes are excluded from the hit-rate denominator. Return = close price ÷ price at call − 1; drawdown = largest peak-to-trough drop on the daily closes between call and review (peak starts at the price at call); entries without usable candles are excluded from the drawdown sample."}</p>
         </div>
       </details>
 
@@ -235,8 +250,8 @@ function FilterControls({ filters, onChange, chains, narratives, tr, locale, idP
         <span>{locale === "zh" ? "补录" : "History"}</span>
         <select value={filters.history} onChange={(event) => onChange({ history: event.target.value as DashboardFilters["history"] })}>
           <option value="all">{tr.all}</option>
-          <option value="exclude">{locale === "zh" ? "隐藏事后补录" : "Hide backfilled entries"}</option>
-          <option value="only">{locale === "zh" ? "只看事后补录" : "Backfilled only"}</option>
+          <option value="exclude">{locale === "zh" ? "隐藏历史记录" : "Hide historical entries"}</option>
+          <option value="only">{locale === "zh" ? "只看历史记录" : "Historical only"}</option>
         </select>
       </label>
       <label className="cz-select-filter">

@@ -1255,6 +1255,7 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: (n
   const [invalidationTriggered, setInvalidationTriggered] = useState(false);
   const [lessons, setLessons] = useState("");
   const [mistakeType, setMistakeType] = useState("");
+  const [ddNote, setDdNote] = useState("");
   const [busy, setBusy] = useState(false);
   /* AI 复盘草稿 */
   const [aiBusy, setAiBusy] = useState(false);
@@ -1305,27 +1306,24 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: (n
     } catch { onError("抓取失败"); }
   };
 
+  /** 高低点与最大回撤交给服务端算（口径与正式复盘一致），不再在浏览器里用本地时区切 K 线 */
   const fetchMaxMin = async () => {
     try {
-      const tRes = await fetch(`/api/market?type=token&ca=${encodeURIComponent(ca)}`);
-      const tJson = await tRes.json();
-      const pairs = tJson?.pairs ?? [];
-      const own = pairs.filter((p: { baseToken?: { address?: string } }) => (p?.baseToken?.address ?? "").toLowerCase() === ca.toLowerCase());
-      const best = (own.length ? own : pairs)
-        .filter((p: { pairAddress?: string }) => p.pairAddress)
-        .sort((a: { liquidity?: { usd?: number } }, b: { liquidity?: { usd?: number } }) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0];
-      if (!best) return onError("找不到交易对");
-      const oRes = await fetch(`/api/market?type=ohlcv&chain=${best.chainId}&pair=${best.pairAddress}&range=ALL&withTs=1`);
-      const oJson = await oRes.json();
-      const series: [number, number][] = oJson?.series ?? [];
-      if (series.length < 2) return onError("K 线数据不足");
-      const from = Date.parse(record.call.calledAt) / 1000;
-      const slice = series.filter(([t]) => t >= from).map(([, c]) => c);
-      const all = slice.length >= 2 ? slice : series.map(([, c]) => c);
-      const base = record.call.priceAtCall;
-      setMaxMcap(String(Math.round(record.call.mcapAtCall * (Math.max(...all) / base))));
-      setMinMcap(String(Math.round(record.call.mcapAtCall * (Math.min(...all) / base))));
-    } catch { onError("计算失败，请手填"); }
+      const res = await fetch("/api/admin/calls/extremes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: record.call.id, closedAt: `${closedAt}:00` }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j?.message ?? "计算失败");
+      if (!j.available) {
+        setDdNote("");
+        return onError(j.message ?? "K 线不可用，请手填");
+      }
+      setMaxMcap(String(j.maxMcapAfterCall));
+      setMinMcap(String(j.minMcapAfterCall));
+      setDdNote(`区间最大回撤 ${j.maxDrawdown}%（${j.samples} 根日线，判断时价起算）`);
+    } catch (e) { onError(e instanceof Error ? e.message : "计算失败，请手填"); }
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -1344,7 +1342,6 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: (n
             mcapAtClose: Math.round(record.call.mcapAtCall * (Number(priceAtClose) / record.call.priceAtCall)),
             maxMcapAfterCall: Number(maxMcap),
             minMcapAfterCall: Number(minMcap),
-            maxDrawdown: 0,
             invalidationTriggered,
             lessons: lessons.trim(),
             mistakeType: mistakeType || undefined,
@@ -1354,7 +1351,10 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: (n
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j?.message ?? "保存失败");
-      onDone(enNote(j));
+      const market = j?.market?.source === "ohlcv"
+        ? `区间高低点与最大回撤已按 K 线重算：最高 ${j.market.maxMcapAfterCall} / 最低 ${j.market.minMcapAfterCall} / 回撤 ${j.market.maxDrawdown}%（${j.market.samples} 根日线）`
+        : "K 线不可用：高低点按填写值保存，最大回撤留空（未知）";
+      onDone(`${market} · ${enNote(j)}`);
     } catch (e2) { onError(e2 instanceof Error ? e2.message : "保存失败"); } finally { setBusy(false); }
   };
 
@@ -1395,6 +1395,10 @@ function CloseForm({ record, onDone, onError }: { record: CallRecord; onDone: (n
         <input value={minMcap} onChange={(e) => setMinMcap(e.target.value)} placeholder="判断后最低市值 *" className={`${input} w-44 font-mono`} required />
         <button type="button" onClick={() => void fetchMaxMin()} className="rounded-lg border border-line px-3 py-2 text-xs text-muted hover:border-accent hover:text-accent-deep">⚡ 从 K 线计算</button>
       </div>
+      <p className="text-[11px] text-muted">
+        口径：判断 → 复盘这段窗口的日线收盘价序列，峰值从判断时价格起算。保存时服务端会重算一次；K 线不可用时高低点按填写值保存，最大回撤留空（未知）。
+        {ddNote && <span className="ml-1 font-medium text-heading">{ddNote}</span>}
+      </p>
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
         <label className="flex items-center gap-1">
           <input type="checkbox" checked={invalidationTriggered} onChange={(e) => setInvalidationTriggered(e.target.checked)} /> 证伪条件已触发

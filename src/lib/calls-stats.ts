@@ -60,8 +60,14 @@ export interface CallStats {
   winRate: number | null;
   /** 涨跌幅中位数 %（已结束记录） */
   medianReturn: number | null;
-  /** 最大回撤中位数 %（已结束记录，正数表示回撤幅度） */
+  /** 最大回撤中位数 %（已结束且有回撤值的记录，正数表示回撤幅度） */
   medianMaxDrawdown: number | null;
+  /** 胜率分母：已判定（correct/partly/wrong）条数 */
+  resolved: number;
+  /** 收益中位数的样本数 */
+  nReturn: number;
+  /** 回撤中位数的样本数（maxDrawdown 为 null 的记录不计入） */
+  nDrawdown: number;
   /** mistakeType 占比 %（已结束且填写了 mistakeType） */
   mistakeShare: Record<string, number>;
   /** 统计起始日期（最早 calledAt 的日期部分） */
@@ -86,7 +92,7 @@ export function computeStats(records: CallRecord[], now = Date.now()): CallStats
     .filter((v) => Number.isFinite(v));
   const drawdowns = closed
     .map((r) => r.outcome!.maxDrawdown)
-    .filter((v) => Number.isFinite(v));
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
 
   const mistakeCounts = new Map<string, number>();
   for (const r of closed) {
@@ -115,6 +121,9 @@ export function computeStats(records: CallRecord[], now = Date.now()): CallStats
         : null,
     medianReturn: round2(median(returns)),
     medianMaxDrawdown: round2(median(drawdowns)),
+    resolved: resolved.length,
+    nReturn: returns.length,
+    nDrawdown: drawdowns.length,
     mistakeShare,
     since: times.length > 0 ? new Date(times[0]).toISOString().slice(0, 10) : null,
     smallSample: resolved.length < SMALL_SAMPLE_THRESHOLD,

@@ -57,6 +57,7 @@ export async function POST(req: Request, { params }: Ctx) {
     case "calls":
       if (b === "update") return H.callsUpdatePOST(req);
       if (b === "close") return H.callsClosePOST(req);
+      if (b === "extremes") return H.callsExtremesPOST(req);
       if (b === "disclosure") return H.callsDisclosurePOST(req);
       if (b === "stance") return H.callsStancePOST(req);
       if (b === "review") return H.callsReviewPOST(req);
