@@ -405,6 +405,21 @@
   white-space: nowrap;
 }
 
+/* 徽章链接：视觉保持 26px 高，用伪元素把可点击区域撑到 44px 高 */
+a.tr-badge {
+  position: relative;
+}
+
+a.tr-badge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
 .tr-badge--accent {
   border-color: var(--ui-accent);
   color: var(--ui-accent);
