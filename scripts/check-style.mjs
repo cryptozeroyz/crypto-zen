@@ -4,8 +4,9 @@
  *
  * 规则：全站禁止小于 12px 的字号（tokens.css 的 --ui-text-xs 是下限）。
  *
- * - 严格区（新设计系统）：tokens.css / ui.css / site.css、src/components/{ui,shell,works}/**、
- *   src/app/[locale]/page.tsx、src/app/[locale]/work/** —— 出现违规即退出码 1。
+ * - 严格区（新设计系统）：tokens.css / ui.css / site.css / reading.css、
+ *   src/components/{ui,shell,works,reading}/**、文章页用到的三个客户端组件、
+ *   src/app/[locale]/{page.tsx,work/**,writing/**} —— 出现违规即退出码 1。
  * - 旧区（ed-* / cz-*，P2 / P3 迁移中）：只统计数量，不失败。
  *   每迁移完一个页面，就把它的路径加进 STRICT，违规数会随之归零。
  */
@@ -23,8 +24,14 @@ const STRICT = [
   "src/components/ui",
   "src/components/shell",
   "src/components/works",
+  "src/app/reading.css",
+  "src/components/reading",
+  "src/components/DexChart.tsx",
+  "src/components/RandomPostButton.tsx",
+  "src/components/BookmarkButton.tsx",
   "src/app/[locale]/page.tsx",
   "src/app/[locale]/work",
+  "src/app/[locale]/writing",
 ];
 
 const PATTERNS = [/font-size:\s*(\d+(?:\.\d+)?)px/g, /text-\[(\d+(?:\.\d+)?)px\]/g];

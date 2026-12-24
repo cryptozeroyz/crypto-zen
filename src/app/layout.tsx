@@ -5,6 +5,7 @@ import "./editorial.css";
 import "./tokens.css";
 import "./ui.css";
 import "./site.css";
+import "./reading.css";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -50,8 +51,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-CN" data-theme="light">
-      <body className={`flex min-h-screen flex-col ${instrumentSerif.variable} ${inter.variable} ${plexMono.variable} ${notoSerif.variable} ${notoSans.variable}`}>
+    <html
+      lang="zh-CN"
+      data-theme="light"
+      className={`${instrumentSerif.variable} ${inter.variable} ${plexMono.variable} ${notoSerif.variable} ${notoSans.variable}`}
+    >
+      <body className="flex min-h-screen flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           defer

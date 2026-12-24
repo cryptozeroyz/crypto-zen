@@ -1,36 +1,52 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import EditorialArchive from "@/components/editorial/EditorialArchive";
-import { Kicker, PageIntro } from "@/components/editorial/EditorialPrimitives";
+import PostArchive from "@/components/reading/PostArchive";
 import { getAllPosts } from "@/lib/posts";
-import { isLocale, locales, type Locale } from "@/lib/i18n";
+import { getDictionary, isLocale, locales, type Locale } from "@/lib/i18n";
 
-export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
 export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
+  const t = getDictionary(locale).archive;
   return {
-    title: locale === "zh" ? "研究与写作" : "Research & writing",
-    description: locale === "zh" ? "项目研究、市场观察、研究方法与构建笔记。" : "Project research, market observations, methodology and building notes.",
+    title: t.title,
+    description: t.lead,
     alternates: { canonical: `/${locale}/writing`, languages: { zh: "/zh/writing", en: "/en/writing", "x-default": "/zh/writing" } },
   };
 }
 
 export default function WritingPage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
-  const locale: Locale = params.locale;
+  const locale = params.locale;
+  const t = getDictionary(locale);
   const posts = getAllPosts(locale);
+
   return (
-    <div className="ed-shell">
-      <PageIntro
-        eyebrow="WRITING"
-        title={locale === "zh" ? "研究与写作" : "Research & writing"}
-        lead={locale === "zh"
-          ? "这里有我对加密项目的研究、看盘时记下的想法，也有用 AI 做产品、研究 AI 搜索的实践。"
-          : "I write about crypto projects, market trends and what I learn building tools with AI."}
-      />
-      <EditorialArchive posts={posts} locale={locale} groupByYear />
-      <div className="ed-method-note"><Kicker>{locale === "zh" ? "文章分类" : "Categories"}</Kicker><span>RESEARCH · NOTES · OPS & GEO</span></div>
+    <div className="ui-app">
+      <div className="ui-shell">
+        <header className="page-head">
+          <div className="page-head__eyebrow">WRITING</div>
+          <h1>{t.archive.title}</h1>
+          <p>{t.archive.lead}</p>
+        </header>
+        <PostArchive
+          posts={posts}
+          locale={locale}
+          labels={{
+            searchPh: t.archive.searchPh,
+            categories: t.archive.categories,
+            all: t.archive.all,
+            empty: t.archive.empty,
+            count: t.archive.count,
+            yearCount: t.archive.yearCount,
+            readMinutes: t.archive.readMinutes,
+            category: t.category,
+          }}
+        />
+      </div>
     </div>
   );
 }

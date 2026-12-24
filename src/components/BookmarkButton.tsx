@@ -2,7 +2,7 @@
 
 /**
  * BookmarkButton.tsx —— 收藏/取消收藏（localStorage）
- * SVG 星标 + 切换时的弹跳动画；挂载后才渲染真实状态避免水合不一致。
+ * 挂载后才渲染真实状态避免水合不一致；挂载前渲染等尺寸占位，避免布局跳动。
  */
 
 import { useEffect, useState } from "react";
@@ -17,10 +17,9 @@ function StarIcon({ filled }: { filled: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
+      width={14}
+      height={14}
       aria-hidden="true"
-      className={`h-3.5 w-3.5 transition-all duration-200 ${
-        filled ? "scale-110 text-accent" : "text-muted"
-      }`}
       fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="1.8"
@@ -40,31 +39,26 @@ export default function BookmarkButton({ slug, labels }: BookmarkButtonProps) {
     setMounted(true);
   }, [slug]);
 
-  if (!mounted) {
-    // 占位，避免布局跳动
-    return <span className="inline-flex h-7 w-20" aria-hidden="true" />;
-  }
+  const className = ["ui-btn", "ui-btn--sm", active ? "ui-btn--on" : ""].filter(Boolean).join(" ");
 
-  const onClick = () => {
-    setActive(toggleBookmark(slug));
-  };
+  if (!mounted) {
+    return (
+      <span className={className} aria-hidden="true" style={{ visibility: "hidden" }}>
+        {labels.bookmark}
+      </span>
+    );
+  }
 
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => setActive(toggleBookmark(slug))}
       aria-pressed={active}
       aria-label={active ? labels.unbookmark : labels.bookmark}
       title={active ? labels.unbookmark : labels.bookmark}
-      className={`group inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs transition-all duration-200 ${
-        active
-          ? "border-accent/40 bg-accent/10 font-medium text-accent dark:text-accent-mint"
-          : "border-line text-muted hover:-translate-y-px hover:border-heading/40 hover:text-heading"
-      }`}
+      className={className}
     >
-      <span className={active ? "animate-[bookmark-pop_.25s_ease-out]" : ""}>
-        <StarIcon filled={active} />
-      </span>
+      <StarIcon filled={active} />
       {active ? labels.bookmarked : labels.bookmark}
     </button>
   );

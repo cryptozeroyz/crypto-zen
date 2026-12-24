@@ -59,6 +59,11 @@
   opacity: 0.92;
 }
 
+.ui-btn--on {
+  border-color: var(--ui-accent);
+  color: var(--ui-accent);
+}
+
 .ui-btn--ghost {
   border-color: transparent;
   background: transparent;

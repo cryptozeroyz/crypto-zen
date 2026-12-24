@@ -16,24 +16,14 @@ export default function DexChart({ url, title, liveLabel }: DexChartProps) {
     : `${url}${url.includes("?") ? "&" : "?"}embed=1&theme=light&chartTheme=light&trades=0`;
 
   return (
-    <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-card">
-      <figcaption className="flex items-center justify-between border-b border-line px-4 py-2.5">
-        <p className="text-xs text-muted">{liveLabel}</p>
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs font-medium text-accent transition-colors hover:underline dark:text-accent-mint"
-        >
+    <figure className="article-chart">
+      <figcaption className="article-chart__head">
+        <span>{liveLabel}</span>
+        <a href={url} target="_blank" rel="noopener noreferrer">
           DexScreener ↗
         </a>
       </figcaption>
-      <iframe
-        src={embedUrl}
-        title={`${title} 的 K 线图`}
-        loading="lazy"
-        className="h-[440px] w-full"
-      />
+      <iframe src={embedUrl} title={`${title} — DexScreener`} loading="lazy" />
     </figure>
   );
 }

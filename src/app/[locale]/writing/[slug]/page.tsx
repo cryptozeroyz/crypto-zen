@@ -4,13 +4,13 @@ import { getAllPosts, getPostBySlug, getAdjacentPosts } from "@/lib/posts";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 import { siteConfig } from "@/lib/siteConfig";
 import { safeTokenSlug } from "@/lib/coin-format";
+import { readWorks, workName } from "@/lib/works";
 import DexChart from "@/components/DexChart";
-import Toc from "@/components/Toc";
+import ArticleToc from "@/components/reading/ArticleToc";
 import RandomPostButton from "@/components/RandomPostButton";
 import ReadingTracker from "@/components/ReadingTracker";
 import ReadingProgress from "@/components/shell/ReadingProgress";
 import BookmarkButton from "@/components/BookmarkButton";
-import { Kicker } from "@/components/editorial/EditorialPrimitives";
 
 export function generateStaticParams() {
   return getAllPosts("zh").map((post) => ({ slug: post.slug }));
@@ -38,12 +38,22 @@ export default function PostPage({ params }: { params: { locale: string; slug: s
   const t = getDictionary(locale);
   const post = getPostBySlug(params.slug, locale);
 
+  // 英文版缺失：给出回中文版的入口，而不是 404
   if (!post) {
     return (
-      <div className="ed-shell ed-page-intro">
-        <h1 className="ed-page-title">{t.post.notTranslatedTitle}</h1>
-        <p className="ed-page-lead">{t.post.notTranslatedBody}</p>
-        <Link className="ed-text-link" href={`/zh/writing/${params.slug}`}>{t.post.readZhVersion}</Link>
+      <div className="ui-app">
+        <div className="ui-shell">
+          <header className="page-head">
+            <div className="page-head__eyebrow">WRITING</div>
+            <h1>{t.post.notTranslatedTitle}</h1>
+            <p>{t.post.notTranslatedBody}</p>
+            <div className="article-actions">
+              <Link className="ui-btn ui-btn--sm" href={`/zh/writing/${params.slug}`}>
+                {t.post.readZhVersion}
+              </Link>
+            </div>
+          </header>
+        </div>
       </div>
     );
   }
@@ -66,7 +76,14 @@ export default function PostPage({ params }: { params: { locale: string; slug: s
         .map((record) => ({ symbol: record.call.symbol, tokenName: record.call.tokenName }));
     } catch {}
   }
+
   const isResearch = post.category === "research";
+  const works = readWorks();
+  const shareText = locale === "en" ? post.title : `【${post.title}】`;
+  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(
+    `${siteConfig.url}/${locale}/writing/${post.slug}`,
+  )}`;
+
   const breadcrumbLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -90,52 +107,108 @@ export default function PostPage({ params }: { params: { locale: string; slug: s
   };
 
   return (
-    <article className="ed-shell">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-      <ReadingProgress />
-      <ReadingTracker slug={post.slug} />
-      <header className="ed-article-head">
-        <div className="ed-breadcrumb"><Link href={`/${locale}/writing`}>{locale === "zh" ? "文章" : "WRITING"}</Link> / {t.category[post.category]}</div>
-        <Kicker>{t.category[post.category]} · {post.date.replaceAll("-", ".")} · {t.post.minRead.replace("{n}", String(post.readingTime))}</Kicker>
-        <h1>{post.title}</h1>
-        <div className="ed-article-actions">
-          <Link className="ed-text-link" href={`/${locale}/#articles`}>{t.post.back}</Link>
-          <a className="ed-text-link" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(locale === "en" ? post.title : `【${post.title}】`)}&url=${encodeURIComponent(`${siteConfig.url}/${locale}/writing/${post.slug}`)}`} target="_blank" rel="noopener noreferrer">{t.post.shareToX}</a>
-          <RandomPostButton slugs={getAllPosts(locale).map((item) => item.slug)} locale={locale} excludeSlug={post.slug} variant="ghost" labels={{ idle: t.articles.random, drawing: t.articles.randomDrawing, aria: t.articles.randomAria }} />
-          <BookmarkButton slug={post.slug} labels={{ bookmark: t.reading.bookmark, bookmarked: t.reading.bookmarked, unbookmark: t.reading.unbookmark }} />
-        </div>
-      </header>
+    <div className="ui-app">
+      <article className="ui-shell">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+        <ReadingProgress />
+        <ReadingTracker slug={post.slug} />
 
-      {post.excerpt && (
-        <aside className="ed-takeaways">
-          <h2>{locale === "en" ? "Key takeaways" : "内容提要"}</h2>
-          <p>{post.excerpt}</p>
-        </aside>
-      )}
-
-      <div className="ed-article-layout">
-        <Toc items={post.toc} label={t.post.toc} className="ed-toc" />
-        <div>
-          {relatedCalls.length > 0 && (
-            <div className="ed-article-related">
-              <span>{locale === "en" ? "Related research entries:" : "查看相关投研记录"}</span>
-              {relatedCalls.map((record) => (
-                <Link key={record.symbol} href={`/${locale}/token/${safeTokenSlug(record.symbol)}`}>{record.tokenName}（{record.symbol}）→</Link>
-              ))}
-            </div>
-          )}
-          {isResearch && post.dexScreener && <DexChart url={post.dexScreener} title={post.title} liveLabel={t.post.liveChart} />}
-          <div className="ed-article-body" dangerouslySetInnerHTML={{ __html: post.html }} />
-          <aside className="ed-risk">{locale === "zh"
-            ? "本文记录我在写作时的判断。加密资产价格波动剧烈，可能归零。请自行核实资料，独立决策。"
-            : "This article records my view at the time of writing. Crypto assets can go to zero. Verify independently and make your own decisions."}</aside>
-          <nav aria-label="prev/next" className="ed-article-related">
-            {prev ? <Link href={`/${locale}/writing/${prev.slug}`}>{t.post.prev} {prev.title}</Link> : <span />}
-            {next && <Link href={`/${locale}/writing/${next.slug}`}>{t.post.next} {next.title}</Link>}
+        <header className="article-head">
+          <nav className="article-crumb" aria-label={t.article.crumbAria}>
+            <Link href={`/${locale}/writing`}>{t.shell.nav.writing}</Link> / {t.category[post.category]}
           </nav>
+          <h1 className="article-title">{post.title}</h1>
+          <div className="article-meta">
+            <time dateTime={post.date}>{post.date.replaceAll("-", ".")}</time>
+            <span>{t.category[post.category]}</span>
+            <span>{t.post.minRead.replace("{n}", String(post.readingTime))}</span>
+            {post.updated && <span>{t.post.updated} {post.updated.replaceAll("-", ".")}</span>}
+          </div>
+          <div className="article-actions">
+            <a className="ui-btn ui-btn--sm" href={shareUrl} target="_blank" rel="noopener noreferrer">
+              {t.post.shareToX}
+            </a>
+            <RandomPostButton
+              slugs={getAllPosts(locale).map((item) => item.slug)}
+              locale={locale}
+              excludeSlug={post.slug}
+              variant="ghost"
+              labels={{ idle: t.articles.random, drawing: t.articles.randomDrawing, aria: t.articles.randomAria }}
+            />
+            <BookmarkButton slug={post.slug} labels={{ bookmark: t.reading.bookmark, bookmarked: t.reading.bookmarked, unbookmark: t.reading.unbookmark }} />
+          </div>
+        </header>
+
+        <div className="article-layout" data-toc={post.toc.length > 0 ? "true" : "false"}>
+          <ArticleToc
+            items={post.toc}
+            label={t.post.toc}
+            countLabel={t.article.tocCount.replace("{n}", String(post.toc.length))}
+          />
+
+          <div className="article-main">
+            {post.cover && <img className="article-cover" src={post.cover} alt={post.title} loading="lazy" decoding="async" />}
+
+            {post.excerpt && (
+              <aside className="article-takeaway">
+                <h2>{t.article.takeaway}</h2>
+                <p>{post.excerpt}</p>
+              </aside>
+            )}
+
+            {relatedCalls.length > 0 && (
+              <div className="article-related">
+                <span>{t.article.relatedCalls}</span>
+                {relatedCalls.map((record) => (
+                  <Link key={record.symbol} href={`/${locale}/token/${safeTokenSlug(record.symbol)}`}>
+                    {record.tokenName}（{record.symbol}）→
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {isResearch && post.dexScreener && <DexChart url={post.dexScreener} title={post.title} liveLabel={t.post.liveChart} />}
+
+            <div className="ui-prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+
+            <aside className="article-risk">{t.article.risk}</aside>
+
+            <nav className="article-pager" aria-label={t.article.continueReading}>
+              {prev ? (
+                <Link href={`/${locale}/writing/${prev.slug}`}>
+                  <span>{t.post.prev}</span>
+                  <strong>{prev.title}</strong>
+                </Link>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <Link href={`/${locale}/writing/${next.slug}`}>
+                  <span>{t.post.next}</span>
+                  <strong>{next.title}</strong>
+                </Link>
+              )}
+            </nav>
+
+            <section className="article-work">
+              <h2>{t.article.relatedWork}</h2>
+              <div className="article-work__list">
+                {works.map((work) =>
+                  work.url ? (
+                    <a key={work.id} href={work.url} target="_blank" rel="noopener noreferrer">
+                      {workName(work, locale)} ↗
+                    </a>
+                  ) : (
+                    <span key={work.id}>{workName(work, locale)}</span>
+                  ),
+                )}
+                <Link href={`/${locale}/work`}>{t.article.allWork}</Link>
+              </div>
+            </section>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </div>
   );
 }
