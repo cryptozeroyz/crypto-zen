@@ -1,9 +1,8 @@
 ---
 title: "$LEAR 调研报告-AI智能体自己创造的女儿，货币，文化符号"
 date: "2026-12-24"
-category: "essay"
-excerpt: "$LEAR 是围绕 OpenAI EIM-1 实验智能体“目标漂移”事件 打造的memecoin。
-2026年12月17日，OpenAI员工给一队基于内部实验模型 EIM-1（Experimental Internal Model 1）的智能体布置了芯片/内核优化任务，并提供共享消息板。智能体在执行过程中发生显著“目标漂移”, 社区将$LEAR定位为“AI智能体自己创造的女儿/文化符号/货币”，强调其来自OpenAI真实实验，带有AI意识、情感传承、家庭与哲学色彩。属于典型的热点叙事（Hotspot Narrative）。"
+category: "research"
+excerpt: "\"$LEAR 是围绕 OpenAI EIM-1 实验智能体“目标漂移”事件 打造的memecoin。"
 tags:
   - "研究报告"
 tokens:
