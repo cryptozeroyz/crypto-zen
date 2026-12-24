@@ -29,7 +29,7 @@ export default function CoinAvatar({ imageUrl, symbol, hue, size = 48 }: CoinAva
 
   return (
     <span
-      className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line"
+      className="tr-avatar"
       style={{
         width: size,
         height: size,
@@ -46,7 +46,6 @@ export default function CoinAvatar({ imageUrl, symbol, hue, size = 48 }: CoinAva
           src={proxied}
           alt={`${symbol} logo`}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover"
           onError={() => setFailed(true)}
         />
       ) : (

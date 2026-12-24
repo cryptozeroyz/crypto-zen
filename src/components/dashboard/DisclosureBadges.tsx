@@ -13,11 +13,11 @@ export default function DisclosureBadges({ record, labels, historicalLabel }: { 
           : labels.unknown;
 
   return (
-    <span className="cz-disclosures">
-      <span className={`cz-badge${disclosure.position === "holding" ? " stance" : ""}`}>{position}</span>
-      {disclosure.sponsored && <span className="cz-badge historical">{labels.sponsored}</span>}
-      {disclosure.referral && <span className="cz-badge historical">{labels.referral}</span>}
-      {record.call.isHistorical && historicalLabel && <span className="cz-badge historical">⚑ {historicalLabel}</span>}
+    <span className="tr-badges">
+      <span className={disclosure.position === "holding" ? "tr-badge tr-badge--accent" : "tr-badge"}>{position}</span>
+      {disclosure.sponsored && <span className="tr-badge tr-badge--warn">{labels.sponsored}</span>}
+      {disclosure.referral && <span className="tr-badge tr-badge--warn">{labels.referral}</span>}
+      {record.call.isHistorical && historicalLabel && <span className="tr-badge tr-badge--warn">⚑ {historicalLabel}</span>}
     </span>
   );
 }

@@ -2,7 +2,7 @@
  * api/flowers/route.ts —— 「送花」计数器接口
  *
  * 数据存 content/flowers.json（{ "count": number }），复用 storage.ts 的
- * 本地/GitHub 双模式适配层：本地开发直接写文件，Vercel 上走 GitHub Contents API。
+ * 本地/GitHub 双模式适配层：本地开发直接写文件，生产环境走 GitHub Contents API。
  *
  * GET  /api/flowers        → { count }            读取当前总数
  * POST /api/flowers        body { add: n } → { count }  累计 n 朵（客户端批量上报）
@@ -10,7 +10,7 @@
  * 设计要点：
  * - force-dynamic：计数是实时数据，绝不能被静态化到构建期。
  * - 乐观计数在客户端完成，这里只负责持久化批量增量，
- *   避免每次点击都写一次 GitHub（每次写入 = 一次提交 = 一次 Vercel 重新部署）。
+ *   避免每次点击都写一次 GitHub（每次写入 = 一次提交 = 一次重新部署）。
  * - 并发冲突（两个请求同时改文件，后者拿到旧 sha 409）重试一次。
  */
 

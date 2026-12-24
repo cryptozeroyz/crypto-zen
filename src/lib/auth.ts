@@ -27,7 +27,7 @@ export function getAdminPassword(): string {
   if (pwd && pwd.length >= 8) return pwd;
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "ADMIN_PASSWORD 未配置或过短（至少 8 位），后台登录已被禁用。请在服务器 .env / Vercel 环境变量中设置。"
+      "ADMIN_PASSWORD 未配置或过短（至少 8 位），后台登录已被禁用。请在服务器 .env 中设置。"
     );
   }
   // 仅本地开发兜底

@@ -1,19 +1,21 @@
 /**
- * HeatmapGrid.tsx —— 叙事热力图（批次 C）
- * 瓦片底色深浅 = 热度（0-100 → 珊瑚橙透明度），采集中/沉寂 = 灰。
+ * HeatmapGrid.tsx —— 叙事热力图
+ * 瓦片底色深浅 = 热度（0-100 → 强调色透明度），采集中/沉寂 = 无底色；底部细条长度同样表示热度。
  * 服务端渲染，无 JS；点击进详情。
  */
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { LeaderboardRow } from "@/lib/radar/queries";
 import type { Dictionary } from "@/lib/i18n";
 
-function tileStyle(heat: number, lifecycle: string): React.CSSProperties {
+/** 底色透明度 6%→32%：只做深浅提示，文字始终用墨色保证对比度 */
+function tileStyle(heat: number, lifecycle: string): CSSProperties {
   if (lifecycle === "collecting" || lifecycle === "dormant" || heat <= 0) {
-    return { background: "rgba(133,122,138,0.10)" };
+    return { "--tile-tint": "0%" } as CSSProperties;
   }
-  const a = 0.08 + Math.min(1, heat / 100) * 0.72;
-  return { background: `rgba(255,91,58,${a.toFixed(3)})` };
+  const tint = 6 + Math.min(1, heat / 100) * 26;
+  return { "--tile-tint": `${tint.toFixed(1)}%` } as CSSProperties;
 }
 
 export default function HeatmapGrid({
@@ -28,24 +30,27 @@ export default function HeatmapGrid({
   const data = rows.filter((r) => r.heat > 0).slice(0, 24);
   if (data.length === 0) return null;
   return (
-    <section className="mt-8" aria-label={t.radar.heatmapTitle}>
-      <h2 className="text-sm font-bold text-heading">{t.radar.heatmapTitle}</h2>
-      <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
+    <section className="rd-section" aria-label={t.radar.heatmapTitle}>
+      <div className="rd-section__head">
+        <div>
+          <h2>{t.radar.heatmapTitle}</h2>
+        </div>
+      </div>
+      <div className="rd-heatmap">
         {data.map((row) => (
-          /* 统一深色文字：瓦片底色最深也只是珊瑚 70% 透明叠纸底（浅色系），
-             深色字全程 ≥4.5:1；白字在最深档仅 2.4:1 不达标（HIG 修正，同时消除黑白混用的割裂感） */
           <Link
             key={row.slug}
             href={`/${locale}/radar/narrative/${row.slug}`}
             style={tileStyle(row.heat, row.lifecycle)}
-            className="flex flex-col justify-between rounded-lg p-2.5 text-heading transition-transform duration-200 hover:-translate-y-0.5"
+            className="rd-tile"
             title={`${locale === "en" ? row.name_en : row.name_zh} · ${row.heat.toFixed(1)}`}
           >
-            <span className="line-clamp-2 text-[11px] font-medium leading-tight">
+            <span className="rd-tile__name">
               {locale === "en" ? row.name_en : row.name_zh}
             </span>
-            <span className="mt-2 text-right font-mono text-sm font-bold tabular-nums">
-              {row.heat.toFixed(0)}
+            <span>
+              <span className="rd-tile__heat">{row.heat.toFixed(0)}</span>
+              <span className="rd-tile__bar" style={{ width: `${Math.max(0, Math.min(100, row.heat))}%` }} />
             </span>
           </Link>
         ))}

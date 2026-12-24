@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * FeedbackWidget.tsx —— 叙事页纠错/反馈入口（批次 C）
+ * FeedbackWidget.tsx —— 叙事页纠错/反馈入口
  * 折叠式小表单：类型 + 描述 + 可选联系方式；附带当前叙事 slug。
  * 提交到 /api/radar/feedback（服务端限流 + 清洗），进后台审核队列页的处理列表。
  */
@@ -54,23 +54,19 @@ export default function FeedbackWidget({
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="mt-4 text-[11px] text-muted underline decoration-dotted underline-offset-2 transition-colors hover:text-accent-deep"
-      >
+      <button type="button" className="rd-feedback-entry" onClick={() => setOpen(true)}>
         {labels.entry}
       </button>
     );
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-line bg-white/60 p-4 dark:bg-white/[0.03]">
+    <div className="rd-feedback">
       {state === "done" ? (
-        <p className="text-sm text-emerald-600">✓ {labels.thanks}</p>
+        <p className="rd-feedback__done">✓ {labels.thanks}</p>
       ) : (
         <>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="rd-feedback__kinds">
             {(
               [
                 ["classification", labels.typeClassification],
@@ -81,41 +77,40 @@ export default function FeedbackWidget({
               <button
                 key={k}
                 type="button"
+                className="rd-chip"
+                aria-pressed={kind === k}
                 onClick={() => setKind(k)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
-                  kind === k ? "border-accent font-bold text-accent-deep" : "border-line text-muted hover:text-heading"
-                }`}
               >
                 {label}
               </button>
             ))}
           </div>
           <textarea
+            className="rd-textarea"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={labels.messagePh}
             maxLength={1000}
             rows={3}
-            className="mt-2.5 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs leading-relaxed dark:bg-black/20"
           />
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="rd-feedback__row">
             <input
+              className="rd-input"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder={labels.contactPh}
               maxLength={100}
-              className="min-w-[180px] flex-1 rounded-lg border border-line bg-white px-3 py-1.5 text-xs dark:bg-black/20"
             />
             <button
               type="button"
+              className="ui-btn ui-btn--primary ui-btn--sm"
               disabled={state === "sending" || message.trim().length < 5}
               onClick={submit}
-              className="rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-50"
             >
               {state === "sending" ? labels.sending : labels.submit}
             </button>
           </div>
-          {state === "error" && <p className="mt-2 text-[11px] text-red-500">{labels.error}</p>}
+          {state === "error" && <p className="rd-feedback__error">{labels.error}</p>}
         </>
       )}
     </div>

@@ -2,9 +2,10 @@
 
 /**
  * CallKline.tsx —— 详情页 K 线（TradingView Lightweight Charts，DexScreener 同款内核）
- * 蜡烛图 + 标记打点：判断(珊瑚橙箭头↓) / 笔记(墨点) / 论点修正(橙点) /
- * 加仓(绿点)·减仓(黄点)·清仓(红点) / 复盘(紫箭头)。
+ * 蜡烛图 + 标记打点：判断(强调色箭头↓) / 笔记(墨点) / 论点修正(警示色) /
+ * 加仓(涨色点)·减仓(警示色点)·清仓(跌色点) / 复盘(墨色箭头)。
  * 数据走 /api/market?type=ohlcv&withTs=1（GeckoTerminal 蜡烛，服务端缓存 30 分钟）。
+ * 配色全部取自 tokens.css 的 --ui-* 变量，亮暗主题自动跟随。
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -80,16 +81,30 @@ interface Mark {
   kind: "call" | "note" | "thesis" | "add" | "reduce" | "exit" | "outcome";
 }
 
-/* 全部用 inBar：aboveBar/belowBar 会把价格轴拉伸出数据范围（产生负刻度），inBar 不会 */
-const MARK_STYLE: Record<Mark["kind"], { color: string; shape: "arrowDown" | "arrowUp" | "circle"; text: string; position: "inBar" }> = {
-  call: { color: "#ff5b3a", shape: "arrowDown", text: "判断", position: "inBar" },
-  note: { color: "#2a2230", shape: "circle", text: "记", position: "inBar" },
-  thesis: { color: "#d97706", shape: "circle", text: "修", position: "inBar" },
-  add: { color: "#059669", shape: "circle", text: "加", position: "inBar" },
-  reduce: { color: "#d97706", shape: "circle", text: "减", position: "inBar" },
-  exit: { color: "#dc2626", shape: "circle", text: "清", position: "inBar" },
-  outcome: { color: "#5c2a52", shape: "arrowUp", text: "复盘", position: "inBar" },
+const MARK_SHAPE: Record<Mark["kind"], { shape: "arrowDown" | "arrowUp" | "circle" }> = {
+  call: { shape: "arrowDown" },
+  note: { shape: "circle" },
+  thesis: { shape: "circle" },
+  add: { shape: "circle" },
+  reduce: { shape: "circle" },
+  exit: { shape: "circle" },
+  outcome: { shape: "arrowUp" },
 };
+
+/** 读取当前主题下的语义色（tokens.css），图表内部不写死色值 */
+function readPalette() {
+  const css = getComputedStyle(document.documentElement);
+  const pick = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+  return {
+    ink: pick("--ui-mid", "#5A5852"),
+    text: pick("--ui-soft", "#8C8A83"),
+    line: pick("--ui-line", "#E7E5DF"),
+    accent: pick("--ui-accent", "#002FA7"),
+    up: pick("--ui-up", "#166534"),
+    down: pick("--ui-down", "#991B1B"),
+    warn: pick("--ui-warn", "#92400E"),
+  };
+}
 
 export default function CallKline({
   chain,
@@ -153,26 +168,26 @@ export default function CallKline({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const dark = document.documentElement.classList.contains("dark");
+    const palette = readPalette();
     const chart = createChart(el, {
       layout: {
         background: { color: "transparent" },
-        textColor: dark ? "#a89fb0" : "#857a8a",
-        fontSize: 10,
+        textColor: palette.text,
+        fontSize: 12,
         fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
       },
       grid: {
-        vertLines: { color: dark ? "rgba(232,226,234,.06)" : "rgba(42,34,48,.06)" },
-        horzLines: { color: dark ? "rgba(232,226,234,.06)" : "rgba(42,34,48,.06)" },
+        vertLines: { color: palette.line },
+        horzLines: { color: palette.line },
       },
       crosshair: {
         mode: 0,
-        vertLine: { color: "rgba(255,91,58,.35)", labelBackgroundColor: "#ff5b3a" },
-        horzLine: { color: "rgba(255,91,58,.35)", labelBackgroundColor: "#ff5b3a" },
+        vertLine: { color: palette.accent, labelBackgroundColor: palette.accent },
+        horzLine: { color: palette.accent, labelBackgroundColor: palette.accent },
       },
-      rightPriceScale: { borderColor: dark ? "rgba(232,226,234,.12)" : "rgba(42,34,48,.12)" },
+      rightPriceScale: { borderColor: palette.line },
       timeScale: {
-        borderColor: dark ? "rgba(232,226,234,.12)" : "rgba(42,34,48,.12)",
+        borderColor: palette.line,
         timeVisible: true,
         secondsVisible: false,
       },
@@ -180,12 +195,12 @@ export default function CallKline({
       height: 320,
     });
     const series = chart.addCandlestickSeries({
-      upColor: "#059669",
-      downColor: "#ff5b3a",
-      borderUpColor: "#059669",
-      borderDownColor: "#ff5b3a",
-      wickUpColor: "#059669",
-      wickDownColor: "#ff5b3a",
+      upColor: palette.up,
+      downColor: palette.down,
+      borderUpColor: palette.up,
+      borderDownColor: palette.down,
+      wickUpColor: palette.up,
+      wickDownColor: palette.down,
     });
     chartRef.current = chart;
     seriesRef.current = series;
@@ -229,8 +244,17 @@ export default function CallKline({
       }))
     );
 
-
     /* 标记对齐到最近一根蜡烛的时间（lightweight-charts 要求 marker.time 命中数据点） */
+    const palette = readPalette();
+    const colorOf: Record<Mark["kind"], string> = {
+      call: palette.accent,
+      note: palette.ink,
+      thesis: palette.warn,
+      add: palette.up,
+      reduce: palette.warn,
+      exit: palette.down,
+      outcome: palette.ink,
+    };
     const times = candles.map((c) => c.t + TZ_SHIFT);
     const snap = (t: number) => {
       let best = times[0];
@@ -240,16 +264,14 @@ export default function CallKline({
     const markers = marks
       .map((m) => ({ ...m, time: m.time + TZ_SHIFT }))
       .filter((m) => m.time >= times[0] && m.time <= times[times.length - 1])
-      .map((m) => {
-        const st = MARK_STYLE[m.kind];
-        return {
-          time: snap(m.time) as UTCTimestamp,
-          position: st.position,
-          color: st.color,
-          shape: st.shape,
-          text: copy[m.kind],
-        };
-      })
+      .map((m) => ({
+        time: snap(m.time) as UTCTimestamp,
+        /* 全部用 inBar：aboveBar/belowBar 会把价格轴拉伸出数据范围（产生负刻度），inBar 不会 */
+        position: "inBar" as const,
+        color: colorOf[m.kind],
+        shape: MARK_SHAPE[m.kind].shape,
+        text: copy[m.kind],
+      }))
       /* 同一时间多个标记去重（保留第一个） */
       .filter((m, i, arr) => arr.findIndex((x) => x.time === m.time) === i)
       .sort((a, b) => a.time - b.time);
@@ -260,29 +282,26 @@ export default function CallKline({
   return (
     <div>
       {/* 周期切换 */}
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex gap-1">
+      <div className="tr-kline__bar">
+        <div className="tr-kline__ranges">
           {(["5m", "15m", "30m", "24H", "7D", "30D", "ALL"] as Range[]).map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => { setFailed(false); setRange(r); }}
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
-                range === r
-                  ? "border-accent font-bold text-accent-deep dark:text-accent-deep-mint"
-                  : "border-line text-muted hover:text-heading"
-              }`}
+              className="tr-range"
+              aria-pressed={range === r}
             >
               {r}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-muted">
-          <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-0.5 bg-[#ff5b3a]" /> {copy.call}</span>
-          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#059669]" /> {copy.add}</span>
-          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#d97706]" /> {copy.reduce}</span>
-          <span className="flex items-center gap-1"><i className="inline-block h-1.5 w-1.5 rounded-full bg-[#2a2230]" /> {copy.note}</span>
-          <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-0.5 bg-[#5c2a52]" /> {copy.outcome}</span>
+        <div className="tr-kline__legend">
+          <span><i className="tr-kline__dot tr-kline__dot--call" aria-hidden="true" /> {copy.call}</span>
+          <span><i className="tr-kline__dot tr-kline__dot--add" aria-hidden="true" /> {copy.add}</span>
+          <span><i className="tr-kline__dot tr-kline__dot--reduce" aria-hidden="true" /> {copy.reduce}</span>
+          <span><i className="tr-kline__dot" aria-hidden="true" /> {copy.note}</span>
+          <span><i className="tr-kline__dot tr-kline__dot--outcome" aria-hidden="true" /> {copy.outcome}</span>
         </div>
       </div>
 
@@ -292,15 +311,16 @@ export default function CallKline({
           <iframe
             src={`https://dexscreener.com/${chain}/${pair}?embed=1&trades=0&info=0`}
             title={copy.iframe}
-            className="h-[340px] w-full rounded-lg border border-line"
+            className="tr-kline__frame"
+            style={{ height: 340, width: "100%" }}
             loading="lazy"
           />
-          <p className="mt-2 text-[11px] text-muted">{copy.fallback}</p>
+          <p className="tr-kline__note">{copy.fallback}</p>
         </div>
       ) : (
         <div key="chart">
           <div ref={containerRef} className="w-full" style={{ height: 320 }} aria-label={copy.aria} role="img" />
-          <p className="mt-2 text-[11px] text-muted">{copy.source}</p>
+          <p className="tr-kline__note">{copy.source}</p>
         </div>
       )}
     </div>

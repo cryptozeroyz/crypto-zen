@@ -50,6 +50,7 @@ export function ntLabel(n: string, tr: Tr): string {
   };
   return m[n] ?? n;
 }
+
 export function posActionLabel(a: string | undefined, tr: Tr): string {
   if (!a) return "";
   return ({ add: tr.actionAdd, reduce: tr.actionReduce, exit: tr.actionExit } as Record<string, string>)[a] ?? a;
@@ -80,17 +81,17 @@ export function mistakeLabel(m: string, locale: Locale): string {
   return map[m]?.[locale === "en" ? 1 : 0] ?? m;
 }
 
-/* 徽章配色：标签同时带文字/图标，不只靠颜色 */
+/* 徽章配色：新设计系统的语义色（标签同时带文字，不只靠颜色） */
 export const STANCE_BADGE: Record<string, string> = {
-  watch: "bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/30",
-  bullish: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
-  bearish: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30",
-  avoid: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30",
+  watch: "tr-badge",
+  bullish: "tr-badge tr-badge--up",
+  bearish: "tr-badge tr-badge--warn",
+  avoid: "tr-badge tr-badge--down",
 };
 
 export const VERDICT_BADGE: Record<string, string> = {
-  correct: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
-  partly: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
-  wrong: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30",
-  unresolved: "bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-500/30",
+  correct: "tr-badge tr-badge--up",
+  partly: "tr-badge tr-badge--warn",
+  wrong: "tr-badge tr-badge--down",
+  unresolved: "tr-badge",
 };

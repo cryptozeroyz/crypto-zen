@@ -1,5 +1,5 @@
 export default function Sparkline({ values, label }: { values: number[]; label: string }) {
-  if (values.length < 2) return <span className="cz-sparkline-empty">—</span>;
+  if (values.length < 2) return <span className="tr-sparkline-empty">—</span>;
   const width = 72;
   const height = 30;
   const min = Math.min(...values);
@@ -13,9 +13,9 @@ export default function Sparkline({ values, label }: { values: number[]; label: 
   const rising = values[values.length - 1] >= values[0];
 
   return (
-    <svg className={`cz-sparkline${rising ? " rising" : " falling"}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
-      <polyline points={`0,${height} ${points} ${width},${height}`} className="cz-sparkline-area" />
-      <polyline points={points} className="cz-sparkline-line" />
+    <svg className={`tr-sparkline${rising ? " rising" : " falling"}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
+      <polyline points={`0,${height} ${points} ${width},${height}`} className="tr-sparkline-area" />
+      <polyline points={points} className="tr-sparkline-line" />
     </svg>
   );
 }

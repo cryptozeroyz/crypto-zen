@@ -20,7 +20,6 @@ export default function Sparkline({
     .map((p, i) => `${i === 0 ? "M" : "L"}${(i * step).toFixed(1)},${(height - 2 - ((p - min) / span) * (height - 4)).toFixed(1)}`)
     .join(" ");
   const rising = points[points.length - 1] >= points[0];
-  const color = rising ? "#059669" : "#dc2626";
   return (
     <svg
       width={width}
@@ -29,7 +28,15 @@ export default function Sparkline({
       aria-hidden
       className="inline-block align-middle"
     >
-      <path d={path} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" opacity="0.85" />
+      <path
+        d={path}
+        fill="none"
+        style={{ stroke: rising ? "var(--ui-up)" : "var(--ui-down)" }}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
     </svg>
   );
 }

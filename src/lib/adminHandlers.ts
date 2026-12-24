@@ -1,9 +1,8 @@
 /**
  * adminHandlers.ts —— 后台 API 的全部业务逻辑
  *
- * 为什么集中到一个文件：Vercel Hobby 套餐限制每个部署最多 12 个
- * Serverless Function。把 7 个 admin API 路由合并为一个 catch-all
- * 函数（/api/admin/[...path]），客户端请求路径保持不变。
+ * 为什么集中到一个文件：把 7 个 admin API 路由合并为一个 catch-all
+ * 入口（/api/admin/[...path]），统一鉴权与错误处理，客户端请求路径保持不变。
  */
 
 import { NextResponse } from "next/server";
@@ -107,7 +106,7 @@ export async function loginPOST(req: Request) {
 
   clearLoginFails(ip);
 
-  /* 5. 写会话 Cookie：HTTPS 下加 Secure（Caddy/Vercel 都会传 X-Forwarded-Proto） */
+  /* 5. 写会话 Cookie：HTTPS 下加 Secure（Caddy 反代会传 X-Forwarded-Proto） */
   const isHttps =
     req.headers.get("x-forwarded-proto") === "https" ||
     new URL(req.url).protocol === "https:";

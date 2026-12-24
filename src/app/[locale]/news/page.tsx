@@ -3,7 +3,7 @@
  *
  * v2：接入 EquationNews 全部 15 个频道（MCP 协议，经 /api/market 代理），
  * 支持关键词搜索（近 30 天）与币种匹配 chips；120s 轮询。
- * 页面静态化，不新增 Vercel 函数；首页跑马灯仍走服务端 RSS（eqn.ts）。
+ * 页面静态化；首页跑马灯仍走服务端 RSS（eqn.ts）。
  */
 
 import type { Metadata } from "next";

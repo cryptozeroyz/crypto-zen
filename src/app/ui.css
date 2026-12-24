@@ -25,6 +25,11 @@
   border-radius: 4px;
 }
 
+/* ---------- 工具类 ---------- */
+.ui-mono {
+  font-family: var(--ui-font-mono);
+}
+
 /* ---------- Button ---------- */
 .ui-btn {
   display: inline-flex;

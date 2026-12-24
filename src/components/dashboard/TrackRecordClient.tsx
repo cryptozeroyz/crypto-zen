@@ -90,7 +90,7 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
       sessionStorage.removeItem("cz3-dashboard-return");
       requestAnimationFrame(() => {
         window.scrollTo({ top: state.scrollY as number });
-        document.querySelector<HTMLAnchorElement>(`[data-call-id="${state.callId}"] .cz-event-title`)?.focus({ preventScroll: true });
+        document.querySelector<HTMLAnchorElement>(`[data-call-id="${state.callId}"] .tr-event__title`)?.focus({ preventScroll: true });
       });
     } catch {}
   }, [query]);
@@ -124,33 +124,33 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
   ] as const;
 
   return (
-    <div className="cz-dashboard-client">
-      <div className="cz-dashboard-toolbar">
-        <div className="cz-status-tabs" role="navigation" aria-label={tr.filterStatus}>
+    <div>
+      <div className="tr-toolbar">
+        <div className="tr-tabs" role="navigation" aria-label={tr.filterStatus}>
           {statusTabs.map(([value, label]) => {
             const next = { ...filters, status: value, verdict: value === "closed" ? filters.verdict : [], page: 1 };
             return (
-              <Link key={value} href={`${pathname}${dashboardSearch(next)}`} className={filters.status === value ? "active" : ""} aria-current={filters.status === value ? "page" : undefined} scroll={false}>
+              <Link key={value} href={`${pathname}${dashboardSearch(next)}`} className="tr-tab" aria-current={filters.status === value ? "page" : undefined} scroll={false}>
                 {label}
               </Link>
             );
           })}
         </div>
-        <button type="button" className="cz-mobile-filter-button" onClick={() => setMobileFiltersOpen(true)}>
+        <button type="button" className="ui-btn ui-btn--sm tr-mobile-filter-btn" onClick={() => setMobileFiltersOpen(true)}>
           {locale === "zh" ? "筛选与排序" : "Filters & sort"}
         </button>
       </div>
 
-      <div className="cz-desktop-filters">
+      <div className="tr-desktop-filters">
         <FilterControls filters={filters} onChange={(patch) => navigate(patch)} chains={chains} narratives={narratives} tr={tr} locale={locale} idPrefix="desktop" />
       </div>
 
-      <div className="cz-result-heading">
+      <div className="tr-result-head">
         <h2>{locale === "zh" ? `${filtered.length} 条研究记录` : `${filtered.length} research entries`}</h2>
-        {(query.length > 0) && <button type="button" onClick={() => router.push(pathname, { scroll: false })}>{tr.clear}</button>}
+        {(query.length > 0) && <button type="button" className="tr-link-btn" onClick={() => router.push(pathname, { scroll: false })}>{tr.clear}</button>}
       </div>
       {historicalInList > 0 && (
-        <p className="cz-stats-sample">
+        <p className="tr-note">
           {locale === "zh"
             ? `列表含 ${historicalInList} 条历史记录（非事前判断）；复盘统计默认不含，勾选「统计中纳入历史记录」后计入。`
             : `The list includes ${historicalInList} historical entries (not pre-calls); statistics exclude them unless you tick “Include historical entries”.`}
@@ -158,12 +158,12 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
       )}
 
       {pageItems.length === 0 ? (
-        <div className="cz-empty-results">
+        <div className="tr-empty">
           <p>{tr.empty}</p>
-          <button type="button" onClick={() => router.push(pathname, { scroll: false })}>{tr.clear}</button>
+          <button type="button" className="ui-btn ui-btn--sm" onClick={() => router.push(pathname, { scroll: false })}>{tr.clear}</button>
         </div>
       ) : (
-        <div className="cz-dashboard-events">
+        <div className="tr-list">
           {pageItems.map((record) => (
             <ResearchEventRow key={record.call.id} record={record} locale={locale} price={prices[record.call.contractAddress] as ResearchPrice | undefined} onNavigate={rememberPosition} />
           ))}
@@ -171,26 +171,26 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
       )}
 
       {totalPages > 1 && (
-        <nav className="cz-pagination" aria-label={locale === "zh" ? "分页" : "Pagination"}>
-          <button type="button" disabled={safePage <= 1} onClick={() => navigate({ page: safePage - 1 }, { preservePage: true })}>{tr.prev}</button>
-          <span className="cz-mono">{tr.page.replace("{n}", String(safePage)).replace("{t}", String(totalPages))}</span>
-          <button type="button" disabled={safePage >= totalPages} onClick={() => navigate({ page: safePage + 1 }, { preservePage: true })}>{tr.next}</button>
+        <nav className="tr-pagination" aria-label={locale === "zh" ? "分页" : "Pagination"}>
+          <button type="button" className="ui-btn ui-btn--sm" disabled={safePage <= 1} onClick={() => navigate({ page: safePage - 1 }, { preservePage: true })}>{tr.prev}</button>
+          <span className="ui-mono">{tr.page.replace("{n}", String(safePage)).replace("{t}", String(totalPages))}</span>
+          <button type="button" className="ui-btn ui-btn--sm" disabled={safePage >= totalPages} onClick={() => navigate({ page: safePage + 1 }, { preservePage: true })}>{tr.next}</button>
         </nav>
       )}
 
-      <details className="cz-stats">
+      <details className="tr-stats">
         <summary>{locale === "zh" ? "复盘统计" : "Post-mortem statistics"}<span>{locale === "zh" ? "仅统计当前筛选范围内的记录" : "Only entries in the current filter scope"}</span></summary>
-        <div className="cz-stats-body">
-          <label className="cz-stats-history">
+        <div className="tr-stats__body">
+          <label className="tr-stats__history">
             <input type="checkbox" checked={filters.statsHistorical} onChange={(event) => navigate({ statsHistorical: event.target.checked }, { preservePage: true })} />
             {locale === "zh" ? "统计中纳入历史记录" : "Include historical entries in statistics"}
           </label>
-          <p className="cz-stats-sample">
+          <p className="tr-note">
             {locale === "zh"
               ? `当前样本 n=${statsRecords.length}${historicalExcluded > 0 ? `，已排除 ${historicalExcluded} 条历史记录` : ""}${stats.since ? `；${tr.since.replace("{d}", stats.since)}` : ""}。`
               : `Current sample n=${statsRecords.length}${historicalExcluded > 0 ? `; ${historicalExcluded} historical entries excluded` : ""}${stats.since ? `; ${tr.since.replace("{d}", stats.since)}` : ""}.`}
           </p>
-          <div className="cz-stats-grid">
+          <div className="tr-stats__grid">
             <Stat label={tr.statTotal} value={stats.total} />
             <Stat label={tr.statOpen} value={stats.open} />
             <Stat label={tr.statExpired} value={stats.expired} />
@@ -201,21 +201,23 @@ export default function TrackRecordClient({ records, locale, initialFilters }: {
             <Stat label={tr["verdict.unresolved"]} value={verdictCount("unresolved")} />
           </div>
           {resolved >= 5 ? (
-            <div className="cz-stats-derived">
+            <div className="tr-stats__derived">
               <span>{tr.statWinRate}: <strong>{stats.winRate === null ? "—" : `${stats.winRate}%`}</strong> (n={resolved})</span>
               <span>{tr.statMedianReturn}: <strong>{stats.medianReturn === null ? "—" : `${stats.medianReturn >= 0 ? "+" : ""}${stats.medianReturn}%`}</strong> (n={stats.nReturn})</span>
               <span>{tr.statMedianDD}: <strong>{stats.nDrawdown >= 5 && stats.medianMaxDrawdown !== null ? `${stats.medianMaxDrawdown}%` : "—"}</strong> (n={stats.nDrawdown}{stats.nDrawdown < 5 ? (locale === "zh" ? "，样本不足" : ", small sample") : ""})</span>
             </div>
           ) : (
-            <p className="cz-stats-small">{resolved === 0 ? (locale === "zh" ? "暂无已判定样本" : "No decided outcomes") : `${tr.smallSample} (n=${resolved})`}</p>
+            <p className="tr-note">{resolved === 0 ? (locale === "zh" ? "暂无已判定样本" : "No decided outcomes") : `${tr.smallSample} (n=${resolved})`}</p>
           )}
           {Object.keys(mistakeCounts).length > 0 && (
-            <div className="cz-mistakes">
+            <div className="tr-mistakes">
               <h3>{locale === "zh" ? "误判类型" : "Mistake types"}</h3>
-              {Object.entries(mistakeCounts).map(([type, count]) => <span key={type}>{mistakeLabel(type, locale)} · {count}</span>)}
+              <div className="tr-mistakes__list">
+                {Object.entries(mistakeCounts).map(([type, count]) => <span className="tr-badge" key={type}>{mistakeLabel(type, locale)} · {count}</span>)}
+              </div>
             </div>
           )}
-          <p className="cz-stats-note">{locale === "zh"
+          <p className="tr-note">{locale === "zh"
             ? "价格变化、方向判断与个人实际盈亏分列；未决记录不进入命中率分母。涨跌幅 = 复盘价 ÷ 判断时价 − 1；回撤 = 判断至复盘区间日线收盘序列的峰谷最大跌幅（峰值从判断时价起算），K 线不可用的记录不计入回撤样本。"
             : "Price change, directional correctness and personal P&L are separate; unresolved outcomes are excluded from the hit-rate denominator. Return = close price ÷ price at call − 1; drawdown = largest peak-to-trough drop on the daily closes between call and review (peak starts at the price at call); entries without usable candles are excluded from the drawdown sample."}</p>
         </div>
@@ -241,22 +243,22 @@ function FilterControls({ filters, onChange, chains, narratives, tr, locale, idP
   idPrefix: string;
 }) {
   return (
-    <div className="cz-filter-controls">
+    <div className="tr-filters">
       <MultiFilter id={`${idPrefix}-chain`} label={tr.filterChain} values={filters.chain} options={chains.map((value) => [value, value])} onChange={(chain) => onChange({ chain })} />
       <MultiFilter id={`${idPrefix}-stance`} label={locale === "zh" ? "立场" : "Stance"} values={filters.stance} options={STANCES.map((value) => [value, stanceLabel(value, tr)])} onChange={(stance) => onChange({ stance })} />
       <MultiFilter id={`${idPrefix}-narrative`} label={tr.filterNarrative} values={filters.narrative} options={narratives.map((value) => [value, ntLabel(value, tr)])} onChange={(narrative) => onChange({ narrative })} />
       <MultiFilter id={`${idPrefix}-verdict`} label={tr.filterVerdict} values={filters.verdict} options={VERDICTS.map((value) => [value, verdictLabel(value, tr)])} onChange={(verdict) => onChange({ verdict })} />
-      <label className="cz-select-filter">
+      <label className="tr-select">
         <span>{locale === "zh" ? "补录" : "History"}</span>
-        <select value={filters.history} onChange={(event) => onChange({ history: event.target.value as DashboardFilters["history"] })}>
+        <select className="ui-select" value={filters.history} onChange={(event) => onChange({ history: event.target.value as DashboardFilters["history"] })}>
           <option value="all">{tr.all}</option>
           <option value="exclude">{locale === "zh" ? "隐藏历史记录" : "Hide historical entries"}</option>
           <option value="only">{locale === "zh" ? "只看历史记录" : "Historical only"}</option>
         </select>
       </label>
-      <label className="cz-select-filter">
+      <label className="tr-select">
         <span>{locale === "zh" ? "排序" : "Sort"}</span>
-        <select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value as DashboardFilters["sort"] })}>
+        <select className="ui-select" value={filters.sort} onChange={(event) => onChange({ sort: event.target.value as DashboardFilters["sort"] })}>
           <option value="activity">{locale === "zh" ? "按最近更新" : "Latest update"}</option>
           <option value="called">{locale === "zh" ? "按首次记录" : "First recorded"}</option>
         </select>
@@ -273,7 +275,7 @@ function MultiFilter({ id, label, values, options, onChange }: {
   onChange: (values: string[]) => void;
 }) {
   return (
-    <details className="cz-multi-filter">
+    <details className="tr-filter">
       <summary>{label}{values.length > 0 && <span>{values.length}</span>}</summary>
       <fieldset>
         <legend className="sr-only">{label}</legend>
@@ -316,16 +318,16 @@ function MobileFilters({ records, initial, chains, narratives, tr, locale, onClo
 
   return (
     <>
-      <button type="button" className="cz-filter-backdrop" aria-label={locale === "zh" ? "取消筛选" : "Cancel filters"} onClick={onClose} />
-      <section className="cz-mobile-filter-panel" role="dialog" aria-modal="true" aria-labelledby="mobile-filter-title">
+      <button type="button" className="tr-drawer-backdrop" aria-label={locale === "zh" ? "取消筛选" : "Cancel filters"} onClick={onClose} />
+      <section className="tr-drawer" role="dialog" aria-modal="true" aria-labelledby="mobile-filter-title">
         <header>
           <h2 id="mobile-filter-title">{locale === "zh" ? "筛选与排序" : "Filters & sort"}</h2>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label={locale === "zh" ? "关闭" : "Close"}>×</button>
+          <button ref={closeRef} type="button" className="tr-drawer__close" onClick={onClose} aria-label={locale === "zh" ? "关闭" : "Close"}>×</button>
         </header>
-        <div className="cz-mobile-filter-scroll">
-          <label className="cz-select-filter">
+        <div className="tr-drawer__scroll">
+          <label className="tr-select">
             <span>{tr.filterStatus}</span>
-            <select value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as DashboardFilters["status"], verdict: event.target.value === "closed" ? draft.verdict : [] })}>
+            <select className="ui-select" value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as DashboardFilters["status"], verdict: event.target.value === "closed" ? draft.verdict : [] })}>
               <option value="all">{tr.all}</option>
               <option value="open">{tr["status.open"]}</option>
               <option value="expired">{tr["status.expired"]}</option>
@@ -335,8 +337,8 @@ function MobileFilters({ records, initial, chains, narratives, tr, locale, onClo
           <FilterControls filters={draft} onChange={(patch) => setDraft({ ...draft, ...patch })} chains={chains} narratives={narratives} tr={tr} locale={locale} idPrefix="mobile" />
         </div>
         <footer>
-          <button type="button" onClick={() => setDraft(DEFAULT_DASHBOARD_FILTERS)}>{tr.clear}</button>
-          <button type="button" className="primary" onClick={() => onApply(draft)}>{locale === "zh" ? `查看 ${count} 条` : `View ${count} entries`}</button>
+          <button type="button" className="ui-btn" onClick={() => setDraft(DEFAULT_DASHBOARD_FILTERS)}>{tr.clear}</button>
+          <button type="button" className="ui-btn ui-btn--primary" onClick={() => onApply(draft)}>{locale === "zh" ? `查看 ${count} 条` : `View ${count} entries`}</button>
         </footer>
       </section>
     </>
@@ -344,5 +346,5 @@ function MobileFilters({ records, initial, chains, narratives, tr, locale, onClo
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
-  return <div><span>{label}</span><strong className="cz-mono">{value}</strong></div>;
+  return <div className="tr-stat"><span>{label}</span><strong>{value}</strong></div>;
 }

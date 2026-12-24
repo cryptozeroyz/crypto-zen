@@ -102,52 +102,49 @@ export default function ResearchEventRow({
   };
 
   return (
-    <article id={`call-${call.id}`} className={`cz-event${expanded ? " expanded" : ""}`} data-call-id={call.id}>
-      <div className="cz-event-main">
+    <article id={`call-${call.id}`} className="tr-event" data-call-id={call.id}>
+      <div className="tr-event__main">
         <CoinAvatar imageUrl={price?.imageUrl} symbol={call.symbol} hue={avatarHue(call.contractAddress)} size={48} />
-        <div className="cz-event-content">
-          <div className="cz-event-heading">
-            <div className="cz-event-title-wrap">
-              <Link href={detailHref} className="cz-event-title" onClick={() => onNavigate?.(call.id)}>
-                <strong className="cz-event-symbol">{call.symbol}</strong>
-                <span className={`cz-event-label${eventTone}`}>{eventLabel}</span>
-              </Link>
-            </div>
-            <time className="cz-event-time cz-mono" dateTime={event.at} title={fmtCalledAt(event.at)}>{shortTime}</time>
+        <div className="tr-event__body">
+          <div className="tr-event__head">
+            <Link href={detailHref} className="tr-event__title" onClick={() => onNavigate?.(call.id)}>
+              <strong className="tr-event__symbol">{call.symbol}</strong>
+              <span className={`tr-event__label${eventTone}`}>{eventLabel}</span>
+            </Link>
+            <time className="tr-event__time" dateTime={event.at} title={fmtCalledAt(event.at)}>{shortTime}</time>
           </div>
 
-          <p className={`cz-event-summary${summary ? "" : " missing"}`}>
+          <p className={`tr-event__summary${summary ? "" : " missing"}`}>
             {summary || (locale === "zh" ? "本次调整未附说明；展开「查看依据」可读到最初的判断。" : "No reason was given for this change. Open “View evidence” to read the original thesis.")}
           </p>
 
-          <div className="cz-event-meta">
-            <span className="cz-event-chain cz-mono">{call.chain}</span>
-            <span className="cz-event-meta-dot" aria-hidden="true">·</span>
+          <div className="tr-event__meta">
+            <span className="tr-event__chain">{call.chain}</span>
             <DisclosureBadges record={record} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
             {statusOf(record) === "expired" && (
-              <span className="cz-badge">{tr["status.expired"]}</span>
+              <span className="tr-badge tr-badge--warn">{tr["status.expired"]}</span>
             )}
             {performance !== null && (
-              <span className={`cz-event-performance cz-mono${performance >= 0 ? " positive" : " negative"}`}>
+              <span className={`tr-event__perf${performance >= 0 ? " positive" : " negative"}`}>
                 {tr.performance} {performance >= 0 ? "+" : ""}{performance.toFixed(1)}%
               </span>
             )}
           </div>
 
-          <div className="cz-event-actions">
-            <button type="button" className="cz-evidence-toggle" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-controls={evidenceId}>
+          <div className="tr-event__actions">
+            <button type="button" className="tr-action" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-controls={evidenceId}>
               {expanded ? (locale === "zh" ? "收起依据" : "Hide evidence") : (locale === "zh" ? "查看依据" : "View evidence")}
               <span aria-hidden="true">{expanded ? " −" : " +"}</span>
             </button>
-            <Link href={detailHref} className="cz-full-record" onClick={() => onNavigate?.(call.id)}>
+            <Link href={detailHref} className="tr-action tr-action--primary" onClick={() => onNavigate?.(call.id)}>
               {locale === "zh" ? "查看完整记录" : "View full record"} →
             </Link>
           </div>
         </div>
       </div>
 
-      <div id={evidenceId} className="cz-event-evidence" hidden={!expanded}>
-        <div className="cz-evidence-grid">
+      <div id={evidenceId} className="tr-event__evidence" hidden={!expanded}>
+        <div className="tr-evidence-grid">
           <section>
             <h3>{locale === "zh" ? "原始依据" : "Original thesis"}</h3>
             <p>{callThesis(call, locale)}</p>
@@ -155,17 +152,17 @@ export default function ResearchEventRow({
           <section>
             <h3>{tr.invalidation}</h3>
             <p>{callInvalidation(call, locale)}</p>
-            {editorNote && <p className="ed-editor-note">{editorNote}</p>}
+            {editorNote && <p className="tr-editor-note">{editorNote}</p>}
           </section>
         </div>
 
         {record.updates.length > 0 && (
-          <section className="cz-evidence-updates">
+          <section className="tr-updates">
             <h3>{locale === "zh" ? "后续记录" : "Later updates"}</h3>
             <ol>
               {[...record.updates].sort((a, b) => b.at.localeCompare(a.at)).map((update, index) => (
                 <li key={`${update.at}-${index}`}>
-                  <time className="cz-mono" dateTime={update.at}>{fmtCalledAt(update.at)}</time>
+                  <time className="ui-mono" dateTime={update.at}>{fmtCalledAt(update.at)}</time>
                   <p>{updateContent(update, locale)}</p>
                 </li>
               ))}
@@ -174,25 +171,25 @@ export default function ResearchEventRow({
         )}
 
         {record.outcome && (
-          <section className="cz-evidence-outcome">
+          <section className="tr-outcome">
             <h3>{locale === "zh" ? "结果与教训" : "Outcome and lesson"}</h3>
             <p>{researchEventText(record, { ...event, kind: "outcome" }, locale)}</p>
-            <span className="cz-mono">{fmtCalledAt(record.outcome.closedAt)} · {record.outcome.returnAtClose >= 0 ? "+" : ""}{record.outcome.returnAtClose}%</span>
+            <span className="ui-mono">{fmtCalledAt(record.outcome.closedAt)} · {record.outcome.returnAtClose >= 0 ? "+" : ""}{record.outcome.returnAtClose}%</span>
           </section>
         )}
 
-        <div className="cz-contract-block">
+        <div className="tr-contract">
           <div>
-            <span>{locale === "zh" ? "合约地址" : "Contract address"}</span>
+            <span className="tr-contract__label">{locale === "zh" ? "合约地址" : "Contract address"}</span>
             <code ref={addressRef}>{call.contractAddress}</code>
           </div>
-          <div className="cz-contract-actions">
-            <button type="button" onClick={() => void copyAddress()}>{locale === "zh" ? "复制合约地址" : "Copy contract"}</button>
+          <div className="tr-contract__actions">
+            <button type="button" className="tr-action" onClick={() => void copyAddress()}>{locale === "zh" ? "复制合约地址" : "Copy contract"}</button>
             <ShareCallButton id={call.id} symbol={call.symbol} locale={locale} labels={tr.share} compact />
-            {call.proofUrl && <a href={call.proofUrl} target="_blank" rel="noopener noreferrer">{locale === "zh" ? "原始来源" : "Original source"} ↗</a>}
+            {call.proofUrl && <a className="tr-action" href={call.proofUrl} target="_blank" rel="noopener noreferrer">{locale === "zh" ? "原始来源" : "Original source"} ↗</a>}
           </div>
         </div>
-        <p className="cz-copy-status" aria-live="polite">
+        <p className="tr-copy-status" aria-live="polite">
           {copyState === "copied"
             ? locale === "zh" ? `已复制 ${call.chain} 地址 · …${call.contractAddress.slice(-4)}` : `Copied ${call.chain} address · …${call.contractAddress.slice(-4)}`
             : copyState === "manual"

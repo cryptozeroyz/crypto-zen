@@ -4,7 +4,7 @@
  * 为什么需要：CoinGecko 与 DexScreener 的域名在国内访问不稳定，
  * 访客浏览器直连会失败。改成走本站代理：浏览器 → cryptozen.fun（首尔服务器）→ 上游。
  *
- * 一个路由三种用途（为控制 Vercel Hobby 12 函数上限，不拆路由）：
+ * 一个路由多种用途（行情 / 代币 / 新闻等共用一个入口，统一缓存与限流）：
  *   GET /api/market?type=ticker        → CoinGecko 行情（BTC/ETH/SOL），缓存 60s
  *   GET /api/market?type=token&ca=…    → DexScreener 代币数据，缓存 120s
  *   GET /api/market?type=img&url=…     → 任意代币图片代理（含 IPFS/CDN），缓存 7 天

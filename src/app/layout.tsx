@@ -6,6 +6,8 @@ import "./tokens.css";
 import "./ui.css";
 import "./site.css";
 import "./reading.css";
+import "./track.css";
+import "./radar.css";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -63,6 +65,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           src="https://stats.cryptozen.fun/script.js"
           data-website-id="a42f1344-2402-45cf-9fa6-fdf06070b1c9"
           data-domains="cryptozen.fun"
+        />
+        <script
+          defer
+          src="https://datafa.st/js/script.js"
+          data-website-id="dfid_SY9zkpmzRc2xmrV4FGCm9"
+          data-domain="cryptozen.fun"
         />
         {children}
       </body>

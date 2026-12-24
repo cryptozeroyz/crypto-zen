@@ -27,16 +27,16 @@ export default function RadarFooter({
           : ` · ${Math.round(ageSec / 3600)} ${r.updatedHourAgo}`;
   }
   return (
-    <div className="mt-12 border-t border-line pt-5 text-[11px] leading-relaxed text-muted">
+    <div className="rd-footer">
       <p>
         {r.attribution}
         {updated}
         {" · "}
-        <Link href={`/${locale}/radar/methodology`} className="underline decoration-dotted underline-offset-2 hover:text-heading">
+        <Link href={`/${locale}/radar/methodology`}>
           {r.methodology.title}
         </Link>
       </p>
-      <p className="mt-1.5">{r.nfa}</p>
+      <p>{r.nfa}</p>
     </div>
   );
 }

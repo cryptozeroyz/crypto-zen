@@ -1,6 +1,6 @@
 # CLAUDE.md — Crypto Zen 个人网站
 
-个人主页 + 写作空间 + Track Record 投研看板。Next.js 14 (App Router) + TypeScript + Tailwind，文章存本地 Markdown，部署 GitHub → VPS（GitHub Actions 自动部署）+ Vercel（备用，函数已满 12/12，新 API 必须并入既有路由）。
+个人主页 + 写作空间 + Track Record 投研看板。Next.js 14 (App Router) + TypeScript + Tailwind，文章存本地 Markdown，部署 GitHub → VPS（GitHub Actions 自动部署，push main 即上线）。Vercel 已弃用：不再为函数数量等平台约束做设计。
 
 ## 常用命令
 

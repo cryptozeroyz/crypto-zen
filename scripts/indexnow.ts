@@ -31,7 +31,7 @@ const STATE_FILE = path.resolve(__dirname, "..", ".indexnow-state.json");
 const ROOT = path.resolve(__dirname, "..");
 const LOCALES = ["zh", "en"] as const;
 /* 不提交：/news（noindex）、/bookmarks（私人）、/admin */
-const PAGES = ["", "/dashboard", "/writing", "/topics", "/resources", "/about", "/alpha"];
+const PAGES = ["", "/dashboard", "/writing", "/topics", "/work", "/resources", "/about", "/alpha", "/radar", "/radar/methodology", "/radar/briefs"];
 
 const md5 = (s: string) => crypto.createHash("md5").update(s).digest("hex").slice(0, 12);
 const log = (msg: string) => console.log(`[${new Date().toISOString()}] ${msg}`);
@@ -78,6 +78,22 @@ function buildUrlHashes(): Map<string, string> {
       add(`https://${HOST}/${locale}/topics/${t}`, md5(slice));
     }
   }
+
+  /* 雷达数据在 VPS 的 SQLite 里：本地 / CI 没有 DB 时静默跳过。
+     叙事页按天分桶，避免每次部署都把全部叙事重新提交一遍。 */
+  try {
+    const radar = require("../src/lib/radar/queries") as typeof import("../src/lib/radar/queries");
+    const day = new Date().toISOString().slice(0, 10);
+    const slugs = radar.getNarrativeSlugs();
+    const dates = [...new Set([...radar.getBriefs("zh", 60), ...radar.getBriefs("en", 60)].map((b) => b.brief_date))];
+    for (const locale of LOCALES) {
+      for (const slug of slugs) add(`https://${HOST}/${locale}/radar/narrative/${slug}`, md5(`narrative:${slug}:${day}`));
+      for (const date of dates) add(`https://${HOST}/${locale}/radar/briefs/${date}`, md5(`brief:${date}`));
+    }
+  } catch {
+    /* 没有雷达数据库时跳过 */
+  }
+
   return map;
 }
 

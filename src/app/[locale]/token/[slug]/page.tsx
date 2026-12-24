@@ -149,97 +149,99 @@ export default async function TokenPage({
   const dexUrl = data?.url ?? `https://dexscreener.com/${call.chain}/${call.contractAddress}`;
 
   return (
-    <div className="ed-shell cz-token-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-      <Link href={`/${locale}/dashboard`} className="cz-token-back">{tr.back}</Link>
+    <div className="ui-app">
+      <div className="ui-shell">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+        <Link href={`/${locale}/dashboard`} className="tr-token__back">{tr.back}</Link>
 
-      <header className="cz-token-header">
-        <div className="cz-token-title-row">
-          {data?.imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={data.imageUrl} alt={`${call.tokenName} logo`} className="cz-token-logo" />
-          )}
-          <div>
-            <div className="cz-eyebrow">{locale === "zh" ? "代币研究档案" : "Token research file"}</div>
-            <h1>{call.tokenName}</h1>
+        <header className="page-head">
+          <div className="tr-token__title-row">
+            {data?.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={data.imageUrl} alt={`${call.tokenName} logo`} className="tr-token__logo" />
+            )}
+            <div className="tr-token__title">
+              <div className="page-head__eyebrow">{locale === "zh" ? "代币研究档案" : "Token research file"}</div>
+              <h1>{call.tokenName}</h1>
+            </div>
+            <ShareCallButton id={call.id} symbol={call.symbol} locale={locale} labels={tr.share} />
           </div>
-          <ShareCallButton id={call.id} symbol={call.symbol} locale={locale} labels={tr.share} />
-        </div>
-        <div className="cz-token-identity">
-          <span className="cz-mono">{call.symbol}</span>
-          <span className="cz-badge">{call.chain}</span>
-          {latest.outcome
-            ? <span className={`${VERDICT_BADGE[latest.outcome.verdict]} rounded-full border px-2 py-px text-[11px] font-bold`}>{verdictLabel(latest.outcome.verdict, tr)}</span>
-            : <span className={`${STANCE_BADGE[call.stance]} rounded-full border px-2 py-px text-[11px] font-semibold`}>{stanceLabel(call.stance, tr)}</span>}
-          <Link href={`/${locale}/topics/${call.narrativeType}`} className="cz-badge">{ntLabel(call.narrativeType, tr)}</Link>
-        </div>
-        <div className="cz-token-contract">
-          <code>{call.contractAddress}</code>
-          <CopyCaButton address={call.contractAddress} locale={locale} />
-        </div>
-        <div className="cz-token-header-meta">
-          <DisclosureBadges record={latest} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
-          <span>{firstRecorded === lastActivity
-            ? `${locale === "zh" ? "首次记录于" : "First recorded at"} ${fmtCalledAt(firstRecorded)}`
-            : `${locale === "zh" ? "首次记录" : "First recorded"}: ${fmtCalledAt(firstRecorded)} · ${locale === "zh" ? "最近更新" : "Latest update"}: ${fmtCalledAt(lastActivity)}`}</span>
-          {records.length > 1 && (
-            <span>{locale === "zh" ? `快照取最早一条判断（共 ${records.length} 条）` : `Snapshot from the earliest of ${records.length} calls`}</span>
-          )}
-        </div>
-      </header>
-
-      {groups.length > 1 && (
-        <nav className="cz-contract-candidates" aria-label={locale === "zh" ? "同名合约候选" : "Matching contracts"}>
-          <span>{locale === "zh" ? "同名对象，请核对链和合约：" : "Same symbol; verify chain and contract:"}</span>
-          {groups.map((group) => {
-            const candidate = group.records[0].call;
-            const query = new URLSearchParams({ chain: candidate.chain, address: candidate.contractAddress });
-            return <Link key={group.key} className={group.key === selected.key ? "active" : ""} href={`/${locale}/token/${params.slug}?${query}`}>{candidate.chain} · …{candidate.contractAddress.slice(-6)}</Link>;
-          })}
-        </nav>
-      )}
-
-      <section className="cz-token-market" aria-label={locale === "zh" ? "行情快照" : "Market snapshot"}>
-        <div><span>{locale === "zh" ? "最新价" : "Latest price"}</span><strong className="cz-mono">{currentPrice !== undefined ? formatPrice(currentPrice) : "—"}</strong></div>
-        <div><span>{tr.atCall}</span><strong className="cz-mono">{formatPrice(snapshot.priceAtCall)}</strong></div>
-        <div><span>{locale === "zh" ? "记录时市值" : "Market cap at first entry"}</span><strong className="cz-mono">{formatMcap(snapshot.mcapAtCall)}</strong></div>
-        <div><span>{tr.performance}</span><strong className={`cz-mono${performance !== null ? performance >= 0 ? " positive" : " negative" : ""}`}>{performance === null ? "—" : `${performance >= 0 ? "+" : ""}${performance.toFixed(1)}%`}</strong></div>
-      </section>
-
-      {data?.pairAddress && data.chainId ? (
-        <div className="cz-token-chart">
-          <CallKline chain={data.chainId} pair={data.pairAddress} marks={marks} endAt={latest.outcome ? Math.floor(Date.parse(`${latest.outcome.closedAt}+08:00`) / 1000) : undefined} locale={locale} />
-        </div>
-      ) : (
-        <p className="cz-chart-unavailable">{locale === "zh" ? "行情暂不可用，仍可查看原始判断。" : "Market data is unavailable; the original thesis remains readable."}</p>
-      )}
-
-      <div className="cz-token-layout">
-        <section className="cz-token-records">
-          <div className="cz-section-head">
-            <h2>{locale === "zh" ? "研究时间线" : "Research timeline"}</h2>
-            <span className="cz-mono">{records.length} {locale === "zh" ? "条初始记录" : records.length === 1 ? "entry" : "entries"}</span>
+          <div className="tr-token__identity">
+            <span className="ui-mono">{call.symbol}</span>
+            <span className="tr-badge">{call.chain}</span>
+            {latest.outcome
+              ? <span className={VERDICT_BADGE[latest.outcome.verdict]}>{verdictLabel(latest.outcome.verdict, tr)}</span>
+              : <span className={STANCE_BADGE[call.stance]}>{stanceLabel(call.stance, tr)}</span>}
+            <Link href={`/${locale}/topics/${call.narrativeType}`} className="tr-badge">{ntLabel(call.narrativeType, tr)}</Link>
           </div>
-          {records.map((record, index) => <ResearchEventRow key={record.call.id} record={record} locale={locale} defaultExpanded={index === 0} />)}
+          <div className="tr-token__contract">
+            <code>{call.contractAddress}</code>
+            <CopyCaButton address={call.contractAddress} locale={locale} />
+          </div>
+          <div className="tr-token__meta">
+            <DisclosureBadges record={latest} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
+            <span>{firstRecorded === lastActivity
+              ? `${locale === "zh" ? "首次记录于" : "First recorded at"} ${fmtCalledAt(firstRecorded)}`
+              : `${locale === "zh" ? "首次记录" : "First recorded"}: ${fmtCalledAt(firstRecorded)} · ${locale === "zh" ? "最近更新" : "Latest update"}: ${fmtCalledAt(lastActivity)}`}</span>
+            {records.length > 1 && (
+              <span>{locale === "zh" ? `快照取最早一条判断（共 ${records.length} 条）` : `Snapshot from the earliest of ${records.length} calls`}</span>
+            )}
+          </div>
+        </header>
+
+        {groups.length > 1 && (
+          <nav className="tr-candidates" aria-label={locale === "zh" ? "同名合约候选" : "Matching contracts"}>
+            <span>{locale === "zh" ? "同名对象，请核对链和合约：" : "Same symbol; verify chain and contract:"}</span>
+            {groups.map((group) => {
+              const candidate = group.records[0].call;
+              const query = new URLSearchParams({ chain: candidate.chain, address: candidate.contractAddress });
+              return <Link key={group.key} className="tr-action" aria-current={group.key === selected.key ? "true" : undefined} href={`/${locale}/token/${params.slug}?${query}`}>{candidate.chain} · …{candidate.contractAddress.slice(-6)}</Link>;
+            })}
+          </nav>
+        )}
+
+        <section className="tr-market" aria-label={locale === "zh" ? "行情快照" : "Market snapshot"}>
+          <div><span>{locale === "zh" ? "最新价" : "Latest price"}</span><strong>{currentPrice !== undefined ? formatPrice(currentPrice) : "—"}</strong></div>
+          <div><span>{tr.atCall}</span><strong>{formatPrice(snapshot.priceAtCall)}</strong></div>
+          <div><span>{locale === "zh" ? "记录时市值" : "Market cap at first entry"}</span><strong>{formatMcap(snapshot.mcapAtCall)}</strong></div>
+          <div><span>{tr.performance}</span><strong className={performance !== null ? performance >= 0 ? "positive" : "negative" : ""}>{performance === null ? "—" : `${performance >= 0 ? "+" : ""}${performance.toFixed(1)}%`}</strong></div>
         </section>
 
-        <aside className="cz-token-aside">
-          <section className="cz-panel">
-            <h2>{tr.disclosure}</h2>
-            <DisclosureBadges record={latest} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
-            <p>{locale === "zh" ? "以下为记录当时的持仓与利益关系，当前情况可能已变化。" : "Position and interests as recorded at the time; the current situation may have changed."}</p>
-            {call.disclosure.entryPrice && <p>{tr.entryPrice}: <strong className="cz-mono">{formatPrice(call.disclosure.entryPrice)}</strong></p>}
+        {data?.pairAddress && data.chainId ? (
+          <div className="tr-chart">
+            <CallKline chain={data.chainId} pair={data.pairAddress} marks={marks} endAt={latest.outcome ? Math.floor(Date.parse(`${latest.outcome.closedAt}+08:00`) / 1000) : undefined} locale={locale} />
+          </div>
+        ) : (
+          <p className="tr-note">{locale === "zh" ? "行情暂不可用，仍可查看原始判断。" : "Market data is unavailable; the original thesis remains readable."}</p>
+        )}
+
+        <div className="tr-token__layout">
+          <section>
+            <div className="tr-section-head">
+              <h2>{locale === "zh" ? "研究时间线" : "Research timeline"}</h2>
+              <span className="ui-mono">{records.length} {locale === "zh" ? "条初始记录" : records.length === 1 ? "entry" : "entries"}</span>
+            </div>
+            {records.map((record, index) => <ResearchEventRow key={record.call.id} record={record} locale={locale} defaultExpanded={index === 0} />)}
           </section>
-          {relatedPosts.length > 0 && (
-            <section className="cz-panel">
-              <h2>{tr.related}</h2>
-              <ul>{relatedPosts.map((post) => <li key={post.slug}><Link href={`/${locale}/writing/${post.slug}`}>{post.title}</Link></li>)}</ul>
+
+          <aside>
+            <section className="tr-panel">
+              <h2>{tr.disclosure}</h2>
+              <DisclosureBadges record={latest} labels={disclosureLabelsOf(tr)} historicalLabel={tr.historical} />
+              <p>{locale === "zh" ? "以下为记录当时的持仓与利益关系，当前情况可能已变化。" : "Position and interests as recorded at the time; the current situation may have changed."}</p>
+              {call.disclosure.entryPrice && <p>{tr.entryPrice}: <strong className="ui-mono">{formatPrice(call.disclosure.entryPrice)}</strong></p>}
             </section>
-          )}
-          <a href={dexUrl} target="_blank" rel="noopener noreferrer" className="cz-dex-link">DexScreener ↗</a>
-        </aside>
+            {relatedPosts.length > 0 && (
+              <section className="tr-panel">
+                <h2>{tr.related}</h2>
+                <ul>{relatedPosts.map((post) => <li key={post.slug}><Link href={`/${locale}/writing/${post.slug}`}>{post.title}</Link></li>)}</ul>
+              </section>
+            )}
+            <a href={dexUrl} target="_blank" rel="noopener noreferrer" className="tr-action">DexScreener ↗</a>
+          </aside>
+        </div>
+        <p className="tr-disclaimer">{tr.disclaimer}</p>
       </div>
-      <p className="cz-token-disclaimer">{tr.disclaimer}</p>
     </div>
   );
 }

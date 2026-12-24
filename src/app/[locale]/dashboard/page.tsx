@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import TrackRecordClient from "@/components/dashboard/TrackRecordClient";
-import { PageIntro } from "@/components/editorial/EditorialPrimitives";
 import { getTr } from "@/components/dashboard/tr";
 import { readCallRecordsCached } from "@/lib/calls-store";
 import { parseDashboardFilters } from "@/lib/dashboard-filters";
+import { safeTokenSlug } from "@/lib/coin-format";
 import { getDictionary, isLocale, locales, type Locale } from "@/lib/i18n";
+import { siteConfig } from "@/lib/siteConfig";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -45,10 +46,38 @@ export default async function DashboardPage({
   }
   const initialFilters = parseDashboardFilters(query);
 
+  /* 结构化数据：让检索系统知道这是一份可引用的研究记录清单 */
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: tr.title,
+    description: tr.subtitle,
+    url: `${siteConfig.url}/${locale}/dashboard`,
+    inLanguage: locale === "en" ? "en" : "zh-CN",
+    isPartOf: { "@type": "WebSite", name: "CryptoZen", url: siteConfig.url },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: records.length,
+      itemListElement: records.slice(0, 20).map((record, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: `${record.call.tokenName} (${record.call.symbol})`,
+        url: `${siteConfig.url}/${locale}/token/${safeTokenSlug(record.call.symbol)}#call-${record.call.id}`,
+      })),
+    },
+  };
+
   return (
-    <div className="ed-shell">
-      <PageIntro eyebrow="RESEARCH JOURNAL" title={tr.title} lead={tr.subtitle} />
-      <TrackRecordClient records={records} locale={locale} initialFilters={initialFilters} />
+    <div className="ui-app">
+      <div className="ui-shell">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <header className="page-head">
+          <div className="page-head__eyebrow">RESEARCH JOURNAL</div>
+          <h1>{tr.title}</h1>
+          <p>{tr.subtitle}</p>
+        </header>
+        <TrackRecordClient records={records} locale={locale} initialFilters={initialFilters} />
+      </div>
     </div>
   );
 }

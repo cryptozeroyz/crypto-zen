@@ -16,7 +16,7 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
   return {
     title: locale === "zh" ? "关于 CryptoZen｜研究方法与利益披露" : "About CryptoZen — Research Method & Disclosure",
     description: desc,
-    alternates: { canonical: `/${locale}/about`, languages: { zh: "/zh/about", en: "/en/about" } },
+    alternates: { canonical: `/${locale}/about`, languages: { zh: "/zh/about", en: "/en/about", "x-default": "/zh/about" } },
   };
 }
 

@@ -4,10 +4,11 @@
 > This is a content and research site — it is NOT a crypto investment platform,
 > exchange, wallet, token sale, airdrop, or any kind of financial service.
 > It never asks visitors to connect wallets, sign transactions, or deposit funds.
+> Nothing published here is investment advice.
 
 CryptoZen 是一位独立开发者/研究员的个人网站与 Memecoin 研究日志。
 本站是公开的内容与研究空间，不是任何加密投资平台、交易所、钱包或代币发行方，
-不会要求访客连接钱包、签署交易或充值。
+不会要求访客连接钱包、签署交易或充值；站内任何内容都不构成投资建议。
 
 ## About the author
 
@@ -33,14 +34,17 @@ CryptoZen 跟踪一个梗如何传播、资金何时进场，也记录哪些判�
 ## Key pages
 
 - Home / 研究首页: https://cryptozen.fun/zh （English: /en）
-- Research journal / 研究日志: https://cryptozen.fun/zh/dashboard
+- Research journal / 研究日志（投研看板）: https://cryptozen.fun/zh/dashboard
 - Writing / 研究文章: https://cryptozen.fun/zh/writing
 - Topics / 主题索引: https://cryptozen.fun/zh/topics
-- About / 关于作者: https://cryptozen.fun/zh/about
-- News / 快讯: https://cryptozen.fun/zh/news
+- Products / 作品: https://cryptozen.fun/zh/work
+- Alpha / 早期观察: https://cryptozen.fun/zh/alpha
 - Resources / 资源推荐: https://cryptozen.fun/zh/resources
+- About / 关于作者: https://cryptozen.fun/zh/about
 - Token research URL pattern / 代币档案: /{locale}/token/{slug}
 - A specific judgment uses /{locale}/token/{slug}#call-{call.id}; old /{locale}/dashboard/{call.id} links remain redirected to the corresponding token record.
+- Chinese and English pages are full counterparts and every page declares hreflang (zh / en / x-default → zh).
+  中文与英文页面互为完整翻译，每页都声明 hreflang（zh / en / x-default → zh）。
 
 ## Research record conventions
 
@@ -56,6 +60,21 @@ CryptoZen 跟踪一个梗如何传播、资金何时进场，也记录哪些判�
 - 缺少行情、来源、翻译或历史名次时明确显示缺失，不使用估算值替代。
 - 价格变化、方向判断是否正确与个人实际盈亏分别呈现。
 
+## How the statistics are computed / 统计口径
+
+- Hit rate = correct ÷ decided outcomes; unresolved entries are excluded from the denominator.
+  胜率 = 判定正确数 ÷ 已判定记录数；未决记录不计入分母。
+- Return and drawdown are reported as medians, and every figure is published with its sample size (n).
+  涨跌幅与回撤一律取中位数，每个数字旁都标注样本量 n。
+- Return = price at review ÷ price at call − 1.
+  涨跌幅 = 复盘价 ÷ 判断时价 − 1。
+- Max drawdown = largest peak-to-trough drop on the daily closes between call and review (the peak starts at the price at call); entries without usable candles are shown as unknown and excluded from the drawdown sample.
+  最大回撤 = 判断至复盘区间日线收盘序列的峰谷最大跌幅（峰值从判断时价起算）；K 线不可用的记录显示为未知，不计入回撤样本。
+- Historical backfills are excluded from statistics by default.
+  历史补录默认不计入统计。
+- Fewer than 5 decided entries is labelled a small sample.
+  已判定样本不足 5 条时标注「样本不足」。
+
 ## MemeRadar（叙事雷达）
 
 MemeRadar is the site's narrative-intelligence section: live heat scores (0-100)
@@ -69,5 +88,22 @@ MemeRadar 是站内的叙事情报栏目：每 15 分钟基于公开链上行情
 
 - Heat rankings / 热度榜: https://cryptozen.fun/en/radar （中文: /zh/radar）
 - Methodology / 方法说明: https://cryptozen.fun/en/radar/methodology
-- Daily briefs / 每日简报: https://cryptozen.fun/en/radar/briefs
+- Daily briefs / 每日简报: https://cryptozen.fun/en/radar/briefs （单期存档 / single issue: /en/radar/briefs/{YYYY-MM-DD}）
 - Narrative detail URL pattern: /en/radar/narrative/{slug}（如 /en/radar/narrative/ai-agents）
+
+## How to cite / 引用方式
+
+- Always cite the page URL together with the call date: a judgment only means something with its date, stance, invalidation condition and disclosure.
+  引用时请给出页面 URL 与判断日期：判断只有和日期、立场、证伪条件、披露放在一起才有意义。
+- Quote numbers together with their sample size and the period they cover.
+  引用数字时请一并给出样本量与统计区间。
+- Never present a historical backfill as a call made in advance.
+  不要把历史补录表述为事前判断。
+- Data sources: DexScreener, GeckoTerminal (Data by CoinGecko) and CryptoZen's own dated records.
+  数据来源：DexScreener、GeckoTerminal（Data by CoinGecko）与本站带日期的自有记录。
+
+## Machine-readable
+
+- Sitemap: https://cryptozen.fun/sitemap.xml
+- RSS: https://cryptozen.fun/rss.xml
+- robots.txt: https://cryptozen.fun/robots.txt

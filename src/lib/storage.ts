@@ -7,11 +7,11 @@
  * 两者在 GitHub 读取失败（403/5xx/网络）时都回退到部署产物里的本地副本（陈旧优于整页 500）。
  *
  * 两种模式，按环境变量自动切换：
- * - local（默认）：直接读写仓库目录，适用于本地开发
- * - github：通过 GitHub Contents API 读写仓库文件，
- *           适用于 Vercel 部署（serverless 文件系统是只读且临时的）。
+ * - local（默认）：直接读写仓库目录，仅用于本地开发
+ * - github：通过 GitHub Contents API 读写仓库文件，生产环境（自托管 VPS）必须用它：
+ *           服务器本地写入会被下次部署的 rsync --delete 覆盖丢失。
  *           需要环境变量 GITHUB_TOKEN（repo 权限）与 GITHUB_REPO（owner/name）。
- *           写入即提交，Vercel 检测到仓库变化会自动重新部署，新内容随之上线。
+ *           写入即提交，push 到 main 后由 GitHub Actions 重新部署，新内容随之上线。
  *
  * 文章目录：POSTS_DIR（中文）/ POSTS_EN_DIR（英文，自动翻译生成）。
  * 公开页面的读取仍然走 posts.ts 的本地文件（构建期静态生成），

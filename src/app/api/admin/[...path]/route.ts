@@ -1,8 +1,7 @@
 /**
  * /api/admin/[...path] —— 后台 API 的统一入口（单函数）
  *
- * Vercel Hobby 限制每个部署 12 个 Serverless Function，
- * 原 7 个独立 admin 路由合并为这一个 catch-all 函数。
+ * 原 7 个独立 admin 路由合并为这一个 catch-all 入口。
  * 对外路径保持不变：
  *   POST /api/admin/login
  *   POST /api/admin/logout

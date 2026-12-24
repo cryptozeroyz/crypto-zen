@@ -2,8 +2,7 @@
  * loginRateLimit.ts —— 登录失败限流（进程内内存实现）
  *
  * 策略：同一 IP 10 分钟内失败 5 次 → 锁定 10 分钟；成功后清零。
- * 注意：内存级限流对多实例部署（Vercel 多函数实例）不是全局的，
- * 但作为免费/轻量方案已能挡住绝大多数在线爆破；VPS 单实例则是完整的。
+ * 注意：内存级限流对多实例部署不是全局的；当前 VPS 单实例部署下是完整的。
  * 定期清理过期条目，避免 Map 无限增长。
  */
 
@@ -26,7 +25,7 @@ setInterval(() => {
   }
 }, 10 * 60 * 1000).unref?.();
 
-/** 从请求头取客户端 IP（经 Caddy/Vercel 的 X-Forwarded-For） */
+/** 从请求头取客户端 IP（经 Caddy 反代的 X-Forwarded-For） */
 export function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim().slice(0, 45);

@@ -5,7 +5,7 @@
  *
  * 数据：/api/market?type=eqn（服务端走 MCP 协议代理 api.eqn.news，
  * 15 个频道 + 关键词/币种搜索，响应缓存 60s），页面静态化、客户端轮询 120s。
- * 这样不新增 Vercel 函数（Hobby 12 上限），国内访客也只连本站域名。
+ * 国内访客只连本站域名，不直连第三方。
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
