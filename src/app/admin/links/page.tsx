@@ -1,46 +1,20 @@
-/**
- * admin/links —— 链接收藏管理
- */
-
 import type { Metadata } from "next";
 import Container from "@/components/Container";
-import LinksManager from "@/components/admin/LinksManager";
+import ResourceManager from "@/components/admin/ResourceManager";
 import { requireAdmin } from "@/lib/adminGuard";
-import { readTextFile, LINKS_PATH } from "@/lib/storage";
-import type { LinkItem } from "@/lib/links";
+import { getResources } from "@/lib/commerce";
 
-export const metadata: Metadata = { title: "链接收藏管理" };
-
+export const metadata: Metadata = { title: "运营资源管理" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminLinksPage() {
   requireAdmin();
-
-  const raw = await readTextFile(LINKS_PATH);
-  let links: LinkItem[] = [];
-  try {
-    const json = raw ? JSON.parse(raw) : [];
-    if (Array.isArray(json)) links = json;
-  } catch {
-    /* 空列表 */
-  }
-
+  const resources = await getResources({ includeUnpublished: true });
   return (
     <Container className="py-10 sm:py-14">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-heading">
-            链接收藏管理
-          </h1>
-          <p className="mt-1 text-xs text-muted">
-            收集好用的工具、文章、网站，带一句话推荐，前台首页「推荐」区块展示。
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-8">
-        <LinksManager links={links} />
-      </div>
+      <h1 className="text-2xl font-bold tracking-tight text-heading">运营资源管理</h1>
+      <p className="mt-1 text-xs text-muted">模板、研究框架、检查清单、推荐链接及授权状态管理。</p>
+      <div className="mt-8"><ResourceManager initialResources={resources} /></div>
     </Container>
   );
 }

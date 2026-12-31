@@ -46,6 +46,8 @@ export default function EditorialHeader({ locale }: { locale: Locale }) {
           <Link href={`/${locale}/writing`}>{locale === "zh" ? "文章" : "Writing"}</Link>
           <Link href={`/${locale}/dashboard`}>{locale === "zh" ? "投研日志" : "Journal"}</Link>
           <Link href={`/${locale}/radar`}>{locale === "zh" ? "叙事雷达" : "Radar"}</Link>
+          <Link href={`/${locale}/projects`}>{locale === "zh" ? "作品" : "Projects"}</Link>
+          <Link href={`/${locale}/work-with-me`}>{locale === "zh" ? "合作" : "Work"}</Link>
           <Link href={`/${locale}/about`}>{locale === "zh" ? "关于我" : "About"}</Link>
         </nav>
         <div className="ed-header-tools">

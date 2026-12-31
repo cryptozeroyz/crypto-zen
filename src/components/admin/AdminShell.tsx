@@ -15,6 +15,8 @@ const NAV = [
   { label: "文章", href: "/admin", match: (p: string) => p === "/admin" || p.startsWith("/admin/edit") || p.startsWith("/admin/new") },
   { label: "投研", href: "/admin/research", match: (p: string) => p.startsWith("/admin/research") || p.startsWith("/admin/watchlist") || p.startsWith("/admin/journal") },
   { label: "链接收藏", href: "/admin/links", match: (p: string) => p.startsWith("/admin/links") },
+  { label: "商业项目", href: "/admin/projects", match: (p: string) => p.startsWith("/admin/projects") },
+  { label: "合作线索", href: "/admin/inquiries", match: (p: string) => p.startsWith("/admin/inquiries") },
   { label: "Radar", href: "/admin/radar", match: (p: string) => p.startsWith("/admin/radar") },
 ] as const;
 

@@ -12,7 +12,7 @@ import { getAllPosts } from "@/lib/posts";
 import { safeTokenSlug } from "@/lib/coin-format";
 
 /* 不收录：/news（noindex 聚合页）、/bookmarks（私人收藏）、/admin（后台） */
-const PAGES = ["", "/dashboard", "/writing", "/topics", "/work", "/alpha", "/resources", "/about", "/radar", "/radar/methodology", "/radar/briefs"];
+const PAGES = ["", "/dashboard", "/writing", "/topics", "/work", "/projects", "/work-with-me", "/alpha", "/resources", "/about", "/radar", "/radar/methodology", "/radar/briefs"];
 
 /* MemeRadar 叙事页与简报来自 VPS 上的 SQLite（构建机上不存在）：
    force-dynamic 保证 sitemap 永远在运行期生成，叙事与简报 URL 即时进入、无陈旧窗口。

@@ -9,10 +9,14 @@
  *   POST /api/admin/translate
  *   POST /api/admin/upload
  *   GET|POST|DELETE /api/admin/watchlist
+ *   GET|POST|DELETE /api/admin/projects
+ *   GET|POST|DELETE /api/admin/resources
+ *   GET /api/admin/inquiries            POST /api/admin/inquiries/sync
  */
 
 import { NextResponse } from "next/server";
 import * as H from "@/lib/adminHandlers";
+import * as C from "@/lib/commerceHandlers";
 
 type Ctx = { params: { path: string[] } };
 
@@ -26,6 +30,9 @@ export async function GET(req: Request, { params }: Ctx) {
   if (a === "links" && !b) return H.linksGET();
   if (a === "journal" && !b) return H.journalGET();
   if (a === "calls" && !b) return H.callsGET();
+  if (a === "projects" && !b) return C.projectsGET();
+  if (a === "resources" && !b) return C.resourcesGET();
+  if (a === "inquiries" && !b) return C.inquiriesGET();
   if (a === "radar" && b === "logs") return H.radarLogsGET();
   if (a === "radar" && b === "review") return H.radarReviewGET();
   if (a === "radar" && b === "narratives") return H.radarNarrativesGET();
@@ -77,6 +84,13 @@ export async function POST(req: Request, { params }: Ctx) {
       return NOT_FOUND();
     case "posts":
       return b ? H.postPUT(b, req) : H.postsPOST(req);
+    case "projects":
+      return C.projectsPOST(req);
+    case "resources":
+      return C.resourcesPOST(req);
+    case "inquiries":
+      if (b === "sync") return C.inquiriesSyncPOST();
+      return NOT_FOUND();
     default:
       return NOT_FOUND();
   }
@@ -95,5 +109,7 @@ export async function DELETE(req: Request, { params }: Ctx) {
   if (a === "journal" && !b) return H.journalDELETE(req);
   if (a === "links" && !b) return H.linksDELETE(req);
   if (a === "calls" && !b) return H.callsDELETE(req);
+  if (a === "projects" && !b) return C.projectsDELETE(req);
+  if (a === "resources" && !b) return C.resourcesDELETE(req);
   return NOT_FOUND();
 }

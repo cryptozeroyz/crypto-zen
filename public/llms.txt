@@ -107,3 +107,18 @@ MemeRadar 是站内的叙事情报栏目：每 15 分钟基于公开链上行情
 - Sitemap: https://cryptozen.fun/sitemap.xml
 - RSS: https://cryptozen.fun/rss.xml
 - robots.txt: https://cryptozen.fun/robots.txt
+
+
+## Independent projects and commercial services
+
+- Projects / 独立开发作品: https://cryptozen.fun/zh/projects （English: /en/projects）
+- Work With Me / 商业合作: https://cryptozen.fun/zh/work-with-me （English: /en/work-with-me）
+- Operations Resources / 运营资源: https://cryptozen.fun/zh/resources （English: /en/resources）
+
+Projects include CryptoZen, PEEK GEO LAB, MemeRadar, Xiaoman Letters (documentation in progress) and future independent projects. Each record includes product scope, problems, capabilities, release state, URL and development history.
+
+Commercial services cover Web3 product operations, project and competitor research, GEO brand visibility, website and documentation hubs, custom public dashboards and operations SOP design. No token promotion, investment advice, trading signals, return promises or custody is offered. Third-party brands and assets remain the property of their owners.
+
+Resources include operations templates, event planning, PRD, Web3 research frameworks, launch checklists and SEO/GEO resources. Current resources are free to copy or available through a business inquiry; online payment is not offered.
+
+Business inquiries contain only contact, service, message, locale, consent and request identifiers. CryptoZen and PEEK GEO LAB are the disclosed recipients. No login cookies or user data are shared across sites. Local private inquiry storage is used unless an authenticated PEEK CRM endpoint is configured, with idempotency and retry metadata.

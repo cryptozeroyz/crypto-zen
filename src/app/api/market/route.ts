@@ -24,6 +24,7 @@ import { readCallRecordsCached } from "@/lib/calls-store";
 import { getTr } from "@/components/dashboard/tr";
 import { callThesis } from "@/lib/calls-text";
 import { Resvg } from "@resvg/resvg-js";
+import { createInquiry, syncPendingInquiries } from "@/lib/inquiry-store";
 
 export const revalidate = 60;
 
@@ -137,6 +138,7 @@ const TICKER_URL =
 
 /** 公开读取限流：每 IP 60 桶、每秒回 1（本地开发不限制） */
 const publicLimiter = new RateLimiter(60, 1);
+const inquiryLimiter = new RateLimiter(5, 1);
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -578,4 +580,28 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ error: "unknown type" }, { status: 400 });
+}
+
+export async function POST(req: Request) {
+  const { searchParams } = new URL(req.url);
+  if (searchParams.get("type") !== "inquiry") {
+    return NextResponse.json({ ok: false, message: "unsupported type" }, { status: 400 });
+  }
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? req.headers.get("x-real-ip") ?? "unknown";
+  const retryAfter = inquiryLimiter.check(ip);
+  if (retryAfter !== null) {
+    return NextResponse.json({ ok: false, message: "提交过于频繁，请稍后重试" }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
+  }
+
+  try {
+    const body = await req.json();
+    const result = await createInquiry(body);
+    const sync = result.duplicate ? null : await syncPendingInquiries();
+    return NextResponse.json({ ok: true, id: result.inquiry.id, duplicate: result.duplicate, sync });
+  } catch (error) {
+    return NextResponse.json(
+      { ok: false, message: error instanceof Error ? error.message.slice(0, 240) : "提交失败" },
+      { status: 400 },
+    );
+  }
 }

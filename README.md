@@ -15,6 +15,10 @@ CryptoZen 是一个独立研究品牌的个人网站 + 产品集合，不是交�
 
 - **Track Record（投研日志）** —— 对代币的每一次判断、更新、复盘全部公开留痕，研究以来表现与个人持仓收益分开披露
 - **MemeRadar（叙事雷达）** —— AI 辅助的市场叙事情报工具：23+ 叙事实时热度分（0-100）、生命周期判定、关联代币、市场×社交双引擎、每日叙事简报推送 Telegram
+- **Projects（独立开发作品）** —— 产品范围、功能、状态、访问地址和开发历程，支持后台排序与上下架
+- **Work With Me（商业合作）** —— Web3 运营、项目研究、GEO、官网与文档中心、公开数据看板及运营 SOP；不包含投资建议、交易信号或资金托管
+- **Operations Resources（运营资源）** —— 运营模板、PRD、研究框架、上线检查清单与 SEO/GEO 工具资源，支持免费获取与商务咨询
+- **Inquiry CRM（合作线索）** —— 本地私有线索表，支持最小化收集、服务端鉴权、幂等同步及失败重试
 - **Writing（研究文章）** —— 中英双语的长篇研究笔记（Markdown 管理、AI 辅助翻译）
 - **News（方程式新闻）** —— 毫秒级加密快讯聚合
 - **Daily Zen（每日一签）** —— 市场之外的小角落
@@ -34,7 +38,7 @@ CryptoZen 是一个独立研究品牌的个人网站 + 产品集合，不是交�
 
 ```
 src/app/[locale]/    公开页面（/ /dashboard /radar /writing /news /about ...）
-src/app/admin/       后台（文章 / 投研 / Radar 五个管理标签）
+src/app/admin/       后台（文章 / 投研 / Radar / 商业项目 / 运营资源 / 合作线索）
 src/app/api/         API（market / radar cron / admin catch-all）
 src/lib/radar/       MemeRadar 引擎（采集 / 分类 / 热度 / 评分 / 社交）
 src/components/      组件（radar / dashboard / admin 子目录）
