@@ -8,7 +8,7 @@ import { siteConfig } from "@/lib/siteConfig";
 export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
   return {
-    title: locale === "zh" ? "独立开发作品 · CryptoZen" : "Independent Projects · CryptoZen",
+    title: locale === "zh" ? "独立开发作品" : "Independent Projects",
     description: locale === "zh"
       ? "CryptoZen、PEEK GEO LAB、MemeRadar 及后续独立项目的产品介绍、功能、状态与开发历程。"
       : "Product notes, features, release states and development history for CryptoZen, PEEK GEO LAB, MemeRadar and future independent projects.",

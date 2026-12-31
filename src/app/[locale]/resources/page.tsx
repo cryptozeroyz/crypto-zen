@@ -9,7 +9,7 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
   const t = getDictionary(locale);
   return {
-    title: locale === "zh" ? "运营资源 · CryptoZen" : "Operations Resources · CryptoZen",
+    title: locale === "zh" ? "运营资源" : "Operations Resources",
     description: locale === "zh"
       ? "产品运营模板、活动策划、PRD、Web3 项目研究框架、上线检查清单及 SEO/GEO 工具资源。"
       : "Operations templates, event planning, PRD, Web3 research frameworks, launch checklists and SEO/GEO resources.",

@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/siteConfig";
 export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
   const locale: Locale = isLocale(params.locale) ? params.locale : "zh";
   return {
-    title: locale === "zh" ? "商业合作 · CryptoZen" : "Work With Me · CryptoZen",
+    title: locale === "zh" ? "商业合作" : "Work With Me",
     description: locale === "zh"
       ? "Web3 产品运营、项目研究、GEO 品牌可见度、官网与文档中心、公开数据看板及运营 SOP 合作。"
       : "Web3 product operations, project research, GEO visibility, websites, documentation hubs, public dashboards and operations SOPs.",
